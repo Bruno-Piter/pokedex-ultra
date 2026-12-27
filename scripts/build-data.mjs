@@ -72,8 +72,18 @@ class HttpError extends Error {
   }
 }
 
+/** Every PokéAPI resource has an id, and every list has results. */
+function isResource(data) {
+  return data != null && (data.id != null || Array.isArray(data.results));
+}
+
+/** The same resource with or without the trailing slash (cached separately). */
+function alternateUrl(url) {
+  return url.endsWith("/") ? url.slice(0, -1) : `${url}/`;
+}
+
 async function fetchJson(pathOrUrl) {
-  const url = pathOrUrl.startsWith("http") ? pathOrUrl : `${BASE_URL}${pathOrUrl}`;
+  let url = pathOrUrl.startsWith("http") ? pathOrUrl : `${BASE_URL}${pathOrUrl}`;
   let lastError;
   for (let attempt = 0; attempt < MAX_RETRIES; attempt += 1) {
     let response;
@@ -94,7 +104,15 @@ async function fetchJson(pathOrUrl) {
       continue;
     }
     if (!response.ok) throw new HttpError(response.status, url);
-    return await response.json();
+
+    // PokéAPI's CDN sometimes caches a broken body with status 200, such as
+    // {"status":200,"message":"OK"}. The other form of the URL still works.
+    const data = await response.json().catch(() => null);
+    if (isResource(data)) return data;
+    lastError = new Error(`Unexpected response from ${url}`);
+    console.warn(`  ! invalid response, retrying: ${url}`);
+    url = alternateUrl(url);
+    await sleep(500 * 2 ** attempt);
   }
   throw lastError instanceof Error ? lastError : new Error(`Failed ${url}`);
 }
