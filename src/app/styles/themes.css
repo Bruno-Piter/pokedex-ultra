@@ -1,20 +1,15 @@
 /*
  * Theme tokens. The active theme is `data-theme` on <html> (see lib/theme.ts,
- * which repeats each --background as hex for the browser UI).
+ * which repeats each --background).
  *
  * --deep-l is the lightness of the deep shade of a type color, used behind
  * white text on cards. Being fixed, the contrast is the same for all 18 types.
  */
 
-:root {
-  --radius: 0.875rem;
-}
-
-/* Shared by both dark themes. */
-:root,
-[data-theme="dark"],
-[data-theme="champions"] {
-  color-scheme: dark;
+/* Shared by the dark themes. `only` asks browsers not to apply their own dark mode. */
+[data-theme="rotom"],
+[data-theme="ultra"] {
+  color-scheme: only dark;
   --success: oklch(0.8 0.17 158);
   --destructive: oklch(0.72 0.19 22);
   --stat-tier-0: #ff7b7b;
@@ -42,10 +37,10 @@
   --shadow-tint: 55%;
 }
 
-/* Shared by both light themes. */
-[data-theme="light"],
-[data-theme="sakura"] {
-  color-scheme: light;
+/* Shared by the light themes. */
+[data-theme="kanto"],
+[data-theme="sinnoh"] {
+  color-scheme: only light;
   --success: oklch(0.48 0.13 158);
   --destructive: oklch(0.55 0.22 25);
   --stat-tier-0: #d6202a;
@@ -73,107 +68,106 @@
   --shadow-tint: 42%;
 }
 
-/* Electric indigo and coral. */
-:root,
-[data-theme="dark"] {
-  --background: #0d0c1f;
-  --foreground: oklch(0.975 0.01 285);
-  --card: oklch(0.217 0.048 282);
+/* Kanto Pokédex: red shell, cream screen and the blue lens. */
+[data-theme="kanto"] {
+  --background: #fdf2e7;
+  --foreground: oklch(0.265 0.055 25);
+  --card: #fffdf9;
   --card-foreground: var(--foreground);
-  --popover: oklch(0.232 0.052 282);
+  --popover: #fffdf9;
   --popover-foreground: var(--foreground);
-  --primary: oklch(0.72 0.175 277);
-  --primary-foreground: oklch(0.16 0.06 280);
-  --secondary: oklch(0.29 0.06 282);
-  --secondary-foreground: var(--foreground);
-  --muted: oklch(0.272 0.054 282);
-  --muted-foreground: oklch(0.775 0.04 285);
-  --accent: oklch(0.33 0.09 280);
-  --accent-foreground: oklch(0.96 0.02 280);
-  --brand: oklch(0.72 0.19 22);
-  --brand-foreground: oklch(0.17 0.05 22);
-  --border: oklch(0.88 0.06 285 / 14%);
-  --input: oklch(0.88 0.06 285 / 20%);
-  --ring: oklch(0.72 0.175 277 / 65%);
-  --mesh-1: oklch(0.52 0.24 277 / 38%);
-  --mesh-2: oklch(0.6 0.22 12 / 24%);
-  --mesh-3: oklch(0.6 0.15 215 / 18%);
+  --primary: oklch(0.525 0.21 25);
+  --primary-foreground: #ffffff;
+  --secondary: oklch(0.925 0.032 48);
+  --secondary-foreground: oklch(0.33 0.09 27);
+  --muted: oklch(0.932 0.027 58);
+  --muted-foreground: oklch(0.475 0.06 35);
+  --accent: oklch(0.905 0.055 40);
+  --accent-foreground: oklch(0.37 0.14 27);
+  --brand: oklch(0.545 0.155 248);
+  --brand-foreground: #ffffff;
+  --border: oklch(0.45 0.12 30 / 17%);
+  --input: oklch(0.45 0.12 30 / 25%);
+  --ring: oklch(0.545 0.215 25 / 50%);
+  --mesh-1: oklch(0.68 0.2 27 / 34%);
+  --mesh-2: oklch(0.83 0.11 232 / 40%);
+  --mesh-3: oklch(0.9 0.13 88 / 42%);
 }
 
-/* Clean blue-white with saturated accents. */
-[data-theme="light"] {
-  --background: #f1f4ff;
-  --foreground: oklch(0.225 0.06 275);
+/* Sinnoh Pokédex: silver, diamond blue and pearl pink. */
+[data-theme="sinnoh"] {
+  --background: #edf1f8;
+  --foreground: oklch(0.255 0.05 262);
   --card: #ffffff;
   --card-foreground: var(--foreground);
   --popover: #ffffff;
   --popover-foreground: var(--foreground);
-  --primary: oklch(0.52 0.24 272);
+  --primary: oklch(0.515 0.145 248);
   --primary-foreground: #ffffff;
-  --secondary: oklch(0.93 0.03 272);
-  --secondary-foreground: oklch(0.28 0.08 275);
-  --muted: oklch(0.935 0.024 272);
-  --muted-foreground: oklch(0.47 0.055 275);
-  --accent: oklch(0.915 0.045 272);
-  --accent-foreground: oklch(0.32 0.14 272);
-  --brand: oklch(0.61 0.225 20);
+  --secondary: oklch(0.918 0.022 255);
+  --secondary-foreground: oklch(0.3 0.07 258);
+  --muted: oklch(0.925 0.017 258);
+  --muted-foreground: oklch(0.475 0.04 260);
+  --accent: oklch(0.9 0.045 238);
+  --accent-foreground: oklch(0.345 0.11 248);
+  --brand: oklch(0.565 0.17 352);
   --brand-foreground: #ffffff;
-  --border: oklch(0.42 0.1 272 / 15%);
-  --input: oklch(0.42 0.1 272 / 22%);
-  --ring: oklch(0.52 0.24 272 / 55%);
-  --mesh-1: oklch(0.7 0.17 270 / 26%);
-  --mesh-2: oklch(0.78 0.14 15 / 24%);
-  --mesh-3: oklch(0.82 0.11 200 / 28%);
+  --border: oklch(0.42 0.06 258 / 17%);
+  --input: oklch(0.42 0.06 258 / 25%);
+  --ring: oklch(0.515 0.145 248 / 52%);
+  --mesh-1: oklch(0.8 0.12 232 / 42%);
+  --mesh-2: oklch(0.86 0.09 350 / 50%);
+  --mesh-3: oklch(0.88 0.06 285 / 46%);
 }
 
-/* Arena at night: warm black, gold and red. */
-[data-theme="champions"] {
-  --background: #120b07;
-  --foreground: oklch(0.975 0.016 85);
-  --card: oklch(0.222 0.03 50);
+/* Rotom Dex: electric orange and plasma blue. */
+[data-theme="rotom"] {
+  --background: #0a1024;
+  --foreground: oklch(0.975 0.012 250);
+  --card: oklch(0.232 0.055 266);
   --card-foreground: var(--foreground);
-  --popover: oklch(0.238 0.034 50);
+  --popover: oklch(0.248 0.058 266);
   --popover-foreground: var(--foreground);
-  --primary: oklch(0.84 0.155 86);
-  --primary-foreground: oklch(0.2 0.05 65);
-  --secondary: oklch(0.3 0.045 55);
+  --primary: oklch(0.765 0.165 52);
+  --primary-foreground: oklch(0.19 0.055 45);
+  --secondary: oklch(0.305 0.065 264);
   --secondary-foreground: var(--foreground);
-  --muted: oklch(0.28 0.036 52);
-  --muted-foreground: oklch(0.79 0.045 80);
-  --accent: oklch(0.35 0.075 68);
-  --accent-foreground: oklch(0.96 0.04 88);
-  --brand: oklch(0.68 0.21 28);
-  --brand-foreground: oklch(0.17 0.05 28);
-  --border: oklch(0.86 0.1 85 / 15%);
-  --input: oklch(0.86 0.1 85 / 22%);
-  --ring: oklch(0.84 0.155 86 / 60%);
-  --mesh-1: oklch(0.72 0.16 78 / 28%);
-  --mesh-2: oklch(0.52 0.21 28 / 34%);
-  --mesh-3: oklch(0.6 0.16 55 / 18%);
+  --muted: oklch(0.287 0.058 265);
+  --muted-foreground: oklch(0.785 0.045 255);
+  --accent: oklch(0.36 0.085 45);
+  --accent-foreground: oklch(0.96 0.03 65);
+  --brand: oklch(0.82 0.13 218);
+  --brand-foreground: oklch(0.18 0.05 230);
+  --border: oklch(0.85 0.08 240 / 15%);
+  --input: oklch(0.85 0.08 240 / 22%);
+  --ring: oklch(0.765 0.165 52 / 62%);
+  --mesh-1: oklch(0.65 0.21 42 / 38%);
+  --mesh-2: oklch(0.68 0.15 222 / 32%);
+  --mesh-3: oklch(0.5 0.2 285 / 26%);
 }
 
-/* Cherry blossom pink, cream and magenta. */
-[data-theme="sakura"] {
-  --background: #fff1f5;
-  --foreground: oklch(0.275 0.085 352);
-  --card: #fffcfa;
+/* Ultra Dex, our own: black glass, cyan light and violet. */
+[data-theme="ultra"] {
+  --background: #05070f;
+  --foreground: oklch(0.975 0.012 220);
+  --card: oklch(0.202 0.042 277);
   --card-foreground: var(--foreground);
-  --popover: #fffcfa;
+  --popover: oklch(0.218 0.046 277);
   --popover-foreground: var(--foreground);
-  --primary: oklch(0.55 0.235 357);
-  --primary-foreground: #ffffff;
-  --secondary: oklch(0.93 0.04 355);
-  --secondary-foreground: oklch(0.33 0.11 355);
-  --muted: oklch(0.938 0.034 2);
-  --muted-foreground: oklch(0.485 0.085 355);
-  --accent: oklch(0.905 0.06 355);
-  --accent-foreground: oklch(0.37 0.15 357);
-  --brand: oklch(0.6 0.2 305);
-  --brand-foreground: #ffffff;
-  --border: oklch(0.5 0.15 355 / 17%);
-  --input: oklch(0.5 0.15 355 / 25%);
-  --ring: oklch(0.55 0.235 357 / 50%);
-  --mesh-1: oklch(0.8 0.15 355 / 38%);
-  --mesh-2: oklch(0.88 0.1 70 / 42%);
-  --mesh-3: oklch(0.82 0.1 310 / 30%);
+  --primary: oklch(0.85 0.13 205);
+  --primary-foreground: oklch(0.19 0.05 225);
+  --secondary: oklch(0.278 0.055 277);
+  --secondary-foreground: var(--foreground);
+  --muted: oklch(0.26 0.048 277);
+  --muted-foreground: oklch(0.77 0.045 265);
+  --accent: oklch(0.33 0.1 295);
+  --accent-foreground: oklch(0.96 0.03 300);
+  --brand: oklch(0.74 0.175 304);
+  --brand-foreground: oklch(0.17 0.05 300);
+  --border: oklch(0.85 0.1 215 / 15%);
+  --input: oklch(0.85 0.1 215 / 22%);
+  --ring: oklch(0.85 0.13 205 / 60%);
+  --mesh-1: oklch(0.6 0.16 210 / 34%);
+  --mesh-2: oklch(0.5 0.25 300 / 38%);
+  --mesh-3: oklch(0.45 0.2 265 / 28%);
 }

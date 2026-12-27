@@ -29,7 +29,7 @@ export function DataNav() {
                 aria-current={active ? "page" : undefined}
                 className={tabClass(active)}
               >
-                {active ? <TabPill id="champions-data" /> : null}
+                {active ? <TabPill bar="champions-data" /> : null}
                 <Icon className="relative size-4" />
                 <span className="relative">{label}</span>
               </Link>

@@ -4,25 +4,21 @@ import { ThemeProvider as NextThemesProvider, useTheme } from "next-themes";
 import { useEffect, type ReactNode } from "react";
 import { DEFAULT_THEME, getTheme, THEME_IDS } from "@/lib/theme";
 
-/** Sets the browser/PWA status bar color. */
-export function setBrowserColor(color: string) {
-  const metas = document.querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]');
-  if (metas.length === 0) {
-    const meta = document.createElement("meta");
-    meta.name = "theme-color";
-    meta.content = color;
-    document.head.appendChild(meta);
-    return;
-  }
-  metas.forEach((meta) => {
-    meta.content = color;
-  });
-}
-
-/** Keeps the status bar in sync with the active theme. */
-function ThemeColorSync() {
+/** Tells the browser, or the Android app, which colors the theme uses. */
+function BrowserThemeSync() {
   const { theme } = useTheme();
-  useEffect(() => setBrowserColor(getTheme(theme).background), [theme]);
+  useEffect(() => {
+    const { scheme, shell, darkButtons } = getTheme(theme);
+    const setMeta = (name: string, content: string) => {
+      for (const meta of document.querySelectorAll(`meta[name="${name}"]`)) {
+        meta.setAttribute("content", content);
+      }
+    };
+    setMeta("theme-color", shell);
+    // Keeps the browser's own dark mode away. The script in lib/launch.ts creates the tag.
+    setMeta("color-scheme", `only ${scheme}`);
+    window.PokedexUltraApp?.setDarkButtons(darkButtons);
+  }, [theme]);
   return null;
 }
 
@@ -37,7 +33,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
       enableColorScheme={false}
       disableTransitionOnChange
     >
-      <ThemeColorSync />
+      <BrowserThemeSync />
       {children}
     </NextThemesProvider>
   );

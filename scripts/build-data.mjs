@@ -6,6 +6,8 @@
  *   public/data/moves.json     every move (type, category, power, accuracy,
  *                              PP, effect, TM/HM/TR per game, past values) and
  *                              the list of version groups (games)
+ *   public/data/voice.json     what the Pokédex says about each species, with
+ *                              the version of the recording (data/voice/entries.json)
  *   public/data/manifest.json  content hash used to version the URLs above
  *   public/data/champions/     copy of data/champions (scripts/champions/build.mjs)
  *
@@ -431,8 +433,8 @@ async function readJson(filePath) {
   }
 }
 
-function hasAll(dir) {
-  return DATA_FILES.every((file) => existsSync(path.join(dir, file)));
+function hasAll(dir, files = DATA_FILES) {
+  return files.every((file) => existsSync(path.join(dir, file)));
 }
 
 async function readCacheMeta() {
@@ -442,8 +444,21 @@ async function readCacheMeta() {
   return ageDays <= CACHE_MAX_AGE_DAYS ? { ...meta, ageDays } : null;
 }
 
-async function writeOutputs(files, generatedAt) {
+/** The version changes with the spoken words, so phones fetch a new recording. */
+async function buildVoice() {
+  const entries = await readJson(path.join(ROOT, "data", "voice", "entries.json"));
+  if (!entries) throw new Error("data/voice/entries.json is missing or invalid");
+  return Object.fromEntries(
+    Object.entries(entries).map(([species, { say, text }]) => {
+      const version = createHash("sha1").update(`${say}|${text}`).digest("hex").slice(0, 6);
+      return [species, [text, version]];
+    }),
+  );
+}
+
+async function writeOutputs(pokeapiFiles, generatedAt) {
   await mkdir(OUT_DIR, { recursive: true });
+  const files = { ...pokeapiFiles, "voice.json": JSON.stringify(await buildVoice()) };
   const hash = createHash("sha1");
   for (const [name, contents] of Object.entries(files)) {
     await writeFile(path.join(OUT_DIR, name), contents);
@@ -467,7 +482,7 @@ async function main() {
 
   if (IF_MISSING && !FORCE) {
     const manifest = await readJson(path.join(OUT_DIR, "manifest.json"));
-    if (manifest?.schema === SCHEMA_VERSION && hasAll(OUT_DIR)) {
+    if (manifest?.schema === SCHEMA_VERSION && hasAll(OUT_DIR, [...DATA_FILES, "voice.json"])) {
       console.log("Pokédex data already present (public/data) — skipping.");
       return;
     }

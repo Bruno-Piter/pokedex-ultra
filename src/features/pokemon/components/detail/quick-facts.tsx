@@ -14,12 +14,12 @@ export function Fact({
   value: ReactNode;
 }) {
   return (
-    <div className="glass-panel flex min-w-0 flex-col items-center gap-0.5 rounded-2xl px-1 py-2 text-center">
+    <div className="glass-panel flex min-w-0 flex-col items-center gap-0.5 rounded-2xl px-0.5 py-2 text-center whitespace-nowrap">
       <span className="flex items-center gap-1 text-[10px] font-semibold text-muted-foreground sm:text-xs">
-        <Icon className="size-3 text-primary sm:size-3.5" />
+        <Icon className="size-3 text-primary max-[379px]:hidden sm:size-3.5" />
         {label}
       </span>
-      <span className="flex h-6 items-center font-heading text-[15px] leading-none font-bold tabular-nums sm:text-lg">
+      <span className="flex h-6 items-center font-heading text-[15px] leading-none font-bold tabular-nums max-[379px]:text-[13px] sm:text-lg">
         {value}
       </span>
     </div>
@@ -28,7 +28,7 @@ export function Fact({
 
 export function QuickFacts({ summary }: { summary: PokemonSummary }) {
   return (
-    <div className="grid grid-cols-4 gap-2">
+    <div className="grid grid-cols-4 gap-2 max-[379px]:gap-1.5">
       <Fact icon={Ruler} label="Height" value={formatHeight(summary.height)} />
       <Fact icon={Weight} label="Weight" value={formatWeight(summary.weight)} />
       <Fact icon={Sigma} label="BST" value={String(summary.bst)} />

@@ -3,27 +3,22 @@
 @import "shadcn/tailwind.css";
 @import "./styles/themes.css";
 @import "./styles/motion.css";
-@import "./styles/launch.css";
+@import "./styles/dex.css";
+@import "./styles/shell.css";
 @import "./styles/arena.css";
 
-@custom-variant dark (&:is([data-theme="dark"] *, [data-theme="champions"] *));
+@custom-variant dark (&:is([data-theme="rotom"] *, [data-theme="ultra"] *));
 
-/* Side padding of every page: 1rem, 1.5rem from tablets up, more beside a notch.
+/* Side padding of every page: 1rem, 1.5rem from tablets up, more beside a notch,
+   plus the frame of the Pokédex (--frame-x, in styles/shell.css).
    A utility (not a plain class), so breakpoint variants can override it. */
 @utility px-safe {
   --page-x: 1rem;
-  padding-left: max(var(--page-x), env(safe-area-inset-left, 0px));
-  padding-right: max(var(--page-x), env(safe-area-inset-right, 0px));
+  padding-left: calc(max(var(--page-x), env(safe-area-inset-left, 0px)) + var(--frame-x));
+  padding-right: calc(max(var(--page-x), env(safe-area-inset-right, 0px)) + var(--frame-x));
   @media (width >= 40rem) {
     --page-x: 1.5rem;
   }
-}
-
-/* Header background once the page scrolls under it. */
-@utility header-solid {
-  box-shadow: 0 1px 0 var(--border);
-  background: color-mix(in oklab, var(--background) 82%, transparent);
-  backdrop-filter: blur(24px) saturate(1.5);
 }
 
 @theme inline {
@@ -71,13 +66,6 @@
     overscroll-behavior-y: none;
     -webkit-tap-highlight-color: transparent;
     scroll-padding-top: calc(4.5rem + env(safe-area-inset-top, 0px));
-    /* Height of the bottom dock (0 where the header links replace it). */
-    --dock-h: calc(4.75rem + env(safe-area-inset-bottom, 0px));
-  }
-  @media (min-width: 1024px) {
-    html {
-      --dock-h: 0px;
-    }
   }
   body {
     @apply text-foreground;
@@ -103,6 +91,30 @@
   }
   .app-dock {
     transition: transform 260ms var(--ease-out-expo);
+  }
+
+  /* Colored top of a Pokémon page. On phones its chips have a row of their own. */
+  .hero-top {
+    --hero-pad: 3.25rem;
+    padding-top: var(--hero-pad);
+  }
+  .hero-chips {
+    position: absolute;
+    inset: 0 0 auto;
+    height: 3.25rem;
+    padding: 0 calc(1rem + var(--frame-x));
+  }
+  @media (min-width: 1024px) {
+    .hero-top {
+      --hero-pad: 3.5rem;
+      padding-top: 1.25rem;
+    }
+    .hero-chips {
+      position: relative;
+      inset: auto;
+      height: 2.25rem;
+      padding: 0 1.25rem;
+    }
   }
   /* The on-screen keyboard leaves no room for the dock. */
   @media (pointer: coarse) {
@@ -152,17 +164,11 @@
     inset: 0;
     z-index: -20;
     pointer-events: none;
-    background-image:
+    background:
+      var(--screen-pattern, none),
       radial-gradient(55rem 34rem at -5% -8%, var(--mesh-1), transparent 65%),
       radial-gradient(46rem 30rem at 105% 4%, var(--mesh-2), transparent 62%),
       radial-gradient(52rem 34rem at 50% 112%, var(--mesh-3), transparent 65%);
-  }
-
-  .text-gradient-brand {
-    background: linear-gradient(100deg, var(--primary), var(--brand));
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
   }
 
   .image-rendering-pixelated {
@@ -227,8 +233,7 @@
       0 14px 28px -18px color-mix(in oklab, var(--t1) var(--shadow-tint), black);
   }
 
-  /* Detail page hero: flat type color at the top (it runs under the status bar),
-     light behind the artwork and the deep shade where the name sits. */
+  /* Detail page hero: flat type color at the top, light behind the artwork and the deep shade where the name sits. */
   .type-hero {
     color: white;
     background:
@@ -259,11 +264,13 @@
 
   /* Page content sliding over the hero on phones. */
   .detail-sheet {
-    background: linear-gradient(
-      180deg,
-      color-mix(in oklab, var(--t1) 14%, var(--background)),
-      var(--background) 24rem
-    );
+    background:
+      var(--screen-pattern, none),
+      linear-gradient(
+        180deg,
+        color-mix(in oklab, var(--t1) 14%, var(--background)),
+        var(--background) 24rem
+      );
   }
   @media (min-width: 1024px) {
     .detail-sheet {
@@ -369,7 +376,7 @@
   }
 }
 
-@media (display-mode: standalone) {
+@media (display-mode: standalone), (display-mode: fullscreen) {
   html,
   body {
     min-height: 100dvh;

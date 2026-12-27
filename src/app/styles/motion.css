@@ -142,26 +142,6 @@
   animation-duration: 200ms;
 }
 
-/* Theme switch: circular reveal from the option that was tapped. */
-html[data-theme-transition] ::view-transition-old(root) {
-  animation: none;
-}
-html[data-theme-transition] ::view-transition-new(root) {
-  animation: theme-reveal 560ms var(--ease-out-expo);
-}
-html[data-theme-transition] ::view-transition-group(site-header),
-html[data-theme-transition] ::view-transition-group(app-dock) {
-  display: none;
-}
-@keyframes theme-reveal {
-  from {
-    clip-path: circle(0 at var(--reveal-x, 50%) var(--reveal-y, 0%));
-  }
-  to {
-    clip-path: circle(var(--reveal-r, 150vmax) at var(--reveal-x, 50%) var(--reveal-y, 0%));
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

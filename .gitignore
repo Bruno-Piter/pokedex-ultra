@@ -48,3 +48,12 @@ public/swe-worker*
 
 # generated Pokédex data (scripts/build-data.mjs, runs on predev/prebuild)
 /public/data/
+
+# voice generation workspace (scripts/voice), rebuilt on demand
+/.voice/
+
+# Android app: build output and the key that signs it
+/android/.gradle/
+/android/**/build/
+/android/local.properties
+/android/signing/

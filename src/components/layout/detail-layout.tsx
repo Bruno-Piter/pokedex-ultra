@@ -55,7 +55,7 @@ export function DetailLayout<T extends string>({
 
   return (
     <main
-      className="mx-auto w-full max-w-[88rem] lg:px-6 lg:pt-5 lg:pb-14"
+      className="mx-auto w-full max-w-[88rem] lg:px-safe lg:pt-5 lg:pb-[calc(3.5rem+var(--dock-h))]"
       style={{ "--t1": colors[0], "--t2": colors[1] } as CSSProperties}
     >
       <div className="mb-4 hidden items-center justify-between gap-3 lg:flex">{toolbar}</div>
@@ -63,7 +63,7 @@ export function DetailLayout<T extends string>({
       <div className="lg:grid lg:grid-cols-[25rem_minmax(0,1fr)] lg:items-start lg:gap-6">
         <div className="lg:sticky lg:top-[calc(var(--header-h,4rem)+1.25rem)]">{hero}</div>
 
-        <div className="detail-sheet relative z-10 -mt-7 min-w-0 rounded-t-[2rem] px-safe pt-4 pb-dock lg:mt-0 lg:rounded-none lg:p-0">
+        <div className="detail-sheet relative z-10 -mt-7 min-w-0 rounded-t-4xl px-safe pt-4 pb-dock lg:mt-0 lg:rounded-none lg:p-0">
           <div className="mx-auto max-w-3xl space-y-3 lg:max-w-none">{intro}</div>
           <div
             ref={tabsRef}

@@ -1,13 +1,13 @@
 "use client";
 
-import { motion } from "framer-motion";
 import { ArrowLeft } from "lucide-react";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, type ReactNode } from "react";
-import { PokeballMark } from "@/components/brand/pokeball";
+import { BrandMark, DexLights } from "@/components/brand/brand-mark";
 import { AppearanceMenu } from "@/components/layout/appearance-menu";
 import { NavLink } from "@/components/layout/nav-link";
 import { NAV_ITEMS } from "@/components/layout/navigation";
+import { SlidingMarker } from "@/components/ui/sliding-marker";
 import { useScrolledPast } from "@/hooks/use-window-scroll";
 import { cn } from "@/lib/utils";
 
@@ -16,27 +16,21 @@ type HeaderProps = {
   search?: ReactNode;
   /** Extra buttons shown before the appearance menu. */
   actions?: ReactNode;
-  /**
-   * Detail pages on phones: back button and title instead of the logo. The bar
-   * is see-through over the colored hero and turns solid once it scrolls away.
-   */
+  /** Detail pages on phones: a back button instead of the name; the title shows up once the hero scrolls away. */
   page?: { title: string; onBack: () => void };
 };
 
 /** Scroll distance (px) after which a detail page's hero is mostly gone. */
-export const HERO_SCROLL = 300;
+const HERO_SCROLL = 300;
 
-/** Publishes the visible header height as --header-h for sticky elements below it. */
+/** Publishes the header height as --header-h for sticky elements below it. */
 function useHeaderHeightVar(ref: React.RefObject<HTMLElement | null>) {
   useEffect(() => {
     const element = ref.current;
     if (!element) return;
     const update = () => {
-      const hidden = Math.abs(parseFloat(getComputedStyle(element).top)) || 0;
-      document.documentElement.style.setProperty(
-        "--header-h",
-        `${element.getBoundingClientRect().height - hidden}px`,
-      );
+      const { height } = element.getBoundingClientRect();
+      document.documentElement.style.setProperty("--header-h", `${height}px`);
     };
     update();
     const observer = new ResizeObserver(update);
@@ -62,10 +56,9 @@ function DesktopNav() {
                 )}
               >
                 {active ? (
-                  <motion.span
-                    layoutId="header-pill"
-                    transition={{ type: "spring", stiffness: 480, damping: 38 }}
-                    className="absolute inset-0 rounded-xl bg-accent ring-1 ring-border ring-inset"
+                  <SlidingMarker
+                    bar="header"
+                    className="rounded-xl bg-accent ring-1 ring-border ring-inset"
                   />
                 ) : null}
                 <span className="relative">{item.label}</span>
@@ -80,7 +73,6 @@ function DesktopNav() {
 
 export function Header({ search, actions, page }: HeaderProps) {
   const ref = useRef<HTMLElement>(null);
-  const scrolled = useScrolledPast(12);
   const pastHero = useScrolledPast(HERO_SCROLL);
   useHeaderHeightVar(ref);
 
@@ -88,14 +80,7 @@ export function Header({ search, actions, page }: HeaderProps) {
     <header
       ref={ref}
       style={{ viewTransitionName: "site-header" }}
-      className={cn(
-        "sticky z-40 pt-safe transition-[background-color,box-shadow] duration-300",
-        // With a search row, only that row stays on screen when scrolling a phone.
-        search ? "-top-14 lg:top-0" : "top-0",
-        scrolled && (page ? "lg:header-solid" : "header-solid"),
-        // See-through header: taps reach the hero's own buttons underneath.
-        page && (pastHero ? "max-lg:header-solid" : "max-lg:pointer-events-none"),
-      )}
+      className="shell-top sticky top-0 z-40 pt-safe"
     >
       {page ? (
         <div className="flex h-14 items-center gap-2 px-safe lg:hidden">
@@ -103,22 +88,23 @@ export function Header({ search, actions, page }: HeaderProps) {
             type="button"
             onClick={page.onBack}
             aria-label="Back"
-            className={cn(
-              "pointer-events-auto flex size-10 shrink-0 items-center justify-center rounded-full transition-colors duration-300 outline-none focus-visible:ring-3 focus-visible:ring-ring active:scale-90",
-              pastHero ? "bg-muted text-foreground" : "bg-black/35 text-white",
-            )}
+            className="flex size-10 shrink-0 items-center justify-center rounded-full bg-muted text-foreground outline-none focus-visible:ring-3 focus-visible:ring-ring active:scale-90"
           >
             <ArrowLeft className="size-5" />
           </button>
           <p
             aria-hidden
             className={cn(
-              "min-w-0 flex-1 truncate pr-12 text-center font-heading text-base font-bold transition-[opacity,translate] duration-300",
+              "min-w-0 flex-1 truncate text-center font-heading text-base font-bold transition-[opacity,translate] duration-300",
               !pastHero && "translate-y-2 opacity-0",
             )}
           >
             {page.title}
           </p>
+          <span className="flex min-w-10 items-center gap-2">
+            <DexLights />
+            <BrandMark />
+          </span>
         </div>
       ) : null}
 
@@ -130,17 +116,14 @@ export function Header({ search, actions, page }: HeaderProps) {
       >
         <NavLink
           item={NAV_ITEMS[0]}
-          className={cn(
-            "group flex shrink-0 items-center gap-2.5 rounded-xl pr-1 outline-none focus-visible:ring-3 focus-visible:ring-ring",
-            search && scrolled && "max-lg:opacity-0",
-            "transition-opacity duration-200",
-          )}
+          className="brand-link group shrink-0 rounded-xl pr-1 outline-none focus-visible:ring-3 focus-visible:ring-ring"
           aria-label="Pokédex Ultra — home"
         >
-          <PokeballMark className="size-9 transition-transform duration-500 ease-[var(--ease-spring)] group-hover:rotate-[-18deg] group-hover:scale-110 group-active:scale-90" />
-          <span className="font-heading text-[1.05rem] font-extrabold tracking-tight sm:text-lg">
-            Pokédex <span className="text-gradient-brand">Ultra</span>
+          <BrandMark className="transition-transform duration-500 ease-[var(--ease-spring)] group-hover:rotate-[-18deg] group-hover:scale-110 group-active:scale-90" />
+          <span className="brand-name font-heading text-[1.05rem] font-extrabold tracking-tight sm:text-lg">
+            Pokédex <span className="text-(--shell-accent)">Ultra</span>
           </span>
+          <DexLights />
         </NavLink>
 
         <DesktopNav />
@@ -150,7 +133,7 @@ export function Header({ search, actions, page }: HeaderProps) {
         </div>
         <div className="flex-1 lg:hidden" />
 
-        <div className="flex shrink-0 items-center gap-1">
+        <div className="shell-actions flex shrink-0 items-center gap-1">
           {search ? <div className="hidden lg:contents">{actions}</div> : actions}
           <AppearanceMenu />
         </div>
@@ -162,6 +145,7 @@ export function Header({ search, actions, page }: HeaderProps) {
           {actions}
         </div>
       ) : null}
+      <span aria-hidden className="shell-lip" />
     </header>
   );
 }

@@ -16,7 +16,7 @@ export function FilterSidebar({ filters, moveNames }: FilterSidebarProps) {
   const active = countActiveFilters(filters);
 
   return (
-    <aside className="sticky top-[calc(var(--header-h,4rem)+1rem)] max-h-[calc(100dvh-var(--header-h,4rem)-2rem)] w-full overflow-hidden rounded-3xl glass-card shadow-lg">
+    <aside className="sticky top-[calc(var(--header-h,4rem)+1rem)] max-h-[calc(100dvh-var(--header-h,4rem)-var(--dock-h)-2rem)] w-full overflow-hidden rounded-3xl glass-card shadow-lg">
       <div className="flex items-center justify-between gap-2 border-b border-border/60 px-5 py-3.5">
         <div className="flex items-center gap-2.5">
           <span className="flex size-8 items-center justify-center rounded-xl bg-primary/12 text-primary">
@@ -46,7 +46,7 @@ export function FilterSidebar({ filters, moveNames }: FilterSidebarProps) {
           ) : null}
         </AnimatePresence>
       </div>
-      <div className="max-h-[calc(100dvh-var(--header-h,4rem)-6.5rem)] overflow-y-auto overscroll-contain px-5 py-5">
+      <div className="max-h-[calc(100dvh-var(--header-h,4rem)-var(--dock-h)-6.5rem)] overflow-y-auto overscroll-contain px-5 py-5">
         <FilterPanel filters={filters} moveNames={moveNames} />
       </div>
     </aside>

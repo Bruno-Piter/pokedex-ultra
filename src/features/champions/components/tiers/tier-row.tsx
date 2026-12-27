@@ -15,11 +15,11 @@ export function TierRow({
 }) {
   return (
     <section
-      className="glass-panel flex gap-2.5 rounded-[1.75rem] p-2.5 sm:gap-3.5 sm:p-3"
+      className="glass-panel flex gap-2.5 rounded-3xl p-2.5 sm:gap-3.5 sm:p-3"
       style={{ "--t1": color } as CSSProperties}
     >
       <h2
-        className="flex w-13 shrink-0 flex-col rounded-[1.25rem] text-center text-[#1a0a10] shadow-[inset_0_1px_0_rgb(255_255_255/0.5)] sm:w-20"
+        className="flex w-13 shrink-0 flex-col rounded-2xl text-center text-[#1a0a10] shadow-[inset_0_1px_0_rgb(255_255_255/0.5)] sm:w-20"
         style={{ background: color }}
       >
         {/* Centered, but always on screen while a tall tier scrolls by. */}

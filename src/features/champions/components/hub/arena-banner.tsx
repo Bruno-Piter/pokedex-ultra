@@ -79,7 +79,7 @@ export function ArenaBanner({
 }) {
   const { regulation, totals } = data;
   return (
-    <section className="arena relative isolate overflow-hidden rounded-[2rem] px-4 pt-5 sm:px-6 lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] lg:items-end lg:gap-8 lg:rounded-[2.5rem] lg:px-12 lg:pt-10">
+    <section className="arena relative isolate overflow-hidden rounded-4xl px-4 pt-5 sm:px-6 lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] lg:items-end lg:gap-8 lg:rounded-4xl lg:px-12 lg:pt-10">
       <div aria-hidden className="arena-beams absolute inset-0 -z-10" />
       <div className="text-center lg:self-center lg:pb-10 lg:text-left">
         <p className="inline-flex h-7 items-center gap-1.5 rounded-full bg-black/40 px-3 text-xs font-bold text-[#ffdf8a] ring-1 ring-[#ffd43b]/35">

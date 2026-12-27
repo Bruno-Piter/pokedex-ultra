@@ -2,8 +2,10 @@
 
 import { Drawer } from "@base-ui/react/drawer";
 import { X } from "lucide-react";
-import type { ReactNode } from "react";
+import { useTheme } from "next-themes";
+import { useEffect, type ReactNode } from "react";
 import { useCloseOnBack } from "@/hooks/use-close-on-back";
+import { getTheme } from "@/lib/theme";
 import { cn } from "@/lib/utils";
 
 /** Closes the sheet it is rendered in. */
@@ -37,6 +39,15 @@ export function Sheet({
 }: SheetProps) {
   useCloseOnBack(open, () => onOpenChange(false));
 
+  // Android app: the phone's buttons are now over the sheet, not over the bottom of the device.
+  const { theme } = useTheme();
+  useEffect(() => {
+    if (!open) return;
+    const { scheme, darkButtons } = getTheme(theme);
+    window.PokedexUltraApp?.setDarkButtons(scheme === "light");
+    return () => window.PokedexUltraApp?.setDarkButtons(darkButtons);
+  }, [open, theme]);
+
   return (
     <Drawer.Root
       open={open}
@@ -49,7 +60,7 @@ export function Sheet({
         <Drawer.Viewport className="fixed inset-0 z-[90] flex items-end justify-center">
           <Drawer.Popup
             className={cn(
-              "relative flex max-h-[90dvh] w-full max-w-lg flex-col rounded-t-[2rem] border border-b-0 border-border bg-popover text-popover-foreground shadow-[0_-20px_60px_-20px_rgb(0_0_0/0.6)] outline-none [transform:translateY(var(--drawer-swipe-movement-y,0px))] transition-transform duration-[450ms] ease-[cubic-bezier(0.32,0.72,0,1)] data-[ending-style]:[transform:translateY(110%)] data-[ending-style]:duration-[calc(var(--drawer-swipe-strength,1)*400ms)] data-[starting-style]:[transform:translateY(110%)] data-[swiping]:duration-0 data-[swiping]:select-none lg:mb-6 lg:rounded-[2rem] lg:border-b",
+              "relative flex max-h-[90dvh] w-full max-w-lg flex-col rounded-t-4xl border border-b-0 border-border bg-popover text-popover-foreground shadow-[0_-20px_60px_-20px_rgb(0_0_0/0.6)] outline-none [transform:translateY(var(--drawer-swipe-movement-y,0px))] transition-transform duration-[450ms] ease-[cubic-bezier(0.32,0.72,0,1)] data-[ending-style]:[transform:translateY(110%)] data-[ending-style]:duration-[calc(var(--drawer-swipe-strength,1)*400ms)] data-[starting-style]:[transform:translateY(110%)] data-[swiping]:duration-0 data-[swiping]:select-none lg:mb-6 lg:rounded-4xl lg:border-b",
               className,
             )}
           >

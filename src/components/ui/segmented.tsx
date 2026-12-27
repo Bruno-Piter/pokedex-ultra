@@ -1,7 +1,7 @@
 "use client";
 
-import { motion } from "framer-motion";
 import { useId, type ReactNode } from "react";
+import { SlidingMarker } from "@/components/ui/sliding-marker";
 import { cn } from "@/lib/utils";
 
 export type SegmentedOption<T extends string> = {
@@ -29,7 +29,7 @@ export function Segmented<T extends string>({
   size = "md",
   className,
 }: SegmentedProps<T>) {
-  const pillId = useId();
+  const bar = useId();
   return (
     <div
       role="radiogroup"
@@ -51,16 +51,15 @@ export function Segmented<T extends string>({
             title={option.ariaLabel}
             onClick={() => onChange(option.value)}
             className={cn(
-              "relative flex items-center justify-center rounded-[0.65rem] px-2.5 text-xs font-semibold whitespace-nowrap transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring",
+              "relative flex items-center justify-center rounded-md px-2.5 text-xs font-semibold whitespace-nowrap transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring",
               size === "sm" ? "h-8" : "h-9",
               active ? "text-primary-foreground" : "text-muted-foreground hover:text-foreground",
             )}
           >
             {active ? (
-              <motion.span
-                layoutId={`segmented-${pillId}`}
-                transition={{ type: "spring", stiffness: 520, damping: 38 }}
-                className="absolute inset-0 rounded-[0.65rem] bg-primary shadow-md shadow-primary/30"
+              <SlidingMarker
+                bar={bar}
+                className="rounded-md bg-primary shadow-md shadow-primary/30"
               />
             ) : null}
             <span className="relative flex items-center gap-1.5">{option.label}</span>

@@ -1,42 +1,53 @@
-/** App themes. Colors live in app/styles/themes.css under [data-theme="<id>"]. */
+/**
+ * App themes. Each one is a Pokédex, and the app runs inside its screen: colors
+ * in app/styles/themes.css and the device in styles/shell.css, both under
+ * [data-theme="<id>"]; its opening in components/launch, sound in public/sounds.
+ */
 export const THEMES = [
   {
-    id: "dark",
-    label: "Dark",
-    scheme: "dark",
-    background: "#0d0c1f",
-    preview: { card: "#1b1937", accent: "#8f93ff", brand: "#ff6f6c" },
-  },
-  {
-    id: "light",
-    label: "Light",
+    id: "kanto",
+    label: "Kanto",
     scheme: "light",
-    background: "#f1f4ff",
-    preview: { card: "#ffffff", accent: "#4338f5", brand: "#ee2f4a" },
+    background: "#fdf2e7",
+    /** Top of the device, for the browser bars and the phone's status bar. */
+    shell: "#dd2a37",
+    /** The bottom of the device is light, so the phone's own buttons have to be dark. */
+    darkButtons: false,
   },
   {
-    id: "champions",
-    label: "Champions",
-    scheme: "dark",
-    background: "#120b07",
-    preview: { card: "#2a1b12", accent: "#f6c443", brand: "#ff5a45" },
-  },
-  {
-    id: "sakura",
-    label: "Sakura",
+    id: "sinnoh",
+    label: "Sinnoh",
     scheme: "light",
-    background: "#fff1f5",
-    preview: { card: "#fffcfa", accent: "#c8107a", brand: "#9a4fe0" },
+    background: "#edf1f8",
+    shell: "#dfe6f3",
+    darkButtons: true,
+  },
+  {
+    id: "rotom",
+    label: "Rotom",
+    scheme: "dark",
+    background: "#0a1024",
+    shell: "#ff9a4a",
+    darkButtons: false,
+  },
+  {
+    id: "ultra",
+    label: "Ultra",
+    scheme: "dark",
+    background: "#05070f",
+    shell: "#0b1022",
+    darkButtons: false,
   },
 ] as const;
 
-export type ThemeId = (typeof THEMES)[number]["id"];
+export type Theme = (typeof THEMES)[number];
+export type ThemeId = Theme["id"];
 
 export const THEME_IDS: ThemeId[] = THEMES.map((theme) => theme.id);
-export const DEFAULT_THEME: ThemeId = "dark";
+export const DEFAULT_THEME: ThemeId = "kanto";
 
-export function getTheme(id: string | undefined) {
-  return THEMES.find((theme) => theme.id === id) ?? THEMES[0];
+export function getTheme(id: string | undefined): Theme {
+  return THEMES.find((theme) => theme.id === id) ?? getTheme(DEFAULT_THEME);
 }
 
 /**

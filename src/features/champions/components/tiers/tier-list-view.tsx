@@ -44,7 +44,7 @@ function TiersSkeleton() {
       {[14, 14, 24, 32].map((height, index) => (
         <Skeleton
           key={index}
-          className="rounded-[1.75rem]"
+          className="rounded-3xl"
           style={{ height: `${height}rem`, opacity: 1 - index * 0.2 }}
         />
       ))}

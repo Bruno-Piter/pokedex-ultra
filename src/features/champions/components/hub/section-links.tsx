@@ -31,7 +31,7 @@ export function SectionLinks() {
               className="group flex flex-col items-center gap-1.5 rounded-2xl text-xs font-semibold outline-none focus-visible:ring-3 focus-visible:ring-ring active:scale-95"
             >
               <span
-                className="flex size-14 items-center justify-center rounded-[1.25rem] text-white shadow-[inset_0_1px_0_rgb(255_255_255/0.4),0_10px_20px_-10px_var(--tile)] transition-transform duration-300 ease-[var(--ease-spring)] group-hover:-translate-y-1 group-hover:scale-105 lg:size-16"
+                className="flex size-14 items-center justify-center rounded-2xl text-white shadow-[inset_0_1px_0_rgb(255_255_255/0.4),0_10px_20px_-10px_var(--tile)] transition-transform duration-300 ease-[var(--ease-spring)] group-hover:-translate-y-1 group-hover:scale-105 lg:size-16"
                 style={
                   {
                     "--tile": color,

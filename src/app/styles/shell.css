@@ -1,0 +1,511 @@
+/*
+ * The app inside the current Pokédex (components/layout/dex-shell.tsx).
+ *
+ * The header is the top of the device, the dock (or, on desktop, a strip of
+ * controls) is the bottom, and two fixed strips are the sides. The rim of the
+ * screen runs along all of them: `.shell-lip` closes it at the top and at the
+ * bottom, with rounded corners that hang over the page.
+ */
+
+:root {
+  --side: 6px;
+  --rim-w: 5px;
+  --lip: 12px;
+  --screen-r: 20px;
+  /* What the pages have to leave free: at each side and at the bottom. */
+  --frame-x: 7px;
+  --dock-h: calc(5.25rem + env(safe-area-inset-bottom, 0px));
+}
+@media (width >= 64rem) {
+  :root {
+    --side: 18px;
+    --rim-w: 9px;
+    --lip: 14px;
+    --screen-r: 28px;
+    --frame-x: 20px;
+    --dock-h: 3.5rem;
+  }
+}
+
+/* ------------------------------------------------------------- Frame --- */
+
+.shell {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  pointer-events: none;
+  view-transition-name: dex-shell;
+}
+.shell::before,
+.shell::after {
+  content: "";
+  position: absolute;
+  inset-block: 0;
+  left: 0;
+  width: calc(var(--side) + var(--rim-w));
+  background:
+    linear-gradient(
+      90deg,
+      transparent var(--side),
+      var(--rim-line) var(--side) calc(var(--side) + 1.5px),
+      var(--rim) calc(var(--side) + 1.5px)
+    ),
+    var(--shell-side);
+  box-shadow: 1px 0 3px rgb(0 0 0 / 28%);
+}
+.shell::after {
+  right: 0;
+  left: auto;
+  transform: scaleX(-1);
+}
+
+.shell-lip {
+  position: relative;
+  display: block;
+  height: var(--lip);
+  margin-inline: var(--side);
+  border: solid var(--rim-line);
+  border-width: 1.5px 1.5px 0;
+  border-radius: var(--screen-r) var(--screen-r) 0 0;
+  background: var(--rim);
+}
+/* The inner corners: a rounded box whose shadow fills what is outside it. */
+.shell-lip::after {
+  content: "";
+  position: absolute;
+  top: 100%;
+  inset-inline: calc(var(--rim-w) - 1.5px);
+  height: calc(var(--screen-r) - 6px);
+  border-radius: calc(var(--screen-r) - 6px) calc(var(--screen-r) - 6px) 0 0;
+  box-shadow:
+    0 0 0 var(--screen-r) var(--rim),
+    inset 0 2px 3px rgb(0 0 0 / 30%);
+  clip-path: inset(0);
+  pointer-events: none;
+}
+.shell-lip-bottom {
+  border-width: 0 1.5px 1.5px;
+  border-radius: 0 0 var(--screen-r) var(--screen-r);
+}
+.shell-lip-bottom::after {
+  top: auto;
+  bottom: 100%;
+  border-radius: 0 0 calc(var(--screen-r) - 6px) calc(var(--screen-r) - 6px);
+  box-shadow: 0 0 0 var(--screen-r) var(--rim);
+}
+
+/* --------------------------------------------------------------- Top --- */
+
+.shell-top {
+  --foreground: var(--on-shell);
+  --muted-foreground: var(--on-shell-soft);
+  --muted: var(--shell-well);
+  --accent: var(--shell-well);
+  --border: var(--shell-well-line);
+  --card: var(--shell-well);
+  --background: var(--shell-well);
+  background: var(--shell-image), var(--shell);
+  color: var(--foreground);
+}
+.shell-top input {
+  --foreground: var(--card-foreground);
+  --muted-foreground: var(--field-soft);
+  border-color: var(--rim-line);
+  background: var(--field);
+  box-shadow: inset 0 2px 4px rgb(0 0 0 / 22%);
+  color: var(--foreground);
+}
+.shell-top input ~ *,
+.shell-top :has(> input) > svg {
+  --muted-foreground: var(--field-soft);
+  color: var(--field-soft);
+}
+
+/* The lights sit above the name, beside the lens. */
+.brand-link {
+  display: grid;
+  grid-template: "lens lights" auto "lens name" auto / auto auto;
+  align-content: center;
+  align-items: center;
+  column-gap: 0.7rem;
+  row-gap: 0.3rem;
+}
+.brand-mark {
+  grid-area: lens;
+  width: 2.8rem;
+  height: 2.8rem;
+}
+.brand-name {
+  grid-area: name;
+  align-self: start;
+  line-height: 1;
+}
+.brand-link .dex-lights {
+  grid-area: lights;
+  align-self: end;
+  margin: 0 0 0.1rem;
+}
+
+/* ------------------------------------------------------------ Bottom --- */
+
+.app-dock {
+  padding: 0 0 max(0.5rem, env(safe-area-inset-bottom));
+  background: var(--shell-base-image), var(--shell);
+}
+.shell-key {
+  border-radius: var(--key-r);
+  background: var(--key);
+  box-shadow: var(--key-shadow);
+  color: var(--key-ink);
+}
+.shell-key .shell-marker {
+  border-radius: inherit;
+  background: var(--key-on);
+  box-shadow: var(--key-on-shadow);
+}
+.shell-key[data-active] {
+  color: var(--key-on-ink);
+}
+.shell-base {
+  display: none;
+}
+
+@media (width >= 64rem) {
+  .shell-base {
+    position: absolute;
+    inset: auto 0 0;
+    z-index: 1;
+    display: block;
+    height: var(--dock-h);
+    background: var(--shell-base-image), var(--shell);
+  }
+  .shell-controls {
+    display: block;
+    height: calc(var(--dock-h) - var(--lip));
+    margin-inline: calc(var(--side) + 0.75rem);
+    background: var(--controls);
+  }
+  .brand-mark {
+    width: 3.1rem;
+    height: 3.1rem;
+  }
+}
+
+/* ---------------------------------------------------------------- Kanto --- */
+
+[data-theme="kanto"] {
+  --shell: #c81c2a;
+  /* The upper plate, with the diagonal step of the first Pokédex. */
+  --shell-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='4000' height='62'%3E%3Cpath d='M0 0h4000v46H2012l-11 11H0Z' fill='%23dd2a37'/%3E%3Cpath d='M0 57h2001l11-11h1988' fill='none' stroke='%237d0b17' stroke-width='2.5'/%3E%3Cpath d='M0 59.500h2002l11-11h1987' fill='none' stroke='%23ff827f' stroke-width='1.500'/%3E%3C/svg%3E")
+    calc(-2000px + 13.5rem) calc(env(safe-area-inset-top, 0px) + var(--step-y, 0px)) no-repeat,
+    linear-gradient(#dd2a37 calc(env(safe-area-inset-top, 0px) + var(--step-y, 0px)), transparent 0);
+  --shell-side: linear-gradient(90deg, #dd2a37, #b51524);
+  --shell-base-image: linear-gradient(#cf202e, #b31422);
+  --rim: #ece7dc;
+  --rim-line: #7d0b17;
+  --on-shell: #fff;
+  --on-shell-soft: #ffe1dd;
+  --shell-well: rgb(95 0 12 / 40%);
+  --shell-well-line: rgb(95 0 12 / 45%);
+  --shell-accent: #ffe978;
+  --field: #f3f7ea;
+  --field-soft: #56604a;
+  --key: rgb(110 4 18 / 55%);
+  --key-r: 0.85rem;
+  --key-shadow: inset 0 2px 3px rgb(50 0 6 / 45%), 0 1px 0 rgb(255 255 255 / 22%);
+  --key-ink: #ffe4e0;
+  --key-on: linear-gradient(#74e08f, #4ec46e);
+  --key-on-shadow: inset 0 0 0 2.5px #15602f, inset 0 5px 7px rgb(6 66 26 / 35%);
+  --key-on-ink: #08311a;
+  --controls:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 190 34'%3E%3Ccircle cx='17' cy='17' r='13' fill='%232c1418'/%3E%3Ccircle cx='16' cy='15.500' r='11' fill='%2341222a'/%3E%3Crect x='42' y='5' width='26' height='6' rx='3' fill='%23ff8a3c'/%3E%3Crect x='42' y='21' width='26' height='6' rx='3' fill='%233aa0f2'/%3E%3Crect x='80' y='2' width='64' height='30' rx='6' fill='%2315602f'/%3E%3Crect x='82' y='4' width='60' height='26' rx='4' fill='%2353c774'/%3E%3Cpath d='M88 11h32M88 17h46M88 23h24' stroke='%2315602f' stroke-width='2.500' stroke-linecap='round'/%3E%3C/svg%3E")
+      left center / auto 2rem no-repeat,
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 130 34'%3E%3Cpath d='M4 9h52M4 17h52M4 25h52' stroke='%237d0b17' stroke-width='3.500' stroke-linecap='round'/%3E%3Cpath d='M103 1h8a2 2 0 0 1 2 2v8h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-8v8a2 2 0 0 1-2 2h-8a2 2 0 0 1-2-2v-8h-8a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h8V3a2 2 0 0 1 2-2Z' fill='%232c1418'/%3E%3Ccircle cx='107' cy='17' r='4' fill='%2341222a'/%3E%3C/svg%3E")
+      right center / auto 2rem no-repeat;
+
+  /* Inside the screen: square keys and the faint raster of an old display. */
+  --radius: 0.6rem;
+  --border: rgb(150 62 40 / 30%);
+  --screen-pattern: repeating-linear-gradient(rgb(120 40 30 / 5%) 0 1px, transparent 1px 3px);
+
+  .glass-panel {
+    border: 2px solid #e0c2b0;
+    box-shadow: 0 2px 0 #e0c2b0;
+  }
+
+  /* Two small lights above the screen; a red button and the speaker below it. */
+  .shell-lip {
+    background:
+      radial-gradient(circle at calc(50% - 9px) 50%, #d3212e 2.5px, transparent 3px),
+      radial-gradient(circle at calc(50% + 9px) 50%, #d3212e 2.5px, transparent 3px),
+      var(--rim);
+  }
+  .shell-lip-bottom {
+    background:
+      radial-gradient(circle at 1.75rem 45%, #d3212e 3.5px, #7d0b17 4px 4.5px, transparent 5px),
+      repeating-linear-gradient(#8f8a7f 0 1.5px, transparent 1.5px 3.5px) right 1.5rem top 2px /
+        1.75rem 8px no-repeat,
+      var(--rim);
+  }
+  .shell-actions {
+    translate: 0 -5px;
+  }
+  @media (width >= 64rem) {
+    --step-y: 5px;
+    .shell-top nav {
+      translate: 0 -5px;
+    }
+  }
+}
+
+/* --------------------------------------------------------------- Sinnoh --- */
+
+[data-theme="sinnoh"] {
+  --shell: #c3cde2;
+  /* Pearl plastic with the pink band of the lid. */
+  --shell-image:
+    linear-gradient(90deg, #bb3f7c, #f2a9c8 30% 70%, #bb3f7c) 0
+      calc(env(safe-area-inset-top, 0px) + var(--band-y, 3.375rem)) / 100% 3px no-repeat,
+    linear-gradient(170deg, #f7f9fe, #dbe3f2 42%, #c3cde2);
+  --shell-side: linear-gradient(90deg, #eef2fa, #b7c3dc);
+  --shell-base-image: linear-gradient(#c3cde2, #d9cfe2 60%, #ecc9db);
+  --rim: #1a2233;
+  --rim-line: #7f8cab;
+  --on-shell: #1d2c4c;
+  --on-shell-soft: #3d4c6e;
+  --shell-well: rgb(255 255 255 / 62%);
+  --shell-well-line: rgb(70 90 135 / 30%);
+  --shell-accent: #b02f6d;
+  --field: #fff;
+  --field-soft: #56617c;
+  --key: linear-gradient(#f5f7fc, #cfd8ea);
+  --key-r: 1.2rem;
+  --key-shadow: inset 0 0 0 1px rgb(70 90 135 / 35%), 0 2px 3px rgb(50 65 105 / 28%);
+  --key-ink: #34436a;
+  --key-on: linear-gradient(150deg, #58bdfa, #1b72c7 42%, #0d4f9c);
+  --key-on-shadow:
+    inset 0 0 0 2.5px #f2a9c8, inset 0 0 0 3.5px #bb3f7c, 0 3px 8px -1px rgb(20 90 170 / 55%);
+  --key-on-ink: #fff;
+  --controls:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 130 34'%3E%3Cpath d='M13 1h8a2 2 0 0 1 2 2v8h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-8v8a2 2 0 0 1-2 2h-8a2 2 0 0 1-2-2v-8H3a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h8V3a2 2 0 0 1 2-2Z' fill='%234f5c7a'/%3E%3Ccircle cx='17' cy='17' r='4' fill='%2366748f'/%3E%3Cg fill='%237f8cab'%3E%3Ccircle cx='62' cy='10' r='2'/%3E%3Ccircle cx='70' cy='10' r='2'/%3E%3Ccircle cx='78' cy='10' r='2'/%3E%3Ccircle cx='86' cy='10' r='2'/%3E%3Ccircle cx='62' cy='17' r='2'/%3E%3Ccircle cx='70' cy='17' r='2'/%3E%3Ccircle cx='78' cy='17' r='2'/%3E%3Ccircle cx='86' cy='17' r='2'/%3E%3Ccircle cx='62' cy='24' r='2'/%3E%3Ccircle cx='70' cy='24' r='2'/%3E%3Ccircle cx='78' cy='24' r='2'/%3E%3Ccircle cx='86' cy='24' r='2'/%3E%3C/g%3E%3C/svg%3E")
+      left center / auto 2rem no-repeat,
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 34 34'%3E%3Ccircle cx='17' cy='17' r='15' fill='%23fff'/%3E%3Cpath d='M2 17a15 15 0 0 1 30 0Z' fill='%23e0528f'/%3E%3Cpath d='M2 17h30' stroke='%234f5c7a' stroke-width='3'/%3E%3Ccircle cx='17' cy='17' r='15' fill='none' stroke='%237f8cab' stroke-width='2'/%3E%3Ccircle cx='17' cy='17' r='5' fill='%23fff' stroke='%234f5c7a' stroke-width='3'/%3E%3C/svg%3E")
+      center / auto 1.9rem no-repeat,
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 130 34'%3E%3Cg fill='%237f8cab'%3E%3Ccircle cx='44' cy='10' r='2'/%3E%3Ccircle cx='52' cy='10' r='2'/%3E%3Ccircle cx='60' cy='10' r='2'/%3E%3Ccircle cx='68' cy='10' r='2'/%3E%3Ccircle cx='44' cy='17' r='2'/%3E%3Ccircle cx='52' cy='17' r='2'/%3E%3Ccircle cx='60' cy='17' r='2'/%3E%3Ccircle cx='68' cy='17' r='2'/%3E%3Ccircle cx='44' cy='24' r='2'/%3E%3Ccircle cx='52' cy='24' r='2'/%3E%3Ccircle cx='60' cy='24' r='2'/%3E%3Ccircle cx='68' cy='24' r='2'/%3E%3C/g%3E%3Ccircle cx='111' cy='6' r='5' fill='%23e0528f'/%3E%3Ccircle cx='100' cy='17' r='5' fill='%237f8cab'/%3E%3Ccircle cx='122' cy='17' r='5' fill='%237f8cab'/%3E%3Ccircle cx='111' cy='28' r='5' fill='%232f86d6'/%3E%3C/svg%3E")
+      right center / auto 2rem no-repeat;
+
+  /* Inside the screen: pearl windows with a pink line, over a dotted grid. */
+  --radius: 0.95rem;
+  --screen-pattern: radial-gradient(rgb(70 100 165 / 17%) 1px, transparent 1.6px) 0 0 / 13px 13px;
+
+  .glass-panel {
+    border-color: #aebbd6;
+    background: linear-gradient(#fff, #f3f6fc);
+    box-shadow:
+      inset 0 0 0 2px #fff,
+      inset 0 0 0 3px rgb(187 63 124 / 26%),
+      0 2px 5px -2px rgb(60 80 130 / 30%);
+  }
+
+  /* The hinge between the two halves. */
+  .shell-lip-bottom {
+    background:
+      linear-gradient(#e6ebf6, #8a97b6) center / 5.5rem 5px no-repeat,
+      var(--rim);
+  }
+
+  /* Cut diamond in a pink ring. */
+  .brand-lens {
+    background: conic-gradient(
+      from 22.5deg,
+      #4db4f7 45deg,
+      #1f83dc 0 90deg,
+      #1260b4 0 135deg,
+      #0f4f9a 0 180deg,
+      #1a76cf 0 225deg,
+      #52bdf8 0 270deg,
+      #a6e4ff 0 315deg,
+      #7fd2ff 0
+    );
+    box-shadow:
+      inset 0 0 0 1px rgb(255 255 255 / 45%),
+      0 0 0 2.5px #fff,
+      0 0 0 5px #e58ab3,
+      0 0 0 6px #b0407a;
+    scale: 0.88;
+  }
+  .brand-lens::after {
+    content: "";
+    position: absolute;
+    inset: 24%;
+    background: linear-gradient(135deg, #e4f8ff, #83d4ff);
+    clip-path: polygon(30% 0, 70% 0, 100% 30%, 100% 70%, 70% 100%, 30% 100%, 0 70%, 0 30%);
+  }
+  @media (width >= 64rem) {
+    --band-y: 3.9rem;
+  }
+}
+
+/* ---------------------------------------------------------------- Rotom --- */
+
+[data-theme="rotom"] {
+  --shell: #f0562c;
+  --shell-image:
+    radial-gradient(9rem 1.1rem at 7.5rem calc(env(safe-area-inset-top, 0px) + 0.1rem), rgb(255 255 255 / 38%), transparent),
+    linear-gradient(165deg, #ffb457, #ff7a38 45%, #f0562c);
+  --shell-side: linear-gradient(90deg, #ff8d42, #e2431f);
+  --shell-base-image: linear-gradient(#f0562c, #d83420);
+  --rim: #0c1430;
+  --rim-line: #5c1216;
+  --on-shell: #3a0a0f;
+  --on-shell-soft: #541217;
+  --shell-well: rgb(255 238 214 / 42%);
+  --shell-well-line: rgb(92 18 22 / 40%);
+  --shell-accent: #3a0a0f;
+  --field: #101a3a;
+  --field-soft: #a9bbe0;
+  --key: rgb(92 18 22 / 24%);
+  --key-r: 1.1rem;
+  --key-shadow: inset 0 0 0 2px rgb(92 18 22 / 55%);
+  --key-ink: #fff3e2;
+  --key-on: #0c1430;
+  --key-on-shadow:
+    inset 0 0 0 2px #5c1216, inset 0 0 0 3.5px #6fe3ff, 0 0 14px -2px rgb(111 227 255 / 75%);
+  --key-on-ink: #8fe9ff;
+  --controls:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 90 34'%3E%3Cg stroke='%235c1216' stroke-width='2.500'%3E%3Ccircle cx='14' cy='17' r='8' fill='%23ffd84d'/%3E%3Ccircle cx='38' cy='17' r='8' fill='%238fe9ff'/%3E%3C/g%3E%3Cpath d='m70 3-9 16h7l-4 12 13-17h-8l5-11Z' fill='%238fe9ff' stroke='%230e5da0' stroke-width='2' stroke-linejoin='round'/%3E%3C/svg%3E")
+      left center / auto 1.9rem no-repeat,
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 90 34'%3E%3Cpath d='M30 17h52' stroke='%235c1216' stroke-width='6' stroke-linecap='round'/%3E%3C/svg%3E")
+      right center / auto 1.9rem no-repeat;
+
+  /* Inside the screen: round and electric, with sparks in the background. */
+  --radius: 1.1rem;
+  --screen-pattern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cg fill='%238fe9ff' fill-opacity='.075'%3E%3Cpath d='m30 8-13 22h10l-6 18 20-26H30l8-14Z'/%3E%3Cpath d='m92 66-13 22h10l-6 18 20-26H92l8-14Z' fill='%23ff8f45' fill-opacity='.1'/%3E%3C/g%3E%3C/svg%3E");
+
+  .glass-panel {
+    border: 2px solid rgb(255 143 69 / 42%);
+    box-shadow: inset 0 2px 0 rgb(143 233 255 / 16%);
+  }
+  .shell-lip-bottom {
+    background:
+      radial-gradient(circle at 1.75rem 45%, #ffd84d 2.5px, transparent 3px),
+      radial-gradient(circle at 2.5rem 45%, #8fe9ff 2.5px, transparent 3px),
+      linear-gradient(#5c1216, #5c1216) right 1.75rem center / 2rem 3px no-repeat,
+      var(--rim);
+  }
+
+  .brand-lens {
+    display: none;
+  }
+  .brand-face {
+    display: block;
+    overflow: visible;
+  }
+  .brand-mark {
+    width: 4.6rem;
+  }
+  .brand-eye {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: blink 5.5s linear infinite;
+  }
+}
+@keyframes blink {
+  0%,
+  95% {
+    transform: none;
+  }
+  97% {
+    transform: scaleY(0.08);
+  }
+  99% {
+    transform: none;
+  }
+}
+
+/* ---------------------------------------------------------------- Ultra --- */
+
+[data-theme="ultra"] {
+  --shell: #070b18;
+  /* Black glass with a ruler of light. */
+  --shell-image:
+    repeating-linear-gradient(90deg, rgb(120 215 255 / 45%) 0 1px, transparent 1px 9px) 0
+      calc(env(safe-area-inset-top, 0px) + var(--band-y, 3.25rem)) / 100% 4px no-repeat,
+    radial-gradient(60% 160% at 15% 0%, rgb(63 227 245 / 20%), transparent),
+    radial-gradient(60% 160% at 90% 0%, rgb(139 107 255 / 26%), transparent);
+  --shell-side: repeating-linear-gradient(rgb(120 215 255 / 32%) 0 1px, transparent 1px 12px), #070b18;
+  --shell-base-image: radial-gradient(50% 120% at 50% 0, rgb(63 227 245 / 20%), transparent);
+  --rim: #0b1124;
+  --rim-line: #3fe3f5;
+  --on-shell: #eefaff;
+  --on-shell-soft: #a9b8dc;
+  --shell-well: rgb(120 150 255 / 16%);
+  --shell-well-line: rgb(120 200 255 / 26%);
+  --shell-accent: #58e8f8;
+  --field: #0f1730;
+  --field-soft: #9fb0d8;
+  --key: rgb(120 150 255 / 8%);
+  --key-r: 0.45rem;
+  --key-shadow: inset 0 0 0 1px rgb(120 200 255 / 18%);
+  --key-ink: #a9b8dc;
+  --key-on: linear-gradient(120deg, rgb(63 227 245 / 28%), rgb(139 107 255 / 34%));
+  --key-on-shadow: inset 0 0 0 1.5px #3fe3f5, 0 0 18px -3px rgb(63 227 245 / 80%);
+  --key-on-ink: #e9fdff;
+  --controls:
+    repeating-linear-gradient(90deg, rgb(120 215 255 / 50%) 0 1px, transparent 1px 12px) center /
+      min(46rem, 60%) 8px no-repeat,
+    radial-gradient(closest-side, rgb(63 227 245 / 55%), transparent) center / 14rem 100% no-repeat;
+
+  /* Inside the screen: sharp panels with lit corners, over a hexagon grid. */
+  --radius: 0.4rem;
+  --screen-pattern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='42' height='72'%3E%3Cpath d='M21 0 42 12v24L21 48 0 36V12ZM21 48v24' fill='none' stroke='%2358e8f8' stroke-opacity='.09'/%3E%3C/svg%3E");
+
+  .glass-panel {
+    position: relative;
+    border-color: rgb(120 200 255 / 16%);
+  }
+  .glass-panel::after {
+    content: "";
+    position: absolute;
+    inset: -1px;
+    border: 1.5px solid #3fe3f5;
+    border-radius: inherit;
+    mask:
+      linear-gradient(#000 0 0) 0 0,
+      linear-gradient(#000 0 0) 100% 0,
+      linear-gradient(#000 0 0) 0 100%,
+      linear-gradient(#000 0 0) 100% 100%;
+    mask-size: 11px 11px;
+    mask-repeat: no-repeat;
+    pointer-events: none;
+  }
+  .shell-lip,
+  .shell-lip-bottom {
+    box-shadow: 0 0 14px -2px rgb(63 227 245 / 65%);
+  }
+
+  /* A core of light inside two arcs that turn. */
+  .brand-lens {
+    background:
+      radial-gradient(circle, #eaffff 0 12%, rgb(63 227 245 / 60%) 17%, transparent 34%),
+      radial-gradient(circle at 40% 30%, #24307a, #0a0f26 70%);
+    box-shadow:
+      inset 0 0 0 2.5px #3fe3f5,
+      0 0 12px rgb(63 227 245 / 55%);
+    scale: 0.86;
+  }
+  .brand-lens::after {
+    content: "";
+    position: absolute;
+    inset: -5px;
+    border: 2px solid transparent;
+    border-top-color: #3fe3f5;
+    border-bottom-color: #9a7bff;
+    border-radius: 50%;
+    animation: spin-slow 9s linear infinite;
+  }
+  @media (width >= 64rem) {
+    --band-y: 3.75rem;
+  }
+}

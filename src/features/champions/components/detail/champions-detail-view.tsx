@@ -35,7 +35,7 @@ import {
   useNeighborNavigation,
 } from "@/features/pokemon/components/detail/neighbor-links";
 import { HeroChip, PokemonHero } from "@/features/pokemon/components/pokemon-hero";
-import { formatDexNumber, getPokemonTypeColors } from "@/features/pokemon/utils/format";
+import { getPokemonTypeColors } from "@/features/pokemon/utils/format";
 
 const DIRECTIONAL = {
   "nav-forward": "nav-forward",
@@ -142,7 +142,7 @@ function Detail({
             <PokemonHero
               id={pokemon.pokemonId}
               name={pokemon.name}
-              number={formatDexNumber(pokemon.num)}
+              species={pokemon.num}
               types={pokemon.types}
               sprites={pokemon.sprites}
               subtitle={describePokemon(data, pokemon)}

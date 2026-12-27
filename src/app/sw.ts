@@ -9,9 +9,9 @@ import {
   ExpirationPlugin,
   NetworkFirst,
   Serwist,
-  StaleWhileRevalidate,
 } from "serwist";
 import { OFFLINE_PAGES, offlineCopy } from "../lib/offline-pages";
+import { RECORDINGS_URL } from "../lib/voice/recordings";
 
 declare global {
   interface WorkerGlobalScope extends SerwistGlobalConfig {
@@ -22,17 +22,14 @@ declare global {
 declare const self: ServiceWorkerGlobalScope;
 
 const DAY = 24 * 60 * 60;
-/** Champions data refreshed twice a month (see src/lib/data/champions.ts). */
-const CHAMPIONS_BRANCH = "/Bruno-Piter/pokedex-ultra/champions-data/";
 
 /**
  * App-specific caching, checked before Serwist's defaults:
  * - PokéAPI responses and sprites never change → cache-first, so Pokémon you
  *   have opened load instantly and work offline.
  * - /data/*.json URLs carry a content hash (?v=…) → safe to cache-first.
- * - Champions data lives in folders named after a content hash → cache-first
- *   too. Which folder is the newest is answered from the cache and checked in
- *   the background, so opening the app never waits for it.
+ * - Recordings of the voice also carry a hash → what was heard once plays
+ *   offline.
  * - Ranked battle numbers change every day → network first.
  * The default rules cap caches at 32–64 entries, far too small for a Pokédex.
  */
@@ -88,29 +85,18 @@ const pokedexCache: RuntimeCaching[] = [
       cacheName: "pokedex-data",
       plugins: [
         new CacheableResponsePlugin({ statuses: [200] }),
-        // Two versions of the five files; older ones leave as deploys add new URLs.
-        new ExpirationPlugin({ maxEntries: 10, purgeOnQuotaError: true }),
+        // Two versions of the six files; older ones leave as deploys add new URLs.
+        new ExpirationPlugin({ maxEntries: 12, purgeOnQuotaError: true }),
       ],
     }),
   },
   {
-    matcher: ({ url }) =>
-      url.origin === "https://raw.githubusercontent.com" &&
-      url.pathname === `${CHAMPIONS_BRANCH}version.json`,
-    handler: new StaleWhileRevalidate({
-      cacheName: "champions-version",
-      plugins: [new CacheableResponsePlugin({ statuses: [200] })],
-    }),
-  },
-  {
-    matcher: ({ url }) =>
-      url.origin === "https://raw.githubusercontent.com" &&
-      url.pathname.startsWith(CHAMPIONS_BRANCH),
+    matcher: ({ url }) => url.href.startsWith(RECORDINGS_URL),
     handler: new CacheFirst({
-      cacheName: "champions-data",
+      cacheName: "pokedex-voice",
       plugins: [
         new CacheableResponsePlugin({ statuses: [200] }),
-        new ExpirationPlugin({ maxEntries: 6, purgeOnQuotaError: true }),
+        new ExpirationPlugin({ maxEntries: 400, purgeOnQuotaError: true }),
       ],
     }),
   },

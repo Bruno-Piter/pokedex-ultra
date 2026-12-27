@@ -188,10 +188,10 @@ function Hub({ data }: { data: ChampionsData }) {
 function HubSkeleton() {
   return (
     <div className="space-y-8" aria-busy aria-label="Loading">
-      <Skeleton className="h-[26rem] rounded-[2rem] lg:rounded-[2.5rem]" />
+      <Skeleton className="h-[26rem] rounded-4xl" />
       <div className="grid grid-cols-4 gap-x-2 gap-y-3.5 lg:grid-cols-8">
         {Array.from({ length: 8 }).map((_, index) => (
-          <Skeleton key={index} className="mx-auto size-14 rounded-[1.25rem] lg:size-16" />
+          <Skeleton key={index} className="mx-auto size-14 rounded-2xl lg:size-16" />
         ))}
       </div>
       <Skeleton className="h-52 rounded-3xl" />

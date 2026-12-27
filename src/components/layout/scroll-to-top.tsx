@@ -19,7 +19,7 @@ export function ScrollToTop({ threshold = 900 }: { threshold?: number }) {
           whileTap={{ scale: 0.9 }}
           transition={{ type: "spring", stiffness: 420, damping: 26 }}
           onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
-          className="fixed right-[max(1rem,env(safe-area-inset-right))] bottom-dock z-50 flex size-12 items-center justify-center rounded-2xl border border-border/70 bg-popover/90 text-foreground shadow-xl backdrop-blur-md sm:right-6"
+          className="fixed right-[calc(max(1rem,env(safe-area-inset-right))+var(--frame-x))] bottom-dock z-50 flex size-12 items-center justify-center rounded-2xl border border-border/70 bg-popover/90 text-foreground shadow-xl backdrop-blur-md"
           aria-label="Back to top"
         >
           <ArrowUp className="size-5" />

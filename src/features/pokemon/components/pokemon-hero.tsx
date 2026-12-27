@@ -3,13 +3,10 @@
 import { AnimatePresence, motion, type PanInfo } from "framer-motion";
 import { ChevronLeft, ChevronRight, Sparkles } from "lucide-react";
 import { useState, ViewTransition, type ReactNode } from "react";
-import { HERO_SCROLL } from "@/components/layout/header";
-import { useMediaQuery } from "@/hooks/use-media-query";
-import { useStatusBarColor } from "@/hooks/use-status-bar-color";
-import { useScrolledPast } from "@/hooks/use-window-scroll";
+import { ListenButton, VoiceCaption } from "@/features/pokemon/components/listen";
 import { PokemonArtwork } from "@/features/pokemon/components/pokemon-artwork";
 import { TypeBadge } from "@/features/pokemon/components/type-badge";
-import { getTypeColor } from "@/features/pokemon/utils/format";
+import { formatDexNumber } from "@/features/pokemon/utils/format";
 import { cn } from "@/lib/utils";
 
 const SPARKS = Array.from({ length: 12 }, (_, index) => {
@@ -80,7 +77,7 @@ function EdgeArrow({ side, label, onClick }: { side: "left" | "right"; label: st
       aria-label={label}
       className={cn(
         "absolute top-1/2 z-10 flex size-11 -translate-y-1/2 items-center justify-center rounded-full bg-black/20 text-white outline-none focus-visible:ring-3 focus-visible:ring-white active:scale-90 lg:hidden",
-        side === "left" ? "left-3" : "right-3",
+        side === "left" ? "left-[calc(0.75rem+var(--frame-x))]" : "right-[calc(0.75rem+var(--frame-x))]",
       )}
     >
       <Icon className="size-5" />
@@ -98,8 +95,8 @@ export type HeroNavigation = {
 type PokemonHeroProps = {
   id: number;
   name: string;
-  /** National dex number, e.g. "#006". */
-  number: string;
+  /** National dex number. */
+  species: number;
   types: readonly string[];
   sprites: number | undefined;
   subtitle?: ReactNode;
@@ -114,7 +111,7 @@ type PokemonHeroProps = {
 export function PokemonHero({
   id,
   name,
-  number,
+  species,
   types,
   sprites,
   subtitle,
@@ -122,11 +119,9 @@ export function PokemonHero({
   children,
   navigation,
 }: PokemonHeroProps) {
+  const number = formatDexNumber(species);
   const [shiny, setShiny] = useState(false);
   const [burst, setBurst] = useState(0);
-  const isPhone = useMediaQuery("(max-width: 1023px)");
-  const pastHero = useScrolledPast(HERO_SCROLL);
-  useStatusBarColor(isPhone && !pastHero ? getTypeColor(types[0]) : null);
 
   const toggleShiny = () => {
     if (!shiny) setBurst((count) => count + 1);
@@ -142,17 +137,16 @@ export function PokemonHero({
   return (
     <section
       aria-label={name}
-      className="type-hero relative -mt-[var(--header-h,calc(3.5rem+env(safe-area-inset-top,0px)))] overflow-hidden pt-[var(--header-h,calc(3.5rem+env(safe-area-inset-top,0px)))] pb-12 lg:mt-0 lg:rounded-[2.25rem] lg:pt-5 lg:pb-7 lg:shadow-[0_30px_60px_-30px_color-mix(in_oklab,var(--t1)_70%,black)]"
+      className="type-hero hero-top relative overflow-hidden pb-12 lg:rounded-4xl lg:pb-7 lg:shadow-[0_30px_60px_-30px_color-mix(in_oklab,var(--t1)_70%,black)]"
     >
       <span
         aria-hidden
-        className="pointer-events-none absolute inset-x-0 top-[calc(var(--header-h,3.5rem)-0.5rem)] text-center font-heading text-[8.5rem] leading-none font-black tracking-tighter text-white/14 tabular-nums select-none lg:top-10 lg:text-[9.5rem]"
+        className="pointer-events-none absolute inset-x-0 top-[calc(var(--hero-pad)-0.5rem)] text-center font-heading text-[8.5rem] leading-none font-black tracking-tighter text-white/14 tabular-nums select-none lg:top-10 lg:text-[9.5rem]"
       >
         {number.replace("#", "")}
       </span>
 
-      {/* Phones: on the header's row, beside its back button. */}
-      <div className="absolute inset-x-0 top-[env(safe-area-inset-top,0px)] z-10 flex h-14 items-center justify-between gap-2 pr-4 pl-[4.25rem] sm:pr-6 sm:pl-[4.75rem] lg:relative lg:top-auto lg:h-9 lg:px-5">
+      <div className="hero-chips z-10 flex items-center justify-between gap-2">
         <div className="flex min-w-0 items-center gap-1.5 text-[11px] font-bold whitespace-nowrap">
           <span className="flex h-7 items-center rounded-full bg-black/50 px-2.5 font-heading text-xs tabular-nums">
             {number}
@@ -211,6 +205,11 @@ export function PokemonHero({
             </div>
           </motion.div>
           <AnimatePresence>{burst > 0 && shiny ? <SparkleBurst key={burst} /> : null}</AnimatePresence>
+          <ListenButton
+            species={species}
+            name={name}
+            className="absolute -right-[13%] bottom-0 z-10 lg:-right-1"
+          />
         </div>
       </div>
 
@@ -224,6 +223,7 @@ export function PokemonHero({
             <TypeBadge key={type} type={type} size="lg" className="ring-white/35" />
           ))}
         </div>
+        <VoiceCaption species={species} />
         {children}
       </div>
     </section>

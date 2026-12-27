@@ -14,7 +14,8 @@
     "data:build": "node scripts/build-data.mjs",
     "data:refresh": "node scripts/build-data.mjs --force",
     "champions:build": "node scripts/champions/build.mjs",
-    "icons": "node scripts/build-icons.mjs"
+    "icons": "node scripts/build-icons.mjs",
+    "sounds": "node scripts/sounds/build.mjs"
   },
   "dependencies": {
     "@base-ui/react": "^1.5.0",

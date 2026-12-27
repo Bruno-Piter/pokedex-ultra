@@ -18,7 +18,9 @@ export default function manifest(): MetadataRoute.Manifest {
     lang: "en",
     start_url: "/",
     scope: "/",
-    display: "standalone",
+    // No status bar where the browser allows it.
+    display: "fullscreen",
+    display_override: ["fullscreen", "standalone"],
     orientation: "any",
     // Must match the maskable icon's background (scripts/build-icons.mjs).
     background_color: BRAND_BACKGROUND,

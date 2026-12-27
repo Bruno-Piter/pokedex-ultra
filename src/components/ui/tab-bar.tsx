@@ -1,7 +1,7 @@
 "use client";
 
-import { motion } from "framer-motion";
 import { useId, useRef, type ComponentType } from "react";
+import { SlidingMarker } from "@/components/ui/sliding-marker";
 import { cn } from "@/lib/utils";
 
 export type TabItem<T extends string> = {
@@ -20,29 +20,28 @@ type TabBarProps<T extends string> = {
 };
 
 export const TAB_BAR_CLASS =
-  "grid auto-cols-fr grid-flow-col gap-0.5 rounded-[1.35rem] border border-border bg-card/85 p-1 shadow-lg shadow-black/5 backdrop-blur-xl";
+  "grid auto-cols-fr grid-flow-col gap-0.5 rounded-2xl border border-border bg-card/85 p-1 shadow-lg shadow-black/5 backdrop-blur-xl";
 
 export function tabClass(active: boolean) {
   return cn(
-    "relative flex h-12 flex-col items-center justify-center gap-1 rounded-[1.1rem] text-[11px] leading-none font-semibold transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring sm:h-11 sm:flex-row sm:gap-2 sm:text-sm",
+    "relative flex h-12 flex-col items-center justify-center gap-1 rounded-xl text-[11px] leading-none font-semibold transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring sm:h-11 sm:flex-row sm:gap-2 sm:text-sm",
     active ? "text-primary-foreground" : "text-muted-foreground hover:text-foreground",
   );
 }
 
-/** Highlight that slides to the active tab; `id` is shared by the tabs of one bar. */
-export function TabPill({ id }: { id: string }) {
+/** Highlight of the active tab; `bar` is shared by the tabs of one bar. */
+export function TabPill({ bar }: { bar: string }) {
   return (
-    <motion.span
-      layoutId={`tab-pill-${id}`}
-      transition={{ type: "spring", stiffness: 480, damping: 36 }}
-      className="absolute inset-0 rounded-[1.1rem] bg-primary shadow-md shadow-primary/30"
+    <SlidingMarker
+      bar={bar}
+      className="rounded-xl bg-primary shadow-md shadow-primary/30"
     />
   );
 }
 
 /** Accessible tabs with a sliding highlight (arrow keys, Home and End work). */
 export function TabBar<T extends string>({ tabs, value, onChange, label, panelId }: TabBarProps<T>) {
-  const pillId = useId();
+  const bar = useId();
   const refs = useRef(new Map<T, HTMLButtonElement>());
 
   const onKeyDown = (event: React.KeyboardEvent) => {
@@ -85,7 +84,7 @@ export function TabBar<T extends string>({ tabs, value, onChange, label, panelId
             onClick={() => onChange(id)}
             className={tabClass(active)}
           >
-            {active ? <TabPill id={pillId} /> : null}
+            {active ? <TabPill bar={bar} /> : null}
             <Icon className="relative size-4" />
             <span className="relative">{text}</span>
           </button>

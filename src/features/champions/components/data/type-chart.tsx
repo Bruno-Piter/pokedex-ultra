@@ -12,7 +12,7 @@ const CELLS: Record<string, { text: string; className: string }> = {
 /** Every matchup at once: attackers down the side, defenders across the top. */
 export function TypeChart({ highlight }: { highlight: readonly string[] }) {
   return (
-    <div className="no-scrollbar overflow-x-auto rounded-2xl">
+    <div className="no-scrollbar relative overflow-x-auto rounded-2xl">
       <table className="mx-auto border-separate border-spacing-[3px]">
         <caption className="sr-only">Damage of each attacking type against each defending type</caption>
         <thead>

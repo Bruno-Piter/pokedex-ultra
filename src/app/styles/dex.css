@@ -1,0 +1,916 @@
+/*
+ * The four Pokédexes of the opening (components/launch/*-cover.tsx).
+ *
+ * Every moving part has `.dex-move` and says what it does: --k (keyframes),
+ * --d (start), --t (length) and --e (easing). Opening plays them; closing plays
+ * the same film backwards, faster. The film lasts --film, like OPENING_MS in
+ * lib/launch.ts. The app is seen through the holes in the shells: a hole is a
+ * box whose huge shadow paints everything around it.
+ */
+
+/* `data-launch` on <html> is the current step: closed, opening or closing.
+   Without it nothing shows. */
+.launch {
+  display: none;
+}
+html[data-launch] .launch {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: block;
+  overflow: hidden;
+  touch-action: none;
+  user-select: none;
+}
+
+.dex {
+  --film: 1500ms;
+  --u: min(1vw, 0.5vh); /* 100u = the width of a phone */
+  --safe-top: env(safe-area-inset-top, 0px);
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  cursor: pointer;
+  outline: none;
+}
+
+.dex-cover {
+  position: absolute;
+  inset: 0;
+  display: none;
+}
+html[data-dex="kanto"] .dex-kanto,
+html[data-dex="sinnoh"] .dex-sinnoh,
+html[data-dex="rotom"] .dex-rotom,
+html[data-dex="ultra"] .dex-ultra {
+  display: block;
+}
+.dex-cover span,
+.dex-cover svg {
+  position: absolute;
+  display: block;
+}
+.dex-cover svg {
+  overflow: visible;
+}
+
+html[data-launch="opening"] .dex-move {
+  animation: var(--k) var(--t) var(--e, ease) var(--d) both;
+}
+html[data-launch="closing"] .dex-move {
+  animation: var(--k) calc(var(--t) * 0.6) var(--e, ease)
+    calc((var(--film) - var(--d) - var(--t)) * 0.6) both reverse;
+}
+
+.dex-screen-off {
+  inset: 0;
+  border-radius: inherit;
+  background: #0d1420;
+  --k: dex-screen-on;
+  --d: 740ms;
+  --t: 300ms;
+  --e: ease-out;
+}
+@keyframes dex-screen-on {
+  30% {
+    background: #e9fbff;
+    opacity: 1;
+  }
+  100% {
+    background: #e9fbff;
+    opacity: 0;
+  }
+}
+
+.dex-hint {
+  position: absolute;
+  bottom: calc(7vh + 0.75 * env(safe-area-inset-bottom, 0px));
+  left: 50%;
+  translate: -50% 0;
+  color: var(--hint, #fff);
+  font: 700 0.8rem/1 var(--font-sans);
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  opacity: 0;
+}
+html[data-dex="sinnoh"] {
+  --hint: #46557a;
+}
+html[data-launch="closed"] .dex-hint {
+  animation:
+    dex-hint-in 400ms ease 700ms forwards,
+    pulse-soft 1.8s ease-in-out 1100ms infinite;
+}
+@keyframes dex-hint-in {
+  to {
+    opacity: 0.92;
+  }
+}
+
+/* ---------------------------------------------------------------- Kanto --- */
+
+.dex-kanto {
+  --red: #d3212e;
+  --lid-top: calc(var(--safe-top) + 38 * var(--u));
+  --step: calc(12 * var(--u));
+  --lid-shape: polygon(
+    0 var(--lid-top),
+    46% var(--lid-top),
+    calc(46% + var(--step)) calc(var(--lid-top) - var(--step)),
+    100% calc(var(--lid-top) - var(--step)),
+    100% 100%,
+    0 100%
+  );
+  perspective: 1500px;
+  perspective-origin: 50% 45%;
+}
+.k-base {
+  inset: 0;
+  transform-origin: 50% 56%;
+  --k: k-zoom;
+  --d: 980ms;
+  --t: 520ms;
+  --e: cubic-bezier(0.5, 0, 0.3, 1);
+}
+/* Comes closer until its screen meets the one of the app (styles/shell.css). */
+@keyframes k-zoom {
+  45% {
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1.22);
+    opacity: 0;
+  }
+}
+.k-screen {
+  inset: calc(var(--lid-top) + 8 * var(--u)) 10vw calc(37 * var(--u));
+  border-radius: calc(3 * var(--u));
+  box-shadow:
+    0 0 0 calc(3.6 * var(--u)) #ece7dc,
+    0 0 0 calc(4.3 * var(--u)) #7d0b17,
+    0 0 0 200vmax var(--red);
+}
+.k-controls {
+  bottom: calc(5.5 * var(--u));
+  left: 50%;
+  width: calc(82 * var(--u));
+  translate: -50% 0;
+}
+.k-top {
+  top: calc(var(--safe-top) + 3.5 * var(--u));
+  left: calc(4 * var(--u));
+  width: calc(54 * var(--u));
+}
+.k-lens-light {
+  opacity: 0;
+  --k: k-flash;
+  --d: 0ms;
+  --t: 700ms;
+}
+html[data-launch="closed"] .k-lens-light {
+  animation: k-idle 2.6s ease-in-out infinite alternate;
+}
+@keyframes k-idle {
+  to {
+    opacity: 0.32;
+  }
+}
+@keyframes k-flash {
+  18%,
+  50% {
+    opacity: 0.9;
+  }
+}
+.k-led {
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+  --k: k-led;
+  --t: 330ms;
+  --e: ease-out;
+}
+.k-led-1 {
+  --d: 0ms;
+}
+.k-led-2 {
+  --d: 110ms;
+}
+.k-led-3 {
+  --d: 220ms;
+}
+@keyframes k-led {
+  25% {
+    opacity: 1;
+    transform: scale(1.5);
+  }
+  100% {
+    transform: scale(2.8);
+    opacity: 0;
+  }
+}
+
+.k-lid {
+  inset: 0;
+  transform-origin: 100% 50%;
+  --k: k-lid;
+  --d: 400ms;
+  --t: 640ms;
+  --e: cubic-bezier(0.55, 0.06, 0.35, 1);
+}
+@keyframes k-lid {
+  to {
+    transform: rotateY(106deg);
+  }
+}
+.k-lid::before,
+.k-lid-edge,
+.k-lid-face,
+.k-shade {
+  position: absolute;
+  inset: 0;
+  clip-path: var(--lid-shape);
+}
+/* Shadow the lid casts on the shell, then its thickness, then its face. */
+.k-lid::before {
+  content: "";
+  background: rgb(60 0 10 / 38%);
+  translate: 0 calc(-2 * var(--u));
+}
+.k-lid-edge {
+  background: #ff7d79;
+  translate: 0 calc(-0.7 * var(--u));
+}
+.k-lid-face {
+  background:
+    linear-gradient(
+      115deg,
+      transparent 24%,
+      rgb(255 255 255 / 17%) 24.3%,
+      rgb(255 255 255 / 5%) 37%,
+      transparent 37.3%
+    ),
+    linear-gradient(115deg, #ef3f48, #da2632 34%, #c61b29 70%, #ab1321);
+}
+.k-shade {
+  background: #2c0006;
+  opacity: 0;
+  --k: k-shade;
+  --d: 400ms;
+  --t: 640ms;
+}
+@keyframes k-shade {
+  to {
+    opacity: 0.6;
+  }
+}
+.k-emblem {
+  top: calc(50% + var(--lid-top) / 2 - 3 * var(--u));
+  left: 50%;
+  width: calc(76 * var(--u));
+  translate: -50% -50%;
+}
+.k-arrow {
+  top: calc(50% + var(--lid-top) / 2 - 3 * var(--u));
+  left: calc(3.2 * var(--u));
+  width: calc(8 * var(--u));
+  translate: 0 -50%;
+}
+.k-hinge {
+  inset: 0 0 0 auto;
+  width: calc(3.4 * var(--u));
+  background:
+    repeating-linear-gradient(180deg, transparent 0 calc(13 * var(--u)), #5a0712 0 calc(13.8 * var(--u))),
+    linear-gradient(90deg, #7a0d1a, #e2545a 45%, #8e101d);
+}
+
+/* --------------------------------------------------------------- Sinnoh --- */
+
+.dex-sinnoh {
+  --shell: #c2cce0;
+  perspective: 2200px;
+  perspective-origin: 50% 62%;
+}
+.s-half {
+  inset-inline: 0;
+  height: 50.1%;
+  overflow: hidden;
+  --d: 1010ms;
+  --t: 490ms;
+  --e: cubic-bezier(0.65, 0, 0.3, 1);
+}
+.s-upper {
+  top: 0;
+  --k: launch-up;
+}
+.s-lower {
+  bottom: 0;
+  --k: launch-down;
+}
+.s-screen {
+  inset-inline: 10vw;
+  border-radius: calc(1.6 * var(--u));
+  box-shadow:
+    0 0 0 calc(3.4 * var(--u)) #171c2a,
+    0 0 0 calc(4.1 * var(--u)) #8c99b6,
+    0 0 0 200vmax var(--shell);
+}
+.s-upper .s-screen {
+  top: calc(var(--safe-top) + 9 * var(--u));
+  bottom: calc(16 * var(--u));
+}
+.s-lower .s-screen {
+  top: calc(15 * var(--u));
+  bottom: calc(33 * var(--u));
+}
+.s-lower .dex-screen-off {
+  --d: 820ms;
+}
+.s-speaker {
+  bottom: calc(2.5 * var(--u));
+  width: calc(13 * var(--u));
+  height: calc(6.5 * var(--u));
+  background: radial-gradient(circle, #6e7c9c 34%, transparent 38%) 0 0 / calc(2.17 * var(--u))
+    calc(2.17 * var(--u));
+}
+.s-speaker-left {
+  left: 10vw;
+}
+.s-speaker-right {
+  right: 10vw;
+}
+.s-barrel,
+.s-hinge {
+  inset-inline: 20vw;
+  height: calc(6.5 * var(--u));
+  border-radius: calc(1.4 * var(--u));
+  background: linear-gradient(180deg, #7f8cab, #eef2fa 28%, #a9b5cd 62%, #6f7c9b);
+  box-shadow: 0 0 0 calc(0.4 * var(--u)) rgb(70 84 118 / 45%);
+}
+.s-barrel {
+  top: calc(1 * var(--u));
+}
+.s-controls {
+  bottom: calc(5.5 * var(--u));
+  left: 50%;
+  width: calc(82 * var(--u));
+  translate: -50% 0;
+}
+
+.s-lid {
+  inset: 0;
+  overflow: hidden;
+  border-radius: 0 0 calc(8 * var(--u)) calc(8 * var(--u));
+  background: linear-gradient(
+    162deg,
+    #fafcff,
+    #d9e2f1 26%,
+    #b9c7e0 50%,
+    #cfc9e2 68%,
+    #edd3e3 86%,
+    #f9ebf3
+  );
+  box-shadow:
+    inset 0 0 0 calc(0.6 * var(--u)) rgb(255 255 255 / 85%),
+    inset 0 0 0 calc(1 * var(--u)) rgb(92 108 148 / 45%);
+  transform-origin: 50% 0;
+  --k: s-lid;
+  --d: 380ms;
+  --t: 660ms;
+  --e: cubic-bezier(0.55, 0.06, 0.35, 1);
+}
+@keyframes s-lid {
+  to {
+    transform: rotateX(104deg);
+  }
+}
+.s-hinge {
+  top: calc(var(--safe-top) + 5 * var(--u));
+}
+.s-emblem {
+  top: 50%;
+  left: 50%;
+  width: calc(84 * var(--u));
+  translate: -50% -50%;
+}
+.s-glint {
+  opacity: 0;
+  transform-origin: 150px 150px;
+  --k: s-glint;
+  --d: 0ms;
+  --t: 520ms;
+  --e: ease-out;
+}
+@keyframes s-glint {
+  0% {
+    opacity: 0;
+    transform: scale(0.15);
+  }
+  45% {
+    opacity: 1;
+    transform: scale(1) rotate(20deg);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.5) rotate(45deg);
+  }
+}
+.s-latch {
+  bottom: calc(5 * var(--u) + env(safe-area-inset-bottom, 0px));
+  left: 50%;
+  width: calc(24 * var(--u));
+  height: calc(5 * var(--u));
+  border-radius: 99px;
+  background: linear-gradient(180deg, #9aa7c3, #e9eef8);
+  box-shadow: inset 0 0 0 calc(0.4 * var(--u)) rgb(92 108 148 / 50%);
+  translate: -50% 0;
+}
+.s-led {
+  inset: 32% 38%;
+  border-radius: 99px;
+  background: #e75c9b;
+  --k: s-led;
+  --d: 0ms;
+  --t: 420ms;
+}
+@keyframes s-led {
+  40% {
+    background: #fff;
+    box-shadow: 0 0 calc(4 * var(--u)) calc(2 * var(--u)) #ff6fb0;
+  }
+}
+.s-sheen {
+  inset: -20% -60%;
+  background: linear-gradient(105deg, transparent 44%, rgb(255 255 255 / 75%) 50%, transparent 56%);
+  transform: translateX(-60%);
+}
+html[data-launch="closed"] .s-sheen {
+  animation: s-sheen 4.5s ease-in-out 600ms infinite;
+}
+@keyframes s-sheen {
+  35%,
+  100% {
+    transform: translateX(60%);
+  }
+}
+
+/* ---------------------------------------------------------------- Rotom --- */
+
+.dex-rotom {
+  --w: min(74vw, 42vh);
+}
+.r-zoom {
+  top: calc(50% - var(--w) * 0.6333);
+  left: calc(50% - var(--w) / 2);
+  width: var(--w);
+  aspect-ratio: 300 / 380;
+  transform-origin: 50% 63.16%;
+  --k: r-zoom;
+  --d: 1000ms;
+  --t: 500ms;
+  --e: cubic-bezier(0.7, 0, 0.7, 0.6);
+}
+@keyframes r-zoom {
+  80% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(-13.16%) scale(6.8);
+    opacity: 0;
+  }
+}
+.r-jump,
+.r-float,
+.r-sparks {
+  inset: 0;
+}
+.r-jump {
+  transform-origin: 50% 100%;
+  --k: r-jump;
+  --d: 420ms;
+  --t: 480ms;
+  --e: linear;
+}
+@keyframes r-jump {
+  18% {
+    transform: translateY(2%) scale(1.07, 0.92);
+    animation-timing-function: cubic-bezier(0.2, 0.7, 0.4, 1);
+  }
+  50% {
+    transform: translateY(-15%) scale(0.96, 1.05);
+    animation-timing-function: cubic-bezier(0.6, 0, 0.8, 0.4);
+  }
+  80% {
+    transform: translateY(1%) scale(1.05, 0.94);
+  }
+}
+.r-float {
+  animation: r-float 2.3s ease-in-out infinite alternate;
+}
+@keyframes r-float {
+  to {
+    transform: translateY(-2.6%) rotate(0.8deg);
+  }
+}
+.r-screen {
+  top: 45.26%;
+  left: 14%;
+  width: 72%;
+  height: 35.79%;
+  border-radius: calc(var(--w) * 0.06);
+  box-shadow:
+    0 0 calc(var(--w) * 0.5) calc(var(--w) * 0.34) rgb(255 128 58 / 34%),
+    0 0 0 200vmax #0a1024;
+}
+.r-body {
+  inset: 0;
+  width: 100%;
+}
+.r-bolt {
+  transform-origin: 150px 90px;
+  animation: r-bolt 1.7s ease-in-out infinite alternate;
+}
+@keyframes r-bolt {
+  to {
+    transform: rotate(4deg) scaleY(1.05);
+  }
+}
+.r-arm {
+  transform-origin: 34px 188px;
+  --k: r-arm;
+  --d: 420ms;
+  --t: 520ms;
+}
+@keyframes r-arm {
+  35% {
+    transform: rotate(34deg);
+  }
+  65% {
+    transform: rotate(8deg);
+  }
+  85% {
+    transform: rotate(26deg);
+  }
+}
+.r-asleep {
+  --k: r-asleep;
+  --d: 110ms;
+  --t: 60ms;
+}
+@keyframes r-asleep {
+  to {
+    opacity: 0;
+  }
+}
+.r-awake {
+  opacity: 0;
+  transform-origin: 150px 130px;
+  --k: r-awake;
+  --d: 130ms;
+  --t: 460ms;
+  --e: ease-out;
+}
+@keyframes r-awake {
+  0% {
+    opacity: 0;
+    transform: scaleY(0.05);
+  }
+  12% {
+    opacity: 1;
+  }
+  30%,
+  55% {
+    transform: none;
+  }
+  66% {
+    transform: scaleY(0.07);
+  }
+  80%,
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+.r-sparks {
+  opacity: 0;
+  --k: r-sparks;
+  --d: 480ms;
+  --t: 420ms;
+  --e: ease-out;
+}
+@keyframes r-sparks {
+  0% {
+    opacity: 0;
+    transform: scale(0.75);
+  }
+  40% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.22);
+  }
+}
+.r-zzz {
+  top: calc(50% - var(--w) * 0.66);
+  left: calc(50% + var(--w) * 0.24);
+  width: calc(var(--w) * 0.3);
+  height: calc(var(--w) * 0.3);
+  --k: r-asleep;
+  --d: 0ms;
+  --t: 110ms;
+}
+.r-z {
+  bottom: 0;
+  left: 0;
+  width: 34%;
+  opacity: 0;
+  animation: r-z 3.3s linear infinite;
+}
+.r-z:nth-child(2) {
+  animation-delay: 1.1s;
+}
+.r-z:nth-child(3) {
+  animation-delay: 2.2s;
+}
+@keyframes r-z {
+  0% {
+    opacity: 0;
+    transform: translate(0, 0) scale(0.5);
+  }
+  25%,
+  60% {
+    opacity: 0.95;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(190%, -230%) scale(1.25) rotate(16deg);
+  }
+}
+
+/* ---------------------------------------------------------------- Ultra --- */
+
+.u-shutter {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.u-twist {
+  --k: u-twist;
+  --d: 470ms;
+  --t: 930ms;
+  --e: cubic-bezier(0.6, 0, 0.3, 1);
+}
+@keyframes u-twist {
+  to {
+    transform: rotate(55deg);
+  }
+}
+.u-blade {
+  --k: u-blade;
+  --d: 470ms;
+  --t: 930ms;
+  --e: cubic-bezier(0.72, 0, 0.35, 1);
+}
+@keyframes u-blade {
+  to {
+    transform: translateX(900px);
+  }
+}
+.u-core {
+  --size: min(66vw, 42vh);
+  top: calc(50% - var(--size) / 2);
+  left: calc(50% - var(--size) / 2);
+  width: var(--size);
+  height: var(--size);
+  --k: u-core;
+  --d: 60ms;
+  --t: 900ms;
+  --e: linear;
+}
+@keyframes u-core {
+  22% {
+    transform: scale(0.88);
+    animation-timing-function: cubic-bezier(0.2, 0.7, 0.3, 1);
+  }
+  50% {
+    transform: scale(1.12) rotate(60deg);
+    opacity: 1;
+    animation-timing-function: cubic-bezier(0.6, 0, 0.8, 0.5);
+  }
+  100% {
+    transform: scale(3.4) rotate(150deg);
+    opacity: 0;
+  }
+}
+.u-halo {
+  inset: -34%;
+  border-radius: 50%;
+  background: radial-gradient(
+    closest-side,
+    rgb(74 208 255 / 42%) 46%,
+    rgb(150 90 255 / 26%) 66%,
+    transparent
+  );
+  animation: u-halo 2.4s ease-in-out infinite alternate;
+}
+@keyframes u-halo {
+  from {
+    opacity: 0.55;
+  }
+}
+.u-ring {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.u-ticks {
+  animation: spin-slow 40s linear infinite;
+}
+.u-arc {
+  animation: spin-slow 9s linear infinite reverse;
+}
+.u-eye {
+  animation: u-halo 1.2s ease-in-out infinite alternate;
+}
+.u-scan {
+  inset-inline: 0;
+  top: 0;
+  height: 30vh;
+  border-bottom: 2px solid #b8f9ff;
+  background: linear-gradient(0deg, rgb(63 227 245 / 34%), transparent);
+  box-shadow: 0 2px 18px 2px rgb(63 227 245 / 65%);
+  transform: translateY(-34vh);
+  --k: u-scan;
+  --d: 700ms;
+  --t: 800ms;
+  --e: cubic-bezier(0.4, 0, 0.5, 1);
+}
+@keyframes u-scan {
+  to {
+    transform: translateY(104vh);
+  }
+}
+
+/* ------------------------------------------- Lens and lights in the app --- */
+
+/* The lens of the current Pokédex: at the top of the app and on the voice button. */
+.lens {
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 34% 29%, #fff 0 9%, transparent 11%),
+    radial-gradient(circle at 37% 32%, var(--lens-light), var(--lens) 48%, var(--lens-deep));
+  box-shadow:
+    0 0 0 2.5px var(--lens-ring),
+    0 0 0 3.5px var(--lens-edge),
+    0 2px 7px 1px color-mix(in oklab, var(--lens) 45%, transparent);
+}
+
+.brand-face {
+  display: none;
+}
+.brand-lens {
+  position: absolute;
+  inset: 7%;
+  display: block;
+}
+.dex-lights {
+  display: flex;
+  gap: 5px;
+}
+.dex-lights i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--light);
+  box-shadow:
+    inset 0 -1px 1px rgb(0 0 0 / 28%),
+    0 0 6px color-mix(in oklab, var(--light) 60%, transparent);
+}
+[data-theme="kanto"] {
+  --lens-light: #b9efff;
+  --lens: #1f8df0;
+  --lens-deep: #0b4aa6;
+  --lens-ring: #fff;
+  --lens-edge: #b91726;
+}
+[data-theme="sinnoh"] {
+  --lens-light: #d3f3ff;
+  --lens: #3aa2ec;
+  --lens-deep: #0d55a6;
+  --lens-ring: #f4bcd5;
+  --lens-edge: #bb3f7c;
+}
+[data-theme="rotom"] {
+  --lens-light: #c9f6ff;
+  --lens: #1f86f5;
+  --lens-deep: #0c3fa8;
+  --lens-ring: #ff7a38;
+  --lens-edge: #ffb067;
+}
+[data-theme="ultra"] {
+  --lens-light: #6d7fe0;
+  --lens: #1d2660;
+  --lens-deep: #070a1c;
+  --lens-ring: #3fe3f5;
+  --lens-edge: #8b6bff;
+}
+.dex-lights i:nth-child(1) {
+  --light: #ff5a4f;
+}
+.dex-lights i:nth-child(2) {
+  --light: #ffc928;
+}
+.dex-lights i:nth-child(3) {
+  --light: #3fcf62;
+}
+[data-theme="sinnoh"] .dex-lights i:nth-child(1) {
+  --light: #e4629d;
+}
+[data-theme="sinnoh"] .dex-lights i:nth-child(2) {
+  --light: #a9b6d2;
+}
+[data-theme="sinnoh"] .dex-lights i:nth-child(3) {
+  --light: #3a9be6;
+}
+[data-theme="rotom"] .dex-lights i:nth-child(1) {
+  --light: #ff8a3d;
+}
+[data-theme="rotom"] .dex-lights i:nth-child(3) {
+  --light: #45d8ff;
+}
+[data-theme="ultra"] .dex-lights i:nth-child(1) {
+  --light: #3fe3f5;
+}
+[data-theme="ultra"] .dex-lights i:nth-child(2) {
+  --light: #6f9bff;
+}
+[data-theme="ultra"] .dex-lights i:nth-child(3) {
+  --light: #b57bff;
+}
+
+/* "Reduce motion": the closed Pokédex simply fades into the app. */
+@media (prefers-reduced-motion: reduce) {
+  html[data-launch] .dex *,
+  html[data-launch] .dex *::before {
+    animation: none !important;
+  }
+  .dex-hint {
+    opacity: 0.92;
+  }
+  html[data-launch="opening"] .dex {
+    animation: dex-fade 250ms linear both !important;
+  }
+  html[data-launch="closing"] .dex {
+    animation: dex-fade 250ms linear both reverse !important;
+  }
+}
+@keyframes dex-fade {
+  to {
+    opacity: 0;
+  }
+}
+
+/* Voice button: the lens glows with the voice. JavaScript sets --level (0 to 1). */
+.listen {
+  background:
+    radial-gradient(circle at 32% 25%, rgb(255 255 255 / 90%) 0 6%, transparent 8%),
+    radial-gradient(circle at 37% 32%, var(--lens-light), var(--lens) 42%, var(--lens-deep));
+}
+.listen::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: var(--lens-light);
+  opacity: calc(var(--level, 0) * 0.65);
+  scale: calc(1.1 + var(--level, 0) * 0.55);
+}
+.listen[data-status="loading"]::after {
+  content: "";
+  position: absolute;
+  inset: -7px;
+  border: 3px solid transparent;
+  border-top-color: #fff;
+  border-radius: inherit;
+  animation: spin-slow 0.9s linear infinite;
+}
+
+/* Caption: each word lights up when it is said. */
+.said {
+  opacity: 0.62;
+}
+.said[data-on] {
+  animation: said 0.18s linear both;
+}
+@keyframes said {
+  from {
+    opacity: 0.62;
+  }
+  to {
+    opacity: 1;
+  }
+}

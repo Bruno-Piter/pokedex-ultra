@@ -24,7 +24,7 @@ import { OverviewPanel } from "@/features/pokemon/components/detail/overview-pan
 import { QuickFacts } from "@/features/pokemon/components/detail/quick-facts";
 import { StatsPanel } from "@/features/pokemon/components/detail/stats-panel";
 import { HeroChip, PokemonHero } from "@/features/pokemon/components/pokemon-hero";
-import { formatDexNumber, getPokemonTypeColors } from "@/features/pokemon/utils/format";
+import { getPokemonTypeColors } from "@/features/pokemon/utils/format";
 
 const DIRECTIONAL = {
   "nav-forward": "nav-forward",
@@ -116,7 +116,7 @@ export function PokemonDetailView({ idParam }: { idParam: string }) {
             <PokemonHero
               id={summary.id}
               name={summary.displayName}
-              number={formatDexNumber(summary.speciesId)}
+              species={summary.speciesId}
               types={summary.types}
               sprites={summary.sprites}
               subtitle={species.data?.genus ?? "\u00a0"}

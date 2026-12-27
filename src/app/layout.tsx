@@ -1,10 +1,12 @@
 import type { Metadata, Viewport } from "next";
 import { Archivo, Geist, Geist_Mono } from "next/font/google";
 import { AppDock } from "@/components/layout/app-dock";
-import { LAUNCH_SCRIPT, LaunchSplash } from "@/components/layout/launch-splash";
+import { DexShell } from "@/components/layout/dex-shell";
 import { NavigationTracker } from "@/components/layout/navigation-tracker";
 import { OfflineBanner } from "@/components/layout/offline-banner";
+import { LaunchSplash } from "@/components/launch/launch-splash";
 import { TooltipProvider } from "@/components/ui/tooltip";
+import { LAUNCH_SCRIPT } from "@/lib/launch";
 import { DEFAULT_THEME, getTheme } from "@/lib/theme";
 import { MotionProvider } from "@/providers/motion-provider";
 import { PwaProvider } from "@/providers/pwa-provider";
@@ -51,7 +53,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: getTheme(DEFAULT_THEME).background,
+  themeColor: getTheme(DEFAULT_THEME).shell,
   width: "device-width",
   initialScale: 1,
   maximumScale: 1,
@@ -82,6 +84,7 @@ export default function RootLayout({
               <MotionProvider>
                 <TooltipProvider delay={250}>
                   {children}
+                  <DexShell />
                   <AppDock />
                   <OfflineBanner />
                   <NavigationTracker />

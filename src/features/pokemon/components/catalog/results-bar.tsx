@@ -105,7 +105,8 @@ export function ResultsBar({
           <AnimatedNumber value={count} className="font-heading text-2xl font-extrabold text-foreground tabular-nums" />{" "}
           {active ? (
             <>
-              of <span className="tabular-nums">{total.toLocaleString("en-US")}</span> Pokémon
+              of <span className="tabular-nums">{total.toLocaleString("en-US")}</span>
+              <span className="max-[379px]:sr-only"> Pokémon</span>
             </>
           ) : (
             "Pokémon"
@@ -119,7 +120,7 @@ export function ResultsBar({
               animate={{ opacity: 1, x: 0 }}
               exit={{ opacity: 0, x: 8 }}
               onClick={() => resetCatalogFilters({ includeSearch: true })}
-              className="rounded-lg px-2 py-1 text-xs font-semibold text-primary transition-colors hover:bg-primary/10"
+              className="shrink-0 rounded-lg px-2 py-1 text-xs font-semibold text-primary transition-colors hover:bg-primary/10"
             >
               Clear all
             </motion.button>
