@@ -10,7 +10,6 @@ import { EFFECT_GROUPS } from "./effects";
 const data = hydrateChampions(dex as unknown as DexFile, meta as unknown as MetaFile, {
   version: "test",
   generatedAt: "2026-01-01",
-  remote: false,
 });
 
 describe("bundled Champions data", () => {

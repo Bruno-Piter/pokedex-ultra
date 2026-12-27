@@ -1,18 +1,13 @@
 import type { StatName } from "@/features/pokemon/types";
 import { CATALOG_STAT_ORDER, normalizeSearchText } from "@/lib/data/catalog";
 import type { DamageClass } from "@/lib/data/moves";
-import bundledVersion from "../../../data/champions/version.json";
+import currentVersion from "../../../data/champions/version.json";
 
 /**
- * Pokémon Champions data (written by scripts/champions/build.mjs).
- *
- * A copy ships with the app. A GitHub Action refreshes it twice a month on the
- * `champions-data` branch, and the app uses that newer copy when it can, so
- * new tournament results don't need a deploy.
+ * Pokémon Champions data (written by scripts/champions/build.mjs). A deploy
+ * twice a month brings a new copy (scripts/champions/refresh.mjs).
  */
 const SCHEMA_VERSION = 1;
-const REMOTE_URL = "https://raw.githubusercontent.com/Bruno-Piter/pokedex-ultra/champions-data";
-const REMOTE_TIMEOUT_MS = 2500;
 
 export const TIERS = ["S", "A", "B", "C", "D"] as const;
 export type Tier = (typeof TIERS)[number];
@@ -20,8 +15,6 @@ export type Tier = (typeof TIERS)[number];
 // ---------------------------------------------------------------------------
 // Files
 // ---------------------------------------------------------------------------
-
-type VersionFile = { schema: number; version: string; generatedAt: string };
 
 type CountList = [id: string, count: number][];
 
@@ -129,7 +122,7 @@ export type TeamsFile = {
 // What the app works with
 // ---------------------------------------------------------------------------
 
-export type ChampionsSource = { version: string; generatedAt: string; remote: boolean };
+export type ChampionsSource = { version: string; generatedAt: string };
 
 export type ChampionsMove = {
   id: string;
@@ -461,67 +454,26 @@ export function findChampionsPokemon(
 // Loading
 // ---------------------------------------------------------------------------
 
-export const BUNDLED_SOURCE: ChampionsSource = { ...bundledVersion, remote: false };
-
-/** The refreshed copy wins only when the app can read it and it is newer. */
-export function pickSource(remote: VersionFile | null): ChampionsSource {
-  const usable =
-    remote?.schema === SCHEMA_VERSION &&
-    /^[\w-]+$/.test(remote.version) &&
-    Date.parse(remote.generatedAt) > Date.parse(BUNDLED_SOURCE.generatedAt);
-  return usable
-    ? { version: remote.version, generatedAt: remote.generatedAt, remote: true }
-    : BUNDLED_SOURCE;
-}
-
-async function getJson<T>(url: string, init?: RequestInit): Promise<T> {
-  const response = await fetch(url, init);
+/** The URL changes with the content, so it can be cached forever. */
+async function loadFile<T>(file: string, signal?: AbortSignal): Promise<T> {
+  const url = `/data/champions/${file}?v=${currentVersion.version}`;
+  const response = await fetch(url, { signal, cache: "force-cache" });
   if (!response.ok) throw new Error(`Could not load ${url} (${response.status})`);
   return (await response.json()) as T;
 }
 
-async function resolveSource(): Promise<ChampionsSource> {
-  // While developing, the files in data/champions are the ones being worked on.
-  if (process.env.NODE_ENV === "development") return BUNDLED_SOURCE;
-  const remote = await Promise.race([
-    getJson<VersionFile>(`${REMOTE_URL}/version.json`).catch(() => null),
-    new Promise<null>((resolve) => setTimeout(() => resolve(null), REMOTE_TIMEOUT_MS)),
-  ]);
-  return pickSource(remote);
-}
-
-/** Both URLs change with the content, so they can be cached forever. */
-function loadFile<T>(source: ChampionsSource, file: string, signal?: AbortSignal): Promise<T> {
-  return getJson<T>(
-    source.remote
-      ? `${REMOTE_URL}/${source.version}/${file}`
-      : `/data/champions/${file}?v=${source.version}`,
-    { signal, cache: "force-cache" },
-  );
-}
-
 export async function fetchChampions(signal?: AbortSignal): Promise<ChampionsData> {
-  const load = async (source: ChampionsSource) => {
-    const [dex, meta] = await Promise.all([
-      loadFile<DexFile>(source, "dex.json", signal),
-      loadFile<MetaFile>(source, "meta.json", signal),
-    ]);
-    return hydrateChampions(dex, meta, source);
-  };
-
-  const source = await resolveSource();
-  try {
-    return await load(source);
-  } catch (error) {
-    if (!source.remote || signal?.aborted) throw error;
-    return load(BUNDLED_SOURCE);
-  }
+  const [dex, meta] = await Promise.all([
+    loadFile<DexFile>("dex.json", signal),
+    loadFile<MetaFile>("meta.json", signal),
+  ]);
+  return hydrateChampions(dex, meta, currentVersion);
 }
 
-/** Always from the same copy as `data`, whose team indexes point into this file. */
+/** The team indexes in `data` point into this file. */
 export async function fetchChampionsTeams(
   data: ChampionsData,
   signal?: AbortSignal,
 ): Promise<Team[]> {
-  return hydrateTeams(await loadFile<TeamsFile>(data.source, "teams.json", signal), data.items);
+  return hydrateTeams(await loadFile<TeamsFile>("teams.json", signal), data.items);
 }

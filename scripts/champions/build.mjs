@@ -10,7 +10,7 @@
  *   data/champions/roster.json   PokéAPI ids of everyone in the game, small
  *                                enough to ship inside the app's code
  *
- * Runs twice a month in .github/workflows/champions-data.yml, or locally with
+ * Runs twice a month on Vercel (refresh.mjs), or locally with
  * `npm run champions:build`. Nothing is written unless the result looks sane.
  *
  * Flags:

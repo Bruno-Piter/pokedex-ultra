@@ -202,5 +202,5 @@ export const META: MetaFile = {
 };
 
 export function makeChampions(): ChampionsData {
-  return hydrateChampions(DEX, META, { version: "test", generatedAt: "2026-01-21", remote: false });
+  return hydrateChampions(DEX, META, { version: "test", generatedAt: "2026-01-21" });
 }

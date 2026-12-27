@@ -1,11 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { DEX, makeChampions, META } from "@/test/champions-fixtures";
 import {
-  BUNDLED_SOURCE,
   findChampionsPokemon,
   hydrateChampions,
   hydrateTeams,
-  pickSource,
 } from "./champions";
 
 describe("hydrateChampions", () => {
@@ -43,7 +41,7 @@ describe("hydrateChampions", () => {
   });
 
   it("refuses files in another format", () => {
-    const source = { version: "x", generatedAt: "2026-01-01", remote: true };
+    const source = { version: "x", generatedAt: "2026-01-01" };
     expect(() => hydrateChampions({ ...DEX, schema: 2 }, META, source)).toThrow();
     expect(() => hydrateChampions(DEX, { ...META, schema: 2 }, source)).toThrow();
   });
@@ -83,26 +81,5 @@ describe("hydrateTeams", () => {
     );
     expect(team).toMatchObject({ wins: 9, losses: 1, ties: 0, tournament: { name: "Cup" } });
     expect(team.sets.map((set) => set.mega)).toEqual(["charizardmegay", null]);
-  });
-});
-
-describe("pickSource", () => {
-  const after = new Date(Date.parse(BUNDLED_SOURCE.generatedAt) + 1000).toISOString();
-  const before = new Date(Date.parse(BUNDLED_SOURCE.generatedAt) - 1000).toISOString();
-
-  it("prefers the refreshed copy only when it is newer", () => {
-    expect(pickSource({ schema: 1, version: "abc123", generatedAt: after })).toEqual({
-      version: "abc123",
-      generatedAt: after,
-      remote: true,
-    });
-    expect(pickSource({ schema: 1, version: "abc123", generatedAt: before })).toBe(BUNDLED_SOURCE);
-  });
-
-  it("ignores missing, incompatible or malformed answers", () => {
-    expect(pickSource(null)).toBe(BUNDLED_SOURCE);
-    expect(pickSource({ schema: 2, version: "abc", generatedAt: after })).toBe(BUNDLED_SOURCE);
-    expect(pickSource({ schema: 1, version: "../x", generatedAt: after })).toBe(BUNDLED_SOURCE);
-    expect(pickSource({ schema: 1, version: "abc", generatedAt: "soon" })).toBe(BUNDLED_SOURCE);
   });
 });
