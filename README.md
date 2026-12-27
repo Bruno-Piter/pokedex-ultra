@@ -2,23 +2,31 @@
 
 Pokédex web focada em **profundidade de dados** e **ferramentas de análise** — além de listar Pokémon, ela ajuda a comparar stats, filtrar o catálogo inteiro e entender matchups, evoluções e movesets com clareza. Funciona como PWA instalável e offline.
 
-Dados via [PokéAPI](https://pokeapi.co/).
+Tem também um **modo Pokémon Champions**: tier list, builds, times e tudo o que mais se usa nos torneios da temporada atual.
+
+Dados via [PokéAPI](https://pokeapi.co/), [Limitless](https://play.limitlesstcg.com), [Pokémon Champions Battle Data](https://championsbattledata.com) e [Pokémon Showdown](https://pokemonshowdown.com).
 
 ## Preview
 
-**Catálogo com filtros avançados** — stats, BST, tipos e habilidades visíveis na lista; filtros por geração, tipo, golpes e ordenação por stats.
+**Catálogo** — cards coloridos pelo tipo ou tabela de stats, com filtros por geração, tipo, golpes e ordenação por stats.
 
-![Catálogo com filtros por tipo Dragon, stats e habilidades na lista](docs/screenshots/catalogo-filtros.png)
+![Catálogo em cards, filtrado pelo tipo Dragon](docs/screenshots/catalogo-filtros.png)
 
 **Página de detalhe** — radar, barras de base stats e faixas min/máx por nível com naturezas.
 
 ![Página de detalhe do Garchomp com radar, barras e tabela de stats por nível](docs/screenshots/detalhe-stats.png)
 
+**Pokémon Champions** — o que está em alta na regulamentação atual e a tier list calculada com resultados de torneios.
+
+![Página inicial do modo Champions, com o pódio dos Pokémon mais usados](docs/screenshots/champions.png)
+
+![Tier list de Doubles do modo Champions](docs/screenshots/champions-tier-list.png)
+
 ## Por que é mais completa
 
 | Área | O que entrega |
 |---|---|
-| **Catálogo** | ~1.350 Pokémon e formas numa lista virtualizada (rolagem fluida até o fim), com stats, BST, tipos e habilidades na mesma linha |
+| **Catálogo** | ~1.350 Pokémon e formas numa lista virtualizada (rolagem fluida até o fim), em cards ou numa tabela com stats, BST, tipos e habilidades na mesma linha |
 | **Filtros** | Tipo (até 2), geração, golpes (até 4, combobox com busca), formas alternativas e ordenação por número, nome, altura, peso ou stats (média de vários) |
 | **Busca** | Nome, nome oficial ou número (`Ctrl/⌘+K`), palavras em qualquer ordem ("mega x") |
 | **Detalhe** | Hero com arte, Shiny, anterior/próximo (botões, setas do teclado ou swipe) e abas Overview, Stats, Moves e Evolution |
@@ -26,15 +34,29 @@ Dados via [PokéAPI](https://pokeapi.co/).
 | **Type defenses** | Fraquezas, resistências e imunidades agrupadas |
 | **Moves** | Por jogo (DLCs incluídos), busca, filtro por categoria, TM/HM/TR corretos, valores da época e efeito ao tocar |
 | **Evolução** | Condições atuais legíveis, evoluções regionais (Alolan Raichu…) e Megas/Gigantamax/formas |
-| **Sprites** | Arte oficial ou pixel art, com toggle global |
+| **Aparência** | Quatro temas (Dark, Light, Champions e Sakura) e sprites em arte oficial ou pixel art |
+
+## Modo Pokémon Champions
+
+| Tela | O que mostra |
+|---|---|
+| **Início** | Regulamentação atual, mais usados, melhores win rates, quem está subindo, megas e itens populares |
+| **Pokémon** | Quem está no jogo, com busca, tipo, megas e ordenação por uso, win rate, velocidade ou stats |
+| **Página do Pokémon** | Stats no nível 50, meta builds, golpes, itens, habilidades, naturezas e stat points mais usados (torneios e ranqueado), moveset, parceiros e melhores times |
+| **Tier List** | Doubles e Megas por win rate em torneios; Singles por popularidade no ranqueado (o jogo não divulga win rate) |
+| **Teams** | Melhores times, duplas e trios da temporada |
+| **Data** | Golpes, itens, habilidades, efeitos de batalha (com o que mudou no Champions) e tabela de tipos |
+
+Tocar em um golpe, item ou habilidade abre uma folha com a descrição e quem mais o usa.
 
 ## Funcionalidades em destaque
 
 - Filtros e posição da lista preservados ao abrir um Pokémon e voltar
 - Transição "morph" do sprite da lista para o detalhe (View Transitions)
 - Habilidades com descrição no hover (lista) e inline (detalhe)
-- Offline: catálogo, golpes e Pokémon já visitados abrem sem rede
-- Tema claro/escuro com transição circular; respeita "reduzir movimento"
+- Offline: catálogo, golpes, modo Champions e Pokémon já visitados abrem sem rede
+- Troca de tema com transição circular; respeita "reduzir movimento"
+- Abertura do app instalado: a Poké Ball do ícone se abre e revela a tela
 
 ## Stack
 
@@ -61,7 +83,8 @@ npm run typecheck     # TypeScript
 npm test              # Vitest
 npm run data:build    # gera public/data (usa cache de até 7 dias)
 npm run data:refresh  # força nova geração a partir da PokéAPI
-npm run icons         # regera favicon e ícones PWA a partir de scripts/source-icon.png
+npm run champions:build  # atualiza data/champions (~11 min na primeira vez)
+npm run icons         # regera favicon e ícones PWA
 ```
 
 ## Dados e performance
@@ -73,13 +96,20 @@ A PokéAPI é consultada **no build**, não no navegador, para tudo o que é est
 - O cliente baixa os arquivos com `?v=<hash>`; o Service Worker guarda cache-first e só baixa de novo quando os dados mudam.
 - No detalhe, só learnset, species e cadeia evolutiva vêm da PokéAPI (uma requisição cada, em paralelo, com timeout e retry).
 
+### Pokémon Champions
+
+- `scripts/champions/` junta o que existe no jogo (Pokémon Showdown) com os resultados de torneios com 16+ jogadores (Limitless) e gera `data/champions/`: `dex.json`, `meta.json`, `teams.json`, `version.json` e `roster.json`. Uma cópia vai junto com o app.
+- **Atualização automática:** `.github/workflows/champions-data.yml` roda nos dias 1 e 16, às 6h de Brasília (ou pelo botão *Run workflow*), e publica no branch `champions-data`. O app usa essa cópia quando ela é mais nova que a embutida, sem precisar de deploy.
+- **Tiers:** limite inferior de Wilson (90%) do win rate, entre quem aparece em pelo menos 6% dos times (1% para megas), com cortes por desvio padrão.
+- **Ranqueado:** vem do Battle Data ao abrir um Pokémon. As regras deles permitem o uso com crédito, mas não a republicação; por isso nada disso é salvo no repositório.
+
 ## Progressive Web App
 
 Produção usa Serwist (em desenvolvimento o worker fica desligado).
 
 - Cache-first para respostas da PokéAPI, sprites e dados versionados: Pokémon já visitados funcionam offline.
 - Aviso discreto de offline/reconexão; o app não recarrega sozinho quando a rede oscila.
-- Ícones com transparência real e ícone maskable para Android.
+- Ícones com transparência real, maskable e monocromático (ícones temáticos do Android).
 
 **Como instalar:** Chrome/Edge (desktop) pelo ícone na barra; Android pelo menu do navegador (Chrome ou Samsung Internet); iOS Safari via Compartilhar > Adicionar à Tela de Início.
 
@@ -88,15 +118,20 @@ Produção usa Serwist (em desenvolvimento o worker fica desligado).
 ```
 src/
 ├── app/                   # rotas (App Router), service worker, manifest
-├── components/            # layout (header, busca, toggles), feedback e ui/
+│   ├── champions/         # telas do modo Champions
+│   └── styles/            # temas, animações e abertura
+├── components/            # layout (header, navegação, busca), marca, feedback e ui/
+├── features/champions/    # modo Champions: telas, estado e cálculos
 ├── features/pokemon/
 │   ├── api/               # PokéAPI + definições de queries
 │   ├── components/        # catalog/ (lista), detail/ (detalhe), filters/
 │   ├── hooks/ state/      # dados do detalhe, store da lista
 │   └── utils/             # filtros, tipos, golpes, evoluções, stats
-├── lib/data/              # catálogo e golpes estáticos (public/data)
+├── lib/data/              # leitura dos dados: catálogo, golpes, Champions e ranqueado
 └── providers/             # tema, cache, PWA, animação
 scripts/build-data.mjs     # gera os dados estáticos
+scripts/champions/         # gera os dados do Pokémon Champions
+data/champions/            # cópia dos dados do Champions que vai com o app
 ```
 
 ## Autor
@@ -105,4 +140,6 @@ scripts/build-data.mjs     # gera os dados estáticos
 
 ---
 
-Pokémon © Nintendo / Game Freak / The Pokémon Company. Dados via [PokéAPI](https://pokeapi.co/).
+Projeto de fã, sem vínculo com Nintendo, Game Freak, Creatures ou The Pokémon Company. Pokémon © Nintendo / Creatures / Game Freak.
+
+Dados: [PokéAPI](https://pokeapi.co/), [Limitless](https://play.limitlesstcg.com), [Pokémon Champions Battle Data](https://championsbattledata.com) e [Pokémon Showdown](https://github.com/smogon/pokemon-showdown) (MIT). Ícones de tipo: [partywhale](https://github.com/partywhale/pokemon-type-icons) (MIT).

@@ -32,7 +32,7 @@ export function OfflineBanner() {
   return (
     <div
       aria-live="polite"
-      className="pointer-events-none fixed inset-x-0 bottom-safe z-[70] flex justify-center px-4"
+      className="pointer-events-none fixed inset-x-0 bottom-dock z-[70] flex justify-center px-4"
     >
       <AnimatePresence>
         {visible ? (

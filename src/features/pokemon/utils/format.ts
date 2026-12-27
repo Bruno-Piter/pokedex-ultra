@@ -21,29 +21,71 @@ export const POKEMON_TYPES = [
 
 export type PokemonTypeName = (typeof POKEMON_TYPES)[number];
 
+/** Vivid type colors: card fills, glows and icons. */
 export const TYPE_COLORS: Record<PokemonTypeName, string> = {
-  normal: "#A8A77A",
-  fire: "#EE8130",
-  water: "#6390F0",
-  electric: "#F7D02C",
-  grass: "#7AC74C",
-  ice: "#96D9D6",
-  fighting: "#C22E28",
-  poison: "#A33EA1",
-  ground: "#E2BF65",
-  flying: "#A98FF3",
-  psychic: "#F95587",
-  bug: "#A6B91A",
-  rock: "#B6A136",
-  ghost: "#735797",
-  dragon: "#6F35FC",
-  dark: "#705746",
-  steel: "#B7B7CE",
-  fairy: "#D685AD",
+  normal: "#8d97a8",
+  fire: "#f4511e",
+  water: "#2f7ff5",
+  electric: "#f7b500",
+  grass: "#2fa84a",
+  ice: "#35c4e0",
+  fighting: "#d0384a",
+  poison: "#a044d6",
+  ground: "#b9722d",
+  flying: "#7296f5",
+  psychic: "#f43f7d",
+  bug: "#8aa80f",
+  rock: "#a58b50",
+  ghost: "#6d4fb3",
+  dragon: "#5457e8",
+  dark: "#5a4b63",
+  steel: "#5693ad",
+  fairy: "#e85ccb",
 };
 
-/** Types whose color needs dark text for contrast. */
-const LIGHT_TYPES = new Set<string>(["electric", "ice", "ground", "steel", "normal", "bug", "rock", "grass", "fairy"]);
+/** Brighter partner of each type color, so single-type gradients aren't flat. */
+const TYPE_HIGHLIGHTS: Record<PokemonTypeName, string> = {
+  normal: "#b9c1cd",
+  fire: "#ff9a2e",
+  water: "#4cc3ff",
+  electric: "#ffdf4d",
+  grass: "#86d957",
+  ice: "#9deaf7",
+  fighting: "#ff7a59",
+  poison: "#d57bff",
+  ground: "#e6b061",
+  flying: "#a9c8ff",
+  psychic: "#ff8fa3",
+  bug: "#c4dc46",
+  rock: "#d6c286",
+  ghost: "#a08ae8",
+  dragon: "#8f7dff",
+  dark: "#8a7796",
+  steel: "#a3cbd9",
+  fairy: "#ffa9e6",
+};
+
+/** Deeper shades for labels: white text on them has at least 4.5:1 contrast. */
+const TYPE_LABEL_COLORS: Record<PokemonTypeName, string> = {
+  normal: "#6b7485",
+  fire: "#da3600",
+  water: "#1f71e6",
+  electric: "#f7b500",
+  grass: "#008729",
+  ice: "#00809b",
+  fighting: "#d0384a",
+  poison: "#a044d6",
+  ground: "#a9641a",
+  flying: "#4f70cb",
+  psychic: "#dd236a",
+  bug: "#637e00",
+  rock: "#8b7237",
+  ghost: "#6d4fb3",
+  dragon: "#5457e8",
+  dark: "#5a4b63",
+  steel: "#3f7c95",
+  fairy: "#c539ab",
+};
 
 export function isPokemonType(value: string): value is PokemonTypeName {
   return (POKEMON_TYPES as readonly string[]).includes(value);
@@ -53,13 +95,21 @@ export function getTypeColor(type: string): string {
   return TYPE_COLORS[type as PokemonTypeName] ?? "#888888";
 }
 
-export function getTypeTextColor(type: string): string {
-  return LIGHT_TYPES.has(type) ? "#1a1a1a" : "#ffffff";
+/** Background and text of a type label (badge). */
+export function getTypeLabelColors(type: string): { background: string; color: string } {
+  return {
+    background: TYPE_LABEL_COLORS[type as PokemonTypeName] ?? "#6b7280",
+    color: type === "electric" ? "#1a1a1a" : "#ffffff",
+  };
 }
 
+/** Gradient pair for a Pokémon: its two types, or a type and its highlight. */
 export function getPokemonTypeColors(types: readonly string[]): [string, string] {
-  const primary = getTypeColor(types[0] ?? "normal");
-  const secondary = getTypeColor(types[1] ?? types[0] ?? "normal");
+  const first = types[0] ?? "normal";
+  const primary = getTypeColor(first);
+  const secondary = types[1]
+    ? getTypeColor(types[1])
+    : (TYPE_HIGHLIGHTS[first as PokemonTypeName] ?? primary);
   return [primary, secondary];
 }
 

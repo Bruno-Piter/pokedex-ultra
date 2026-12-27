@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { Header } from "@/components/layout/header";
+import { DetailHeaderFallback } from "@/features/pokemon/components/detail/detail-header-fallback";
 import { DetailSkeleton } from "@/features/pokemon/components/detail/detail-skeleton";
 import { PokemonDetailView } from "@/features/pokemon/components/detail/pokemon-detail-view";
 
@@ -32,7 +32,7 @@ export default async function PokemonPage({ params }: PageProps) {
     <Suspense
       fallback={
         <>
-          <Header />
+          <DetailHeaderFallback />
           <DetailSkeleton />
         </>
       }

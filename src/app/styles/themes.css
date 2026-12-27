@@ -1,0 +1,179 @@
+/*
+ * Theme tokens. The active theme is `data-theme` on <html> (see lib/theme.ts,
+ * which repeats each --background as hex for the browser UI).
+ *
+ * --deep-l is the lightness of the deep shade of a type color, used behind
+ * white text on cards. Being fixed, the contrast is the same for all 18 types.
+ */
+
+:root {
+  --radius: 0.875rem;
+}
+
+/* Shared by both dark themes. */
+:root,
+[data-theme="dark"],
+[data-theme="champions"] {
+  color-scheme: dark;
+  --success: oklch(0.8 0.17 158);
+  --destructive: oklch(0.72 0.19 22);
+  --stat-tier-0: #ff7b7b;
+  --stat-tier-1: #ff9f4a;
+  --stat-tier-2: #ffd02e;
+  --stat-tier-3: #b3ec4b;
+  --stat-tier-4: #3fe0a0;
+  --stat-tier-5: #37d8ff;
+  --stat-bar-0: #ff6b6b;
+  --stat-bar-1: #ff9f4a;
+  --stat-bar-2: #ffd02e;
+  --stat-bar-3: #9fe03c;
+  --stat-bar-4: #2fdc97;
+  --stat-bar-5: #2fd0ff;
+  --move-physical: #ff9a5c;
+  --move-special: #7db4ff;
+  --move-status: #c3c0d6;
+  --tier-s: #ff5470;
+  --tier-a: #ff9f43;
+  --tier-b: #ffd43b;
+  --tier-c: #5ce08a;
+  --tier-d: #5cb8ff;
+  --deep-l: 0.4;
+  --panel-tint: 9%;
+  --shadow-tint: 55%;
+}
+
+/* Shared by both light themes. */
+[data-theme="light"],
+[data-theme="sakura"] {
+  color-scheme: light;
+  --success: oklch(0.48 0.13 158);
+  --destructive: oklch(0.55 0.22 25);
+  --stat-tier-0: #d6202a;
+  --stat-tier-1: #bd4205;
+  --stat-tier-2: #9a6700;
+  --stat-tier-3: #4a7c0c;
+  --stat-tier-4: #067a57;
+  --stat-tier-5: #0673a0;
+  --stat-bar-0: #ff5c5c;
+  --stat-bar-1: #ff8a2b;
+  --stat-bar-2: #fbbf12;
+  --stat-bar-3: #82cc1f;
+  --stat-bar-4: #16c784;
+  --stat-bar-5: #12b5ea;
+  --move-physical: #a83a05;
+  --move-special: #1b55c0;
+  --move-status: #5f5b73;
+  --tier-s: #f43358;
+  --tier-a: #ff8a1f;
+  --tier-b: #ffc21a;
+  --tier-c: #3ecb74;
+  --tier-d: #46a8ff;
+  --deep-l: 0.46;
+  --panel-tint: 7%;
+  --shadow-tint: 42%;
+}
+
+/* Electric indigo and coral. */
+:root,
+[data-theme="dark"] {
+  --background: #0d0c1f;
+  --foreground: oklch(0.975 0.01 285);
+  --card: oklch(0.217 0.048 282);
+  --card-foreground: var(--foreground);
+  --popover: oklch(0.232 0.052 282);
+  --popover-foreground: var(--foreground);
+  --primary: oklch(0.72 0.175 277);
+  --primary-foreground: oklch(0.16 0.06 280);
+  --secondary: oklch(0.29 0.06 282);
+  --secondary-foreground: var(--foreground);
+  --muted: oklch(0.272 0.054 282);
+  --muted-foreground: oklch(0.775 0.04 285);
+  --accent: oklch(0.33 0.09 280);
+  --accent-foreground: oklch(0.96 0.02 280);
+  --brand: oklch(0.72 0.19 22);
+  --brand-foreground: oklch(0.17 0.05 22);
+  --border: oklch(0.88 0.06 285 / 14%);
+  --input: oklch(0.88 0.06 285 / 20%);
+  --ring: oklch(0.72 0.175 277 / 65%);
+  --mesh-1: oklch(0.52 0.24 277 / 38%);
+  --mesh-2: oklch(0.6 0.22 12 / 24%);
+  --mesh-3: oklch(0.6 0.15 215 / 18%);
+}
+
+/* Clean blue-white with saturated accents. */
+[data-theme="light"] {
+  --background: #f1f4ff;
+  --foreground: oklch(0.225 0.06 275);
+  --card: #ffffff;
+  --card-foreground: var(--foreground);
+  --popover: #ffffff;
+  --popover-foreground: var(--foreground);
+  --primary: oklch(0.52 0.24 272);
+  --primary-foreground: #ffffff;
+  --secondary: oklch(0.93 0.03 272);
+  --secondary-foreground: oklch(0.28 0.08 275);
+  --muted: oklch(0.935 0.024 272);
+  --muted-foreground: oklch(0.47 0.055 275);
+  --accent: oklch(0.915 0.045 272);
+  --accent-foreground: oklch(0.32 0.14 272);
+  --brand: oklch(0.61 0.225 20);
+  --brand-foreground: #ffffff;
+  --border: oklch(0.42 0.1 272 / 15%);
+  --input: oklch(0.42 0.1 272 / 22%);
+  --ring: oklch(0.52 0.24 272 / 55%);
+  --mesh-1: oklch(0.7 0.17 270 / 26%);
+  --mesh-2: oklch(0.78 0.14 15 / 24%);
+  --mesh-3: oklch(0.82 0.11 200 / 28%);
+}
+
+/* Arena at night: warm black, gold and red. */
+[data-theme="champions"] {
+  --background: #120b07;
+  --foreground: oklch(0.975 0.016 85);
+  --card: oklch(0.222 0.03 50);
+  --card-foreground: var(--foreground);
+  --popover: oklch(0.238 0.034 50);
+  --popover-foreground: var(--foreground);
+  --primary: oklch(0.84 0.155 86);
+  --primary-foreground: oklch(0.2 0.05 65);
+  --secondary: oklch(0.3 0.045 55);
+  --secondary-foreground: var(--foreground);
+  --muted: oklch(0.28 0.036 52);
+  --muted-foreground: oklch(0.79 0.045 80);
+  --accent: oklch(0.35 0.075 68);
+  --accent-foreground: oklch(0.96 0.04 88);
+  --brand: oklch(0.68 0.21 28);
+  --brand-foreground: oklch(0.17 0.05 28);
+  --border: oklch(0.86 0.1 85 / 15%);
+  --input: oklch(0.86 0.1 85 / 22%);
+  --ring: oklch(0.84 0.155 86 / 60%);
+  --mesh-1: oklch(0.72 0.16 78 / 28%);
+  --mesh-2: oklch(0.52 0.21 28 / 34%);
+  --mesh-3: oklch(0.6 0.16 55 / 18%);
+}
+
+/* Cherry blossom pink, cream and magenta. */
+[data-theme="sakura"] {
+  --background: #fff1f5;
+  --foreground: oklch(0.275 0.085 352);
+  --card: #fffcfa;
+  --card-foreground: var(--foreground);
+  --popover: #fffcfa;
+  --popover-foreground: var(--foreground);
+  --primary: oklch(0.55 0.235 357);
+  --primary-foreground: #ffffff;
+  --secondary: oklch(0.93 0.04 355);
+  --secondary-foreground: oklch(0.33 0.11 355);
+  --muted: oklch(0.938 0.034 2);
+  --muted-foreground: oklch(0.485 0.085 355);
+  --accent: oklch(0.905 0.06 355);
+  --accent-foreground: oklch(0.37 0.15 357);
+  --brand: oklch(0.6 0.2 305);
+  --brand-foreground: #ffffff;
+  --border: oklch(0.5 0.15 355 / 17%);
+  --input: oklch(0.5 0.15 355 / 25%);
+  --ring: oklch(0.55 0.235 357 / 50%);
+  --mesh-1: oklch(0.8 0.15 355 / 38%);
+  --mesh-2: oklch(0.88 0.1 70 / 42%);
+  --mesh-3: oklch(0.82 0.1 310 / 30%);
+}

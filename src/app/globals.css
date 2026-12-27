@@ -1,17 +1,37 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
+@import "./styles/themes.css";
+@import "./styles/motion.css";
+@import "./styles/launch.css";
+@import "./styles/arena.css";
 
-@custom-variant dark (&:is(.dark *));
+@custom-variant dark (&:is([data-theme="dark"] *, [data-theme="champions"] *));
+
+/* Side padding of every page: 1rem, 1.5rem from tablets up, more beside a notch.
+   A utility (not a plain class), so breakpoint variants can override it. */
+@utility px-safe {
+  --page-x: 1rem;
+  padding-left: max(var(--page-x), env(safe-area-inset-left, 0px));
+  padding-right: max(var(--page-x), env(safe-area-inset-right, 0px));
+  @media (width >= 40rem) {
+    --page-x: 1.5rem;
+  }
+}
+
+/* Header background once the page scrolls under it. */
+@utility header-solid {
+  box-shadow: 0 1px 0 var(--border);
+  background: color-mix(in oklab, var(--background) 82%, transparent);
+  backdrop-filter: blur(24px) saturate(1.5);
+}
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  /* next/font exposes --font-geist-*; the old `var(--font-sans)` was circular
-     and silently fell back to the browser's serif font. */
   --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-geist-mono), ui-monospace, monospace;
-  --font-heading: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-heading: var(--font-archivo), var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
   --color-ring: var(--ring);
   --color-input: var(--input);
   --color-border: var(--border);
@@ -29,83 +49,17 @@
   --color-card-foreground: var(--card-foreground);
   --color-card: var(--card);
   --color-brand: var(--brand);
+  --color-brand-foreground: var(--brand-foreground);
   --color-success: var(--success);
   --radius-sm: calc(var(--radius) * 0.6);
   --radius-md: calc(var(--radius) * 0.8);
   --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) * 1.4);
-  --radius-2xl: calc(var(--radius) * 1.8);
-  --radius-3xl: calc(var(--radius) * 2.2);
-  --radius-4xl: calc(var(--radius) * 2.6);
+  --radius-xl: calc(var(--radius) * 1.3);
+  --radius-2xl: calc(var(--radius) * 1.6);
+  --radius-3xl: calc(var(--radius) * 2);
+  --radius-4xl: calc(var(--radius) * 2.5);
   --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-:root {
-  --background: #f6f7fb;
-  --foreground: oklch(0.21 0.025 270);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.21 0.025 270);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.21 0.025 270);
-  --primary: oklch(0.55 0.21 277);
-  --primary-foreground: oklch(0.99 0 0);
-  --secondary: oklch(0.95 0.01 270);
-  --secondary-foreground: oklch(0.25 0.03 270);
-  --muted: oklch(0.945 0.009 270);
-  --muted-foreground: oklch(0.5 0.025 270);
-  --accent: oklch(0.94 0.02 277);
-  --accent-foreground: oklch(0.3 0.08 277);
-  --destructive: oklch(0.58 0.22 25);
-  --success: oklch(0.62 0.15 160);
-  --brand: oklch(0.6 0.22 25);
-  --border: oklch(0.25 0.03 270 / 11%);
-  --input: oklch(0.25 0.03 270 / 14%);
-  --ring: oklch(0.55 0.21 277 / 55%);
-  --radius: 0.75rem;
-  --card-glow-strength: 14%;
-  --stat-tier-0: #dc2626;
-  --stat-tier-1: #ea580c;
-  --stat-tier-2: #ca8a04;
-  --stat-tier-3: #65a30d;
-  --stat-tier-4: #059669;
-  --stat-tier-5: #0891b2;
-  --mesh-1: oklch(0.6 0.2 277 / 10%);
-  --mesh-2: oklch(0.65 0.2 25 / 8%);
-  --mesh-3: oklch(0.7 0.14 170 / 7%);
-}
-
-.dark {
-  --background: #10121a;
-  --foreground: oklch(0.97 0.006 270);
-  --card: oklch(0.205 0.022 270);
-  --card-foreground: oklch(0.97 0.006 270);
-  --popover: oklch(0.215 0.025 270);
-  --popover-foreground: oklch(0.97 0.006 270);
-  --primary: oklch(0.7 0.17 277);
-  --primary-foreground: oklch(0.16 0.03 277);
-  --secondary: oklch(0.26 0.025 270);
-  --secondary-foreground: oklch(0.96 0.006 270);
-  --muted: oklch(0.25 0.022 270);
-  --muted-foreground: oklch(0.72 0.02 270);
-  --accent: oklch(0.29 0.04 277);
-  --accent-foreground: oklch(0.95 0.02 277);
-  --destructive: oklch(0.69 0.19 22);
-  --success: oklch(0.72 0.15 160);
-  --brand: oklch(0.66 0.21 25);
-  --border: oklch(1 0 0 / 9%);
-  --input: oklch(1 0 0 / 13%);
-  --ring: oklch(0.7 0.17 277 / 60%);
-  --card-glow-strength: 20%;
-  --stat-tier-0: #f87171;
-  --stat-tier-1: #fb923c;
-  --stat-tier-2: #facc15;
-  --stat-tier-3: #a3e635;
-  --stat-tier-4: #34d399;
-  --stat-tier-5: #22d3ee;
-  --mesh-1: oklch(0.55 0.2 277 / 16%);
-  --mesh-2: oklch(0.6 0.2 25 / 10%);
-  --mesh-3: oklch(0.55 0.14 170 / 8%);
 }
 
 @layer base {
@@ -117,10 +71,21 @@
     overscroll-behavior-y: none;
     -webkit-tap-highlight-color: transparent;
     scroll-padding-top: calc(4.5rem + env(safe-area-inset-top, 0px));
+    /* Height of the bottom dock (0 where the header links replace it). */
+    --dock-h: calc(4.75rem + env(safe-area-inset-bottom, 0px));
+  }
+  @media (min-width: 1024px) {
+    html {
+      --dock-h: 0px;
+    }
   }
   body {
-    @apply bg-background text-foreground;
+    @apply text-foreground;
     overscroll-behavior-y: none;
+  }
+  /* Archivo is a width-variable font: headings use the wide cut. */
+  .font-heading {
+    font-stretch: 116%;
   }
   ::selection {
     background: color-mix(in oklab, var(--primary) 35%, transparent);
@@ -136,52 +101,65 @@
   .pt-safe {
     padding-top: env(safe-area-inset-top, 0px);
   }
-  .pb-safe {
-    padding-bottom: env(safe-area-inset-bottom, 0px);
+  .app-dock {
+    transition: transform 260ms var(--ease-out-expo);
   }
-  .pl-safe {
-    padding-left: env(safe-area-inset-left, 0px);
-  }
-  .pr-safe {
-    padding-right: env(safe-area-inset-right, 0px);
-  }
-  .px-safe {
-    padding-left: max(1rem, env(safe-area-inset-left, 0px));
-    padding-right: max(1rem, env(safe-area-inset-right, 0px));
-  }
-  .bottom-safe {
-    bottom: max(1rem, calc(env(safe-area-inset-bottom, 0px) + 0.75rem));
-  }
-
-  .touch-target {
-    min-height: 44px;
-    min-width: 44px;
-  }
-
-  .glass-card {
-    @apply border border-border/60 bg-card/70 backdrop-blur-xl;
-  }
-
-  .glass-panel {
-    @apply border border-border/60 bg-card/80;
-  }
-  @media (min-width: 1024px) {
-    .glass-panel {
-      @apply bg-card/60 backdrop-blur-xl;
+  /* The on-screen keyboard leaves no room for the dock. */
+  @media (pointer: coarse) {
+    html:has(input:not([type="checkbox"], [type="radio"]):focus) .app-dock {
+      transform: translateY(110%);
     }
   }
 
-  .bg-mesh {
-    background-color: var(--background);
+  /* Page content clears the dock; floating buttons sit right above it. */
+  .pb-dock {
+    padding-bottom: calc(var(--dock-h) + 2.5rem);
+  }
+  .bottom-dock {
+    bottom: calc(max(1rem, env(safe-area-inset-bottom, 0px) + 0.75rem) + var(--dock-offset, 0px));
+    --dock-offset: 4.25rem;
+  }
+  @media (min-width: 1024px) {
+    .bottom-dock {
+      --dock-offset: 0px;
+    }
+  }
+
+  .font-wide {
+    font-stretch: 125%;
+  }
+
+  .glass-card {
+    @apply border border-border bg-card/75 backdrop-blur-xl backdrop-saturate-150;
+  }
+
+  .glass-panel {
+    border: 1px solid var(--border);
+    background:
+      linear-gradient(
+        165deg,
+        color-mix(in oklab, var(--t1, var(--primary)) var(--panel-tint), transparent),
+        transparent 45%
+      ),
+      color-mix(in oklab, var(--card) 92%, transparent);
+  }
+
+  /* Fixed layer instead of background-attachment: fixed, which repaints the
+     whole page on every scroll frame on phones. */
+  .bg-mesh::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -20;
+    pointer-events: none;
     background-image:
-      radial-gradient(60rem 40rem at 0% -10%, var(--mesh-1), transparent 60%),
-      radial-gradient(50rem 30rem at 100% 0%, var(--mesh-2), transparent 60%),
-      radial-gradient(60rem 40rem at 50% 110%, var(--mesh-3), transparent 60%);
-    background-attachment: fixed;
+      radial-gradient(55rem 34rem at -5% -8%, var(--mesh-1), transparent 65%),
+      radial-gradient(46rem 30rem at 105% 4%, var(--mesh-2), transparent 62%),
+      radial-gradient(52rem 34rem at 50% 112%, var(--mesh-3), transparent 65%);
   }
 
   .text-gradient-brand {
-    background: linear-gradient(110deg, var(--primary), var(--brand));
+    background: linear-gradient(100deg, var(--primary), var(--brand));
     -webkit-background-clip: text;
     background-clip: text;
     color: transparent;
@@ -191,83 +169,157 @@
     image-rendering: pixelated;
   }
 
-  .tabular-nums {
-    font-variant-numeric: tabular-nums;
-  }
-
   .no-scrollbar {
     scrollbar-width: none;
   }
   .no-scrollbar::-webkit-scrollbar {
     display: none;
   }
+  /* Fades the ends of a horizontal scroller. */
+  .mask-x-fade {
+    mask-image: linear-gradient(90deg, transparent, #000 1rem, #000 calc(100% - 1.5rem), transparent);
+  }
+
+  /* Poké Ball outline used as a watermark; takes the text color. */
+  .pokeball-mark {
+    background: currentColor;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath fill-rule='evenodd' d='M50 0a50 50 0 0 1 49.6 44H68.8a19.5 19.5 0 0 0-37.6 0H.4A50 50 0 0 1 50 0Zm49.6 56A50 50 0 0 1 .4 56h30.8a19.5 19.5 0 0 0 37.6 0h30.8ZM50 37a13 13 0 1 1 0 26 13 13 0 0 1 0-26Z'/%3E%3C/svg%3E")
+      center / contain no-repeat;
+  }
 
   /*
-   * Type-tinted surfaces. Components set --t1/--t2 (type colors) inline;
-   * everything else is static CSS — no per-card JS animation.
+   * Type-colored surfaces. Components set --t1/--t2 (type colors) inline;
+   * the rest is static CSS, so hundreds of cards cost no JavaScript.
    */
-  .type-card {
-    background:
-      radial-gradient(
-        120% 140% at 0% 0%,
-        color-mix(in oklab, var(--t1) var(--card-glow-strength), transparent) 0%,
-        transparent 55%
-      ),
-      radial-gradient(
-        120% 140% at 100% 100%,
-        color-mix(in oklab, var(--t2) var(--card-glow-strength), transparent) 0%,
-        transparent 55%
-      ),
-      color-mix(in oklab, var(--card) 88%, transparent);
-    border: 1px solid color-mix(in oklab, var(--t1) 28%, var(--border));
-    box-shadow:
-      0 1px 0 0 color-mix(in oklab, white 6%, transparent) inset,
-      0 6px 24px -14px color-mix(in oklab, var(--t1) 70%, transparent);
-    transition:
-      transform 220ms var(--ease-out-expo),
-      box-shadow 220ms var(--ease-out-expo),
-      border-color 220ms ease;
+  .type-fill,
+  .type-hero {
+    --deep-1: color-mix(in oklab, var(--t1) 45%, black);
+    --deep-2: color-mix(in oklab, var(--t2) 45%, black);
   }
-  @media (hover: hover) {
-    .type-card:hover {
-      transform: translateY(-2px);
-      border-color: color-mix(in oklab, var(--t1) 55%, var(--border));
-      box-shadow:
-        0 1px 0 0 color-mix(in oklab, white 8%, transparent) inset,
-        0 14px 36px -12px color-mix(in oklab, var(--t1) 65%, transparent),
-        0 10px 30px -16px color-mix(in oklab, var(--t2) 70%, transparent);
+  @supports (color: oklch(from red l c h)) {
+    .type-fill,
+    .type-hero {
+      --deep-1: oklch(from var(--t1) var(--deep-l) c h);
+      --deep-2: oklch(from var(--t2) var(--deep-l) c h);
     }
   }
-  .type-card:active {
-    transform: scale(0.985);
-  }
 
-  .type-hero {
+  /* The first type fills the card, the second one glows in from the right and
+     a deep shade at the bottom holds the name. */
+  .type-fill {
+    color: white;
     background:
-      radial-gradient(
-        90% 70% at 15% 10%,
-        color-mix(in oklab, var(--t1) 38%, transparent),
+      radial-gradient(80% 50% at 112% 108%, var(--deep-2) 20%, transparent),
+      linear-gradient(
+        0deg,
+        var(--deep-1) 14%,
+        color-mix(in oklab, var(--deep-1) 90%, transparent) 32%,
+        color-mix(in oklab, var(--deep-1) 56%, transparent) 44%,
+        color-mix(in oklab, var(--deep-1) 18%, transparent) 57%,
         transparent 70%
       ),
-      radial-gradient(
-        90% 70% at 90% 90%,
-        color-mix(in oklab, var(--t2) 34%, transparent),
-        transparent 70%
-      ),
-      color-mix(in oklab, var(--card) 82%, transparent);
-    border: 1px solid color-mix(in oklab, var(--t1) 35%, var(--border));
+      radial-gradient(74% 62% at 106% 38%, var(--t2), transparent),
+      radial-gradient(72% 52% at 38% 30%, color-mix(in oklab, var(--t1), white 38%), transparent),
+      var(--t1);
+    box-shadow:
+      inset 0 1px 0 0 color-mix(in oklab, white 30%, transparent),
+      inset 0 0 0 1px color-mix(in oklab, white 10%, transparent),
+      0 14px 28px -18px color-mix(in oklab, var(--t1) var(--shadow-tint), black);
   }
 
-  /* Animated glow behind the hero artwork (compositor-only). */
-  .hero-aura {
-    background: conic-gradient(
-      from 0deg,
-      color-mix(in oklab, var(--t1) 55%, transparent),
-      color-mix(in oklab, var(--t2) 55%, transparent),
-      color-mix(in oklab, var(--t1) 55%, transparent)
+  /* Detail page hero: flat type color at the top (it runs under the status bar),
+     light behind the artwork and the deep shade where the name sits. */
+  .type-hero {
+    color: white;
+    background:
+      radial-gradient(70% 34% at 108% 104%, var(--deep-2) 15%, transparent),
+      linear-gradient(
+        0deg,
+        var(--deep-1) 10%,
+        color-mix(in oklab, var(--deep-1) 88%, transparent) 27%,
+        color-mix(in oklab, var(--deep-1) 48%, transparent) 39%,
+        color-mix(in oklab, var(--deep-1) 14%, transparent) 52%,
+        transparent 64%
+      ),
+      radial-gradient(64% 46% at 104% 40%, var(--t2), transparent),
+      radial-gradient(62% 40% at 46% 42%, color-mix(in oklab, var(--t1), white 46%), transparent),
+      var(--t1);
+  }
+
+  /* Portrait background. */
+  .type-orb {
+    background: radial-gradient(
+      circle at 35% 28%,
+      color-mix(in oklab, var(--t1), white 34%),
+      var(--t1) 58%,
+      color-mix(in oklab, var(--t1) 45%, var(--t2))
     );
-    filter: blur(42px);
-    animation: aura-spin 14s linear infinite;
+    box-shadow: inset 0 0 0 1px color-mix(in oklab, white 22%, transparent);
+  }
+
+  /* Page content sliding over the hero on phones. */
+  .detail-sheet {
+    background: linear-gradient(
+      180deg,
+      color-mix(in oklab, var(--t1) 14%, var(--background)),
+      var(--background) 24rem
+    );
+  }
+  @media (min-width: 1024px) {
+    .detail-sheet {
+      background: none;
+    }
+  }
+
+  .type-card {
+    background:
+      linear-gradient(
+        100deg,
+        color-mix(in oklab, var(--t1) 38%, transparent),
+        color-mix(in oklab, var(--t1) 12%, transparent) 34%,
+        color-mix(in oklab, var(--t2) 16%, transparent) 100%
+      ),
+      var(--card);
+    border: 1px solid color-mix(in oklab, var(--t1) 38%, var(--border));
+    box-shadow: 0 8px 22px -16px color-mix(in oklab, var(--t1) var(--shadow-tint), black);
+  }
+
+  .pressable {
+    transition:
+      transform 260ms var(--ease-out-expo),
+      box-shadow 260ms var(--ease-out-expo),
+      border-color 200ms ease;
+  }
+  @media (hover: hover) {
+    .pressable:hover {
+      transform: translateY(-4px);
+    }
+    .type-fill.pressable:hover {
+      box-shadow:
+        inset 0 1px 0 0 color-mix(in oklab, white 45%, transparent),
+        inset 0 0 0 1px color-mix(in oklab, white 20%, transparent),
+        0 26px 44px -20px color-mix(in oklab, var(--t1) 70%, black);
+    }
+    .type-card.pressable:hover {
+      transform: translateY(-2px);
+      border-color: color-mix(in oklab, var(--t1) 70%, var(--border));
+      box-shadow: 0 16px 34px -18px color-mix(in oklab, var(--t1) 70%, black);
+    }
+  }
+  .pressable:active {
+    transform: scale(0.97);
+    transition-duration: 90ms;
+  }
+
+  /* Rotating rays behind the hero artwork (compositor-only). */
+  .hero-rays {
+    background: repeating-conic-gradient(
+      from 0deg,
+      color-mix(in oklab, white 16%, transparent) 0deg 9deg,
+      transparent 9deg 24deg
+    );
+    mask: radial-gradient(closest-side, #000 25%, transparent 100%);
+    animation: spin-slow 60s linear infinite;
   }
 
   .skeleton-shimmer {
@@ -283,7 +335,7 @@
     background: linear-gradient(
       90deg,
       transparent,
-      color-mix(in oklab, var(--foreground) 7%, transparent),
+      color-mix(in oklab, var(--foreground) 9%, transparent),
       transparent
     );
     animation: shimmer 1.4s ease-in-out infinite;
@@ -292,9 +344,16 @@
   .animate-float {
     animation: float 4.5s ease-in-out infinite;
   }
-
   .animate-fade-up {
     animation: fade-up 420ms var(--ease-out-expo) both;
+  }
+  /* Bars grow from the left. */
+  .animate-bar {
+    transform-origin: 0 50%;
+    animation: bar-grow 800ms var(--ease-out-expo) both;
+  }
+  .animate-card-in {
+    animation: card-in 480ms var(--ease-out-expo) both;
   }
 
   /* Pending navigation hint: only shows when navigation takes >120ms. */
@@ -310,161 +369,10 @@
   }
 }
 
-@keyframes shimmer {
-  100% {
-    transform: translateX(100%);
-  }
-}
-
-@keyframes float {
-  0%,
-  100% {
-    transform: translateY(0);
-  }
-  50% {
-    transform: translateY(-10px);
-  }
-}
-
-@keyframes fade-up {
-  from {
-    opacity: 0;
-    transform: translateY(10px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-@keyframes fade-in {
-  to {
-    opacity: 1;
-  }
-}
-
-@keyframes pulse-soft {
-  50% {
-    opacity: 0.45;
-  }
-}
-
-@keyframes aura-spin {
-  to {
-    transform: rotate(360deg);
-  }
-}
-
-/* ------------------------------------------------------------------------ */
-/* View transitions (React <ViewTransition> + next experimental.viewTransition) */
-/* ------------------------------------------------------------------------ */
-
-::view-transition-group(.morph) {
-  animation-duration: 420ms;
-  animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1);
-}
-::view-transition-image-pair(.morph) {
-  animation-name: via-blur;
-}
-@keyframes via-blur {
-  30% {
-    filter: blur(2px);
-  }
-}
-
-::view-transition-old(.nav-forward) {
-  --slide-offset: -48px;
-  animation:
-    150ms ease-in both vt-fade reverse,
-    360ms var(--ease-out-expo) both vt-slide reverse;
-}
-::view-transition-new(.nav-forward) {
-  --slide-offset: 48px;
-  animation:
-    220ms ease-out 100ms both vt-fade,
-    360ms var(--ease-out-expo) both vt-slide;
-}
-::view-transition-old(.nav-back) {
-  --slide-offset: 48px;
-  animation:
-    150ms ease-in both vt-fade reverse,
-    360ms var(--ease-out-expo) both vt-slide reverse;
-}
-::view-transition-new(.nav-back) {
-  --slide-offset: -48px;
-  animation:
-    220ms ease-out 100ms both vt-fade,
-    360ms var(--ease-out-expo) both vt-slide;
-}
-
-@keyframes vt-fade {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
-}
-@keyframes vt-slide {
-  from {
-    translate: var(--slide-offset) 0;
-  }
-  to {
-    translate: 0 0;
-  }
-}
-
-::view-transition-group(site-header) {
-  animation: none;
-  z-index: 100;
-}
-::view-transition-old(site-header) {
-  display: none;
-}
-::view-transition-new(site-header) {
-  animation: none;
-}
-
-/* Theme switch: circular reveal from the toggle button. */
-::view-transition-old(root),
-::view-transition-new(root) {
-  animation-duration: 220ms;
-}
-html[data-theme-transition] ::view-transition-old(root) {
-  animation: none;
-}
-html[data-theme-transition] ::view-transition-new(root) {
-  animation: theme-reveal 520ms var(--ease-out-expo);
-}
-@keyframes theme-reveal {
-  from {
-    clip-path: circle(0 at var(--reveal-x, 50%) var(--reveal-y, 0%));
-  }
-  to {
-    clip-path: circle(var(--reveal-r, 150vmax) at var(--reveal-x, 50%) var(--reveal-y, 0%));
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-  }
-  ::view-transition-group(*),
-  ::view-transition-old(*),
-  ::view-transition-new(*) {
-    animation-duration: 0s !important;
-    animation-delay: 0s !important;
-  }
-}
-
 @media (display-mode: standalone) {
   html,
   body {
     min-height: 100dvh;
-    background-color: var(--background);
   }
 }
+

@@ -110,6 +110,21 @@ export function groupTypeDefenses(defendingTypes: readonly string[]): GroupedTyp
   return groups;
 }
 
+/** Best multiplier an attacker of these types gets against each defending type. */
+export function groupTypeCoverage(attackTypes: readonly PokemonTypeName[]) {
+  const groups = { strong: [], weak: [], none: [] } as Record<
+    "strong" | "weak" | "none",
+    TypeDefenseEntry[]
+  >;
+  for (const type of POKEMON_TYPES) {
+    const multiplier = Math.max(...attackTypes.map((attack) => getAttackMultiplier(attack, type)));
+    if (multiplier > 1) groups.strong.push({ type, multiplier });
+    else if (multiplier === 0) groups.none.push({ type, multiplier });
+    else if (multiplier < 1) groups.weak.push({ type, multiplier });
+  }
+  return groups;
+}
+
 export function formatMultiplier(multiplier: number): string {
   if (multiplier === 0.25) return "¼×";
   if (multiplier === 0.5) return "½×";

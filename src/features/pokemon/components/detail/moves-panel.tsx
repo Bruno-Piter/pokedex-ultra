@@ -2,18 +2,11 @@
 
 import type { UseQueryResult } from "@tanstack/react-query";
 import { AnimatePresence, motion } from "framer-motion";
-import {
-  ChevronDown,
-  CircleDashed,
-  Info,
-  Search,
-  Sword,
-  WandSparkles,
-  type LucideIcon,
-} from "lucide-react";
+import { ChevronDown, Info, Search } from "lucide-react";
 import { useId, useMemo, useState } from "react";
 import { EmptyState } from "@/components/feedback/empty-state";
 import { ErrorState } from "@/components/feedback/error-state";
+import { Segmented } from "@/components/ui/segmented";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
   Select,
@@ -23,10 +16,14 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { normalizeSearchText } from "@/lib/data/catalog";
-import type { DamageClass } from "@/lib/data/moves";
 import type { PokemonDetail } from "@/features/pokemon/api/pokemon.api";
 import { useMovesIndex } from "@/features/pokemon/hooks/use-catalog";
 import { useLearnsetSource } from "@/features/pokemon/hooks/use-pokemon-detail";
+import {
+  CATEGORY_OPTIONS,
+  DamageClassTag,
+  type CategoryFilter,
+} from "@/features/pokemon/components/damage-class";
 import { TypeBadge } from "@/features/pokemon/components/type-badge";
 import {
   collectLearnedMoves,
@@ -39,37 +36,8 @@ import {
 import { getGameOptions, pickDefaultGame } from "@/features/pokemon/utils/version-group";
 import { cn } from "@/lib/utils";
 
-const DAMAGE_CLASS: Record<DamageClass, { label: string; color: string; Icon: LucideIcon }> = {
-  physical: { label: "Physical", color: "#f97316", Icon: Sword },
-  special: { label: "Special", color: "#60a5fa", Icon: WandSparkles },
-  status: { label: "Status", color: "#a1a1aa", Icon: CircleDashed },
-};
-
-type CategoryFilter = "all" | DamageClass;
-
-const CATEGORY_OPTIONS: { value: CategoryFilter; label: string }[] = [
-  { value: "all", label: "All" },
-  { value: "physical", label: "Physical" },
-  { value: "special", label: "Special" },
-  { value: "status", label: "Status" },
-];
-
 const ROW_GRID =
   "grid grid-cols-[2.75rem_minmax(0,1fr)_auto] items-center gap-x-3 md:grid-cols-[3.25rem_minmax(0,1.6fr)_5rem_6.25rem_2.75rem_2.75rem_2.25rem_1rem]";
-
-function DamageClassTag({ damageClass, compact }: { damageClass: DamageClass; compact?: boolean }) {
-  const { label, color, Icon } = DAMAGE_CLASS[damageClass];
-  return (
-    <span
-      className="inline-flex h-6 items-center gap-1 rounded-full px-2 text-[11px] font-semibold"
-      style={{ color, backgroundColor: `color-mix(in oklab, ${color} 16%, transparent)` }}
-      title={label}
-    >
-      <Icon className="size-3" />
-      {compact ? null : label}
-    </span>
-  );
-}
 
 function learnLabel(move: LearnedMove): string {
   if (move.method === "level-up") return formatLearnLevel(move.level);
@@ -107,7 +75,7 @@ function MoveRow({
           expanded && "bg-muted/40",
         )}
       >
-        <span className="font-mono text-xs font-semibold text-muted-foreground tabular-nums">
+        <span className="font-heading text-xs font-semibold text-muted-foreground tabular-nums">
           {learnLabel(move)}
         </span>
 
@@ -128,21 +96,21 @@ function MoveRow({
 
         {/* Phones: power on top, accuracy · PP below. */}
         <span className="text-right md:hidden">
-          <span className="block font-mono text-sm font-bold tabular-nums">
+          <span className="block font-heading text-sm font-bold tabular-nums">
             {formatMoveValue(move.stats?.power ?? null)}
           </span>
-          <span className="block font-mono text-[10px] text-muted-foreground tabular-nums">
+          <span className="block font-heading text-[10px] text-muted-foreground tabular-nums">
             {formatMoveValue(move.stats?.accuracy ?? null, "%")} · {formatMoveValue(move.stats?.pp ?? null)} PP
           </span>
         </span>
 
-        <span className="hidden text-center font-mono text-sm font-semibold tabular-nums md:block">
+        <span className="hidden text-center font-heading text-sm font-semibold tabular-nums md:block">
           {formatMoveValue(move.stats?.power ?? null)}
         </span>
-        <span className="hidden text-center font-mono text-sm tabular-nums md:block">
+        <span className="hidden text-center font-heading text-sm tabular-nums md:block">
           {formatMoveValue(move.stats?.accuracy ?? null)}
         </span>
-        <span className="hidden text-center font-mono text-sm tabular-nums md:block">
+        <span className="hidden text-center font-heading text-sm tabular-nums md:block">
           {formatMoveValue(move.stats?.pp ?? null)}
         </span>
         <ChevronDown
@@ -229,7 +197,7 @@ function SectionBlock({
             <div
               className={cn(
                 ROW_GRID,
-                "hidden border-b border-border/40 px-4 py-2 text-[10px] font-semibold tracking-wider text-muted-foreground uppercase md:grid",
+                "hidden border-b border-border/40 px-4 py-2 text-[11px] font-semibold text-muted-foreground md:grid",
               )}
             >
               <span>{lastColumn}</span>
@@ -287,7 +255,6 @@ export function MovesPanel({ pokemon, displayName, base }: MovesPanelProps) {
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState<CategoryFilter>("all");
   const [expanded, setExpanded] = useState<string | null>(null);
-  const categoryPillId = useId();
 
   const games = useMemo(
     () =>
@@ -401,35 +368,12 @@ export function MovesPanel({ pokemon, displayName, base }: MovesPanelProps) {
           </label>
         </div>
 
-        <div role="radiogroup" aria-label="Category" className="grid grid-cols-4 gap-0.5 rounded-xl bg-muted/70 p-1">
-          {CATEGORY_OPTIONS.map((option) => {
-            const active = category === option.value;
-            const style = option.value === "all" ? null : DAMAGE_CLASS[option.value];
-            return (
-              <button
-                key={option.value}
-                type="button"
-                role="radio"
-                aria-checked={active}
-                onClick={() => setCategory(option.value)}
-                className={cn(
-                  "relative flex h-8 items-center justify-center gap-1 rounded-lg text-xs font-semibold transition-colors",
-                  active ? "text-foreground" : "text-muted-foreground hover:text-foreground",
-                )}
-              >
-                {active ? (
-                  <motion.span
-                    layoutId={`move-category-${categoryPillId}`}
-                    transition={{ type: "spring", stiffness: 500, damping: 36 }}
-                    className="absolute inset-0 rounded-lg bg-card shadow-sm ring-1 ring-border/60"
-                  />
-                ) : null}
-                {style ? <style.Icon className="relative size-3" style={{ color: style.color }} /> : null}
-                <span className="relative">{option.label}</span>
-              </button>
-            );
-          })}
-        </div>
+        <Segmented
+          label="Category"
+          options={CATEGORY_OPTIONS}
+          value={category}
+          onChange={setCategory}
+        />
 
         {learnset.fromBase && base ? (
           <p className="flex items-center gap-1.5 text-xs text-muted-foreground">

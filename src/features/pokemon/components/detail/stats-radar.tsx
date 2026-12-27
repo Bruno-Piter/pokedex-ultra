@@ -42,8 +42,8 @@ export function StatsRadar({ stats, colors }: StatsRadarProps) {
     >
       <defs>
         <linearGradient id={gradientId} x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0%" stopColor={colors[0]} stopOpacity={0.75} />
-          <stop offset="100%" stopColor={colors[1]} stopOpacity={0.55} />
+          <stop offset="0%" stopColor={colors[0]} stopOpacity={0.8} />
+          <stop offset="100%" stopColor={colors[1]} stopOpacity={0.65} />
         </linearGradient>
       </defs>
 
@@ -101,7 +101,7 @@ export function StatsRadar({ stats, colors }: StatsRadarProps) {
             <tspan
               x={x}
               dy="1.25em"
-              className="text-[13px] font-bold"
+              className="font-heading text-[13px] font-bold"
               style={{ fill: getStatValueColor(stats[stat] ?? 0) }}
             >
               {stats[stat] ?? 0}

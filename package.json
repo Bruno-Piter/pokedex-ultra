@@ -13,7 +13,8 @@
     "test": "vitest run",
     "data:build": "node scripts/build-data.mjs",
     "data:refresh": "node scripts/build-data.mjs --force",
-    "icons": "node scripts/trim-icon.mjs"
+    "champions:build": "node scripts/champions/build.mjs",
+    "icons": "node scripts/build-icons.mjs"
   },
   "dependencies": {
     "@base-ui/react": "^1.5.0",

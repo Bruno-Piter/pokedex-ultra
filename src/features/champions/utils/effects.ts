@@ -1,0 +1,426 @@
+import {
+  ArrowUpDown,
+  BedDouble,
+  Biohazard,
+  Bone,
+  BrainCog,
+  ChevronsUp,
+  CloudRain,
+  Crosshair,
+  Droplets,
+  Flame,
+  Flower2,
+  Gauge,
+  Hourglass,
+  Layers,
+  Link2,
+  MicVocal,
+  Moon,
+  Mountain,
+  Orbit,
+  Puzzle,
+  Repeat2,
+  Shell,
+  Shield,
+  ShieldCheck,
+  ShieldHalf,
+  Skull,
+  Snowflake,
+  Sparkle,
+  Sparkles,
+  Sprout,
+  Sun,
+  Target,
+  Tornado,
+  TriangleAlert,
+  TrendingUp,
+  Waves,
+  Wind,
+  Zap,
+  ZapOff,
+  type LucideIcon,
+} from "lucide-react";
+import type { EntryKind } from "@/features/champions/state/entry-sheet";
+import type { PokemonTypeName } from "@/features/pokemon/utils/format";
+
+export type Effect = {
+  name: string;
+  icon: LucideIcon;
+  color: string;
+  text: string;
+  /** How it worked in Scarlet and Violet, when Champions changed it. */
+  before?: string;
+  /** Types it doesn't affect. */
+  immune?: PokemonTypeName[];
+  /** Moves, abilities and items that cause it or make it last longer. */
+  sources?: [kind: EntryKind, id: string][];
+};
+
+export type EffectGroup = { id: string; title: string; note: string; effects: Effect[] };
+
+/**
+ * Battle effects in our own words. The numbers were checked against the
+ * Champions rules in Pokémon Showdown (data/mods/champions).
+ */
+export const EFFECT_GROUPS: EffectGroup[] = [
+  {
+    id: "status",
+    title: "Status conditions",
+    note: "A Pokémon can only have one at a time, and it stays after switching out.",
+    effects: [
+      {
+        name: "Burn",
+        icon: Flame,
+        color: "#f4511e",
+        text: "Loses 1/16 of its HP every turn, and its physical moves deal half damage.",
+        immune: ["fire"],
+        sources: [["move", "willowisp"], ["ability", "flamebody"], ["item", "flameorb"]],
+      },
+      {
+        name: "Paralysis",
+        icon: ZapOff,
+        color: "#e0a100",
+        text: "Speed is cut in half, and each turn there's a 1 in 8 chance it can't move.",
+        before: "1 in 4 chance",
+        immune: ["electric"],
+        sources: [["move", "thunderwave"], ["move", "nuzzle"], ["ability", "static"]],
+      },
+      {
+        name: "Sleep",
+        icon: BedDouble,
+        color: "#7c83f5",
+        text: "Can't move. It has a 1 in 3 chance to wake up on the second turn, and always wakes up on the third.",
+        before: "asleep for 1 to 3 turns, all equally likely",
+        sources: [["move", "hypnosis"], ["move", "sleeppowder"], ["move", "yawn"]],
+      },
+      {
+        name: "Freeze",
+        icon: Snowflake,
+        color: "#25b4d4",
+        text: "Can't move. Each turn it has a 1 in 4 chance to thaw, and it always thaws by the third. Being hit by a Fire move thaws it too.",
+        before: "1 in 5 chance, with no limit of turns",
+        immune: ["ice"],
+        sources: [["move", "icebeam"], ["move", "blizzard"]],
+      },
+      {
+        name: "Poison",
+        icon: Biohazard,
+        color: "#a044d6",
+        text: "Loses 1/8 of its HP every turn.",
+        immune: ["poison", "steel"],
+        sources: [["move", "poisonpowder"], ["ability", "poisontouch"]],
+      },
+      {
+        name: "Bad poison",
+        icon: Skull,
+        color: "#8a2fc0",
+        text: "The damage grows every turn: 1/16 of its HP, then 2/16, 3/16 and so on. Switching out starts the count again.",
+        immune: ["poison", "steel"],
+        sources: [["move", "toxic"], ["item", "toxicorb"]],
+      },
+    ],
+  },
+  {
+    id: "volatile",
+    title: "Temporary effects",
+    note: "All of these end when the Pokémon switches out.",
+    effects: [
+      {
+        name: "Confusion",
+        icon: Orbit,
+        color: "#f43f7d",
+        text: "For 1 to 4 turns there's a 1 in 3 chance it hits itself instead of using its move.",
+        sources: [["move", "confuseray"], ["move", "swagger"], ["item", "lumberry"]],
+      },
+      {
+        name: "Flinch",
+        icon: TriangleAlert,
+        color: "#e8590c",
+        text: "Loses its move this turn. It only works on Pokémon that haven't moved yet.",
+        sources: [["move", "fakeout"], ["move", "rockslide"], ["ability", "innerfocus"]],
+      },
+      {
+        name: "Bound",
+        icon: Link2,
+        color: "#b9722d",
+        text: "Can't switch out for 4 or 5 turns and loses 1/8 of its HP each turn. Ghost types can still switch.",
+        sources: [["move", "firespin"], ["move", "whirlpool"], ["item", "bindingband"]],
+      },
+      {
+        name: "Leech Seed",
+        icon: Sprout,
+        color: "#2fa84a",
+        text: "Loses 1/8 of its HP every turn, and the opponent that planted the seed heals the same amount.",
+        immune: ["grass"],
+        sources: [["move", "leechseed"]],
+      },
+      {
+        name: "Salt Cure",
+        icon: Sparkle,
+        color: "#a58b50",
+        text: "Loses 1/16 of its HP every turn, or 1/8 if it's a Water or Steel type.",
+        before: "1/8, or 1/4 for Water and Steel types",
+        sources: [["move", "saltcure"]],
+      },
+      {
+        name: "Taunt",
+        icon: MicVocal,
+        color: "#d0384a",
+        text: "Can only use attacking moves for 3 turns.",
+        sources: [["move", "taunt"], ["item", "mentalherb"]],
+      },
+      {
+        name: "Encore",
+        icon: Repeat2,
+        color: "#d6339c",
+        text: "Has to repeat its last move for 3 turns.",
+        sources: [["move", "encore"], ["item", "mentalherb"]],
+      },
+      {
+        name: "Disable",
+        icon: Hourglass,
+        color: "#6d7a8c",
+        text: "Can't use its last move for 4 turns.",
+        sources: [["move", "disable"], ["item", "mentalherb"]],
+      },
+      {
+        name: "Drowsy",
+        icon: Moon,
+        color: "#6d4fb3",
+        text: "Falls asleep at the end of the next turn, unless it switches out first.",
+        sources: [["move", "yawn"]],
+      },
+      {
+        name: "Perish Song",
+        icon: BrainCog,
+        color: "#5a4b63",
+        text: "Everyone on the field who heard it faints after 3 turns, the singer included.",
+        sources: [["move", "perishsong"]],
+      },
+      {
+        name: "Substitute",
+        icon: Puzzle,
+        color: "#1f86f2",
+        text: "Gives up 1/4 of its HP to put a decoy in front of it. The decoy takes the hits and stops most status moves.",
+        sources: [["move", "substitute"]],
+      },
+    ],
+  },
+  {
+    id: "weather",
+    title: "Weather",
+    note: "Lasts 5 turns, or 8 with the matching rock. A new weather replaces the old one.",
+    effects: [
+      {
+        name: "Sun",
+        icon: Sun,
+        color: "#f59e0b",
+        text: "Fire moves deal 50% more damage and Water moves half. Nobody can be frozen, and Solar Beam needs no charging.",
+        sources: [["ability", "drought"], ["move", "sunnyday"], ["item", "heatrock"]],
+      },
+      {
+        name: "Rain",
+        icon: CloudRain,
+        color: "#2f7ff5",
+        text: "Water moves deal 50% more damage and Fire moves half. Thunder and Hurricane never miss.",
+        sources: [["ability", "drizzle"], ["move", "raindance"], ["item", "damprock"]],
+      },
+      {
+        name: "Sandstorm",
+        icon: Tornado,
+        color: "#b08a3e",
+        text: "Everyone else loses 1/16 of their HP every turn. Rock types also get 50% more Special Defense.",
+        immune: ["rock", "ground", "steel"],
+        sources: [["ability", "sandstream"], ["move", "sandstorm"], ["item", "smoothrock"]],
+      },
+      {
+        name: "Snow",
+        icon: Snowflake,
+        color: "#25b4d4",
+        text: "Ice types get 50% more Defense. Blizzard never misses, and Aurora Veil can be used.",
+        sources: [["ability", "snowwarning"], ["move", "snowscape"], ["item", "icyrock"]],
+      },
+    ],
+  },
+  {
+    id: "terrain",
+    title: "Terrain",
+    note: "Lasts 5 turns, or 8 with a Terrain Extender. It only touches Pokémon on the ground: Flying types, Levitate and Air Balloon are left out.",
+    effects: [
+      {
+        name: "Electric Terrain",
+        icon: Zap,
+        color: "#e0a100",
+        text: "Electric moves deal 30% more damage, and nobody can fall asleep.",
+        sources: [
+          ["ability", "electricsurge"],
+          ["move", "electricterrain"],
+          ["item", "terrainextender"],
+        ],
+      },
+      {
+        name: "Grassy Terrain",
+        icon: Flower2,
+        color: "#2fa84a",
+        text: "Grass moves deal 30% more damage, everyone heals 1/16 of their HP per turn, and Earthquake and Bulldoze deal half damage.",
+        sources: [
+          ["ability", "grassysurge"],
+          ["move", "grassyterrain"],
+          ["item", "terrainextender"],
+        ],
+      },
+      {
+        name: "Psychic Terrain",
+        icon: Sparkles,
+        color: "#f43f7d",
+        text: "Psychic moves deal 30% more damage, and priority moves from opponents fail.",
+        sources: [
+          ["ability", "psychicsurge"],
+          ["move", "psychicterrain"],
+          ["item", "terrainextender"],
+        ],
+      },
+      {
+        name: "Misty Terrain",
+        icon: Waves,
+        color: "#e85ccb",
+        text: "Dragon moves deal half damage, and nobody can get a new status condition or be confused.",
+        sources: [["move", "mistyterrain"], ["item", "terrainextender"]],
+      },
+    ],
+  },
+  {
+    id: "field",
+    title: "Speed control and screens",
+    note: "They stay on the field even when Pokémon switch.",
+    effects: [
+      {
+        name: "Tailwind",
+        icon: Wind,
+        color: "#7296f5",
+        text: "Doubles the Speed of your whole team for 4 turns, counting the one it's used on.",
+        sources: [["move", "tailwind"]],
+      },
+      {
+        name: "Trick Room",
+        icon: ArrowUpDown,
+        color: "#d6339c",
+        text: "For 5 turns the slowest Pokémon move first. Using it again ends it early. Priority moves still go first.",
+        sources: [["move", "trickroom"]],
+      },
+      {
+        name: "Reflect and Light Screen",
+        icon: ShieldHalf,
+        color: "#0b91a8",
+        text: "Reflect weakens physical moves and Light Screen special ones: by half in Singles and by a third in Doubles. They last 5 turns and critical hits ignore them.",
+        sources: [["move", "reflect"], ["move", "lightscreen"], ["item", "lightclay"]],
+      },
+      {
+        name: "Aurora Veil",
+        icon: Layers,
+        color: "#25b4d4",
+        text: "Does the work of Reflect and Light Screen at once, but it can only be used in snow.",
+        sources: [["move", "auroraveil"], ["item", "lightclay"]],
+      },
+      {
+        name: "Safeguard",
+        icon: ShieldCheck,
+        color: "#0c9a62",
+        text: "Keeps your team safe from status conditions and confusion for 5 turns.",
+        sources: [["move", "safeguard"]],
+      },
+      {
+        name: "Gravity",
+        icon: Gauge,
+        color: "#8250f0",
+        text: "For 5 turns nobody is in the air, so Ground moves hit everyone. Accuracy goes up by two thirds.",
+        sources: [["move", "gravity"]],
+      },
+    ],
+  },
+  {
+    id: "hazards",
+    title: "Entry hazards",
+    note: "They hit Pokémon that switch in, until Rapid Spin, Defog or Tidy Up clears them.",
+    effects: [
+      {
+        name: "Stealth Rock",
+        icon: Mountain,
+        color: "#a58b50",
+        text: "Takes 1/8 of the HP, more or less depending on how weak the Pokémon is to Rock: from 1/32 to half.",
+        sources: [["move", "stealthrock"], ["move", "stoneaxe"], ["move", "rapidspin"]],
+      },
+      {
+        name: "Spikes",
+        icon: Bone,
+        color: "#b9722d",
+        text: "Pokémon on the ground lose 1/8 of their HP, 1/6 with two layers or 1/4 with three.",
+        immune: ["flying"],
+        sources: [["move", "spikes"], ["move", "ceaselessedge"], ["move", "defog"]],
+      },
+      {
+        name: "Toxic Spikes",
+        icon: Droplets,
+        color: "#a044d6",
+        text: "Poisons Pokémon on the ground, badly with two layers. A Poison type on the ground removes them by switching in.",
+        immune: ["flying", "steel", "poison"],
+        sources: [["move", "toxicspikes"], ["ability", "toxicdebris"], ["move", "tidyup"]],
+      },
+      {
+        name: "Sticky Web",
+        icon: Shell,
+        color: "#8aa80f",
+        text: "Lowers the Speed of Pokémon on the ground by one stage.",
+        immune: ["flying"],
+        sources: [["move", "stickyweb"]],
+      },
+    ],
+  },
+  {
+    id: "rules",
+    title: "Battle basics",
+    note: "The rules behind every turn.",
+    effects: [
+      {
+        name: "Mega Evolution",
+        icon: Sparkles,
+        color: "#d98a00",
+        text: "Once per battle, a Pokémon holding its Mega Stone can evolve before it moves. Its new Speed already counts that turn.",
+      },
+      {
+        name: "Same-type bonus",
+        icon: TrendingUp,
+        color: "#0c9a62",
+        text: "Moves of one of the user's own types deal 50% more damage.",
+      },
+      {
+        name: "Critical hits",
+        icon: Crosshair,
+        color: "#d0384a",
+        text: "1 in 24 moves, or 1 in 8 for moves that crit easily. They deal 50% more damage and ignore the target's defense boosts.",
+        sources: [["item", "scopelens"]],
+      },
+      {
+        name: "Spread moves",
+        icon: Target,
+        color: "#e8590c",
+        text: "In Doubles, a move with more than one target deals 25% less damage to each of them.",
+        sources: [["move", "rockslide"], ["move", "wideguard"]],
+      },
+      {
+        name: "Stat stages",
+        icon: ChevronsUp,
+        color: "#1f86f2",
+        text: "Boosts go up to +6 and drops down to −6. +1 is 1.5×, +2 is 2× and +6 is 4×; −1 is 0.67× and −2 is 0.5×. Switching out resets them.",
+        sources: [["move", "swordsdance"], ["ability", "intimidate"], ["item", "whiteherb"]],
+      },
+      {
+        name: "Protect",
+        icon: Shield,
+        color: "#2fa84a",
+        text: "Blocks almost any move for one turn. Used twice in a row, it only works 1 in 3 times.",
+        sources: [["move", "protect"], ["move", "detect"], ["move", "spikyshield"]],
+      },
+    ],
+  },
+];

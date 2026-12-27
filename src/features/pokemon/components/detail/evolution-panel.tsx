@@ -13,7 +13,7 @@ import type { SpeciesDetail } from "@/features/pokemon/api/pokemon.api";
 import { useMovesIndex } from "@/features/pokemon/hooks/use-catalog";
 import { useEvolutionChain } from "@/features/pokemon/hooks/use-pokemon-detail";
 import { PokemonArtwork } from "@/features/pokemon/components/pokemon-artwork";
-import { TypeBadge } from "@/features/pokemon/components/type-badge";
+import { TypeIcon } from "@/features/pokemon/components/type-icon";
 import { PanelSection } from "@/features/pokemon/components/detail/panel-section";
 import {
   buildEvolutionTree,
@@ -56,31 +56,40 @@ function EvolutionCard({
         transitionTypes={["nav-forward"]}
         aria-current={current ? "page" : undefined}
         className={cn(
-          "type-card group relative flex w-[8.5rem] flex-col items-center rounded-3xl px-3 pt-3 pb-3.5 text-center outline-none focus-visible:outline-3 focus-visible:outline-ring",
-          // .type-card owns box-shadow, so highlight with an outline instead of a ring.
-          current && "outline-2 outline-offset-4 outline-primary",
+          "type-fill pressable group relative flex w-[8.5rem] flex-col items-center rounded-3xl px-2.5 pt-3 pb-3 text-center outline-none focus-visible:outline-3 focus-visible:outline-ring",
+          // .type-fill owns box-shadow, so highlight with an outline instead of a ring.
+          current && "my-3 outline-3 outline-offset-3 outline-primary",
         )}
         style={{ "--t1": t1, "--t2": t2 } as React.CSSProperties}
       >
-        <span className="relative size-20 transition-transform duration-300 ease-[var(--ease-spring)] group-hover:scale-110">
-          <PokemonArtwork id={node.pokemonId} alt="" flags={entry?.sprites} sizes="80px" />
+        <span className="relative size-24 transition-transform duration-300 ease-[var(--ease-spring)] group-hover:scale-110">
+          <PokemonArtwork
+            id={node.pokemonId}
+            alt=""
+            flags={entry?.sprites}
+            sizes="96px"
+            className="drop-shadow-[0_8px_10px_rgb(0_0_0/0.35)]"
+          />
         </span>
-        <span className="mt-1.5 font-mono text-[10px] text-muted-foreground tabular-nums">
+        <span className="mt-1.5 line-clamp-2 font-heading text-sm leading-tight font-bold">
+          {node.displayName}
+        </span>
+        <span className="mt-0.5 font-heading text-[11px] font-semibold text-white/80 tabular-nums">
           {formatDexNumber(node.speciesId)}
         </span>
-        <span className="line-clamp-2 text-sm leading-tight font-bold">{node.displayName}</span>
         {entry ? (
-          <span className="mt-1.5 flex flex-wrap justify-center gap-1">
+          <span className="mt-1.5 flex justify-center gap-1">
             {entry.types.map((type) => (
-              <TypeBadge key={type} type={type} size="sm" className="h-4 px-1.5 text-[9px]" />
+              <TypeIcon key={type} type={type} className="size-5 rounded-full ring-[1.5px] ring-white/85" />
             ))}
+            <span className="sr-only">{entry.types.join(" and ")}</span>
           </span>
         ) : null}
         {node.isBaby ? (
-          <span className="mt-1 text-[10px] font-semibold text-muted-foreground uppercase">Baby</span>
+          <span className="mt-1 text-[10px] font-bold text-white/85">Baby</span>
         ) : null}
         {current ? (
-          <span className="absolute -top-2.5 left-1/2 -translate-x-1/2 rounded-full bg-primary px-2 py-0.5 text-[9px] font-bold tracking-wider text-primary-foreground uppercase shadow-md">
+          <span className="absolute -top-2.5 left-1/2 -translate-x-1/2 rounded-full bg-primary px-2.5 py-0.5 text-[10px] font-bold text-primary-foreground shadow-md">
             Viewing
           </span>
         ) : null}
@@ -190,7 +199,7 @@ function FormGroups({ forms, catalog, currentId }: { forms: EvolutionForm[]; cat
         if (!items?.length) return null;
         return (
           <div key={kind} className="space-y-2.5">
-            <p className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">
+            <p className="text-[13px] font-bold text-muted-foreground">
               {FORM_GROUP_TITLES[kind]} <span className="opacity-70">({items.length})</span>
             </p>
             <div className="flex flex-wrap justify-center gap-3 sm:justify-start">

@@ -1,11 +1,11 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { Check } from "lucide-react";
+import { TypeIcon } from "@/features/pokemon/components/type-icon";
 import { MAX_TYPE_FILTERS } from "@/features/pokemon/utils/catalog-filters";
 import {
   getTypeColor,
-  getTypeTextColor,
+  getTypeLabelColors,
   POKEMON_TYPES,
 } from "@/features/pokemon/utils/format";
 import { cn } from "@/lib/utils";
@@ -33,32 +33,26 @@ export function TypeFilter({ value, onChange }: TypeFilterProps) {
           <motion.button
             key={type}
             type="button"
-            whileTap={disabled ? undefined : { scale: 0.9 }}
-            whileHover={disabled ? undefined : { y: -1 }}
+            whileTap={disabled ? undefined : { scale: 0.92 }}
             transition={{ type: "spring", stiffness: 500, damping: 28 }}
             onClick={() => toggle(type)}
             disabled={disabled}
             aria-pressed={active}
             className={cn(
-              "relative flex h-9 items-center justify-center gap-1 rounded-xl border text-xs font-semibold capitalize transition-[background-color,border-color,opacity,box-shadow]",
-              disabled && "cursor-not-allowed opacity-35",
+              "flex h-10 min-w-0 items-center gap-1.5 rounded-full border pr-2 pl-1 text-xs font-semibold capitalize lg:h-9 lg:gap-1 lg:pr-1 lg:pl-0.75 lg:text-[11px] lg:tracking-tight transition-[background-color,border-color,opacity,box-shadow] outline-none focus-visible:ring-3 focus-visible:ring-ring",
+              active
+                ? "border-transparent"
+                : "border-border bg-background/40 hover:bg-muted",
+              disabled && "cursor-not-allowed opacity-40",
             )}
             style={
               active
-                ? {
-                    backgroundColor: color,
-                    borderColor: "transparent",
-                    color: getTypeTextColor(type),
-                    boxShadow: `0 6px 18px -6px ${color}`,
-                  }
-                : {
-                    backgroundColor: `color-mix(in oklab, ${color} 12%, transparent)`,
-                    borderColor: `color-mix(in oklab, ${color} 35%, transparent)`,
-                  }
+                ? { ...getTypeLabelColors(type), boxShadow: `0 8px 18px -8px ${color}` }
+                : undefined
             }
           >
-            {active ? <Check className="size-3" strokeWidth={3} /> : null}
-            {type}
+            <TypeIcon type={type} className={cn("size-7 rounded-full lg:size-6", active && "ring-2 ring-white/70")} />
+            <span className="truncate">{type}</span>
           </motion.button>
         );
       })}

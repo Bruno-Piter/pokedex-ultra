@@ -25,9 +25,10 @@ function useStandaloneClass() {
 }
 
 /**
- * On the very first visit the Pokédex data downloads before the service
- * worker takes control, so it never reaches the SW cache. Request it again
- * (served from the HTTP cache) once the worker controls the page.
+ * On the very first visit the data downloads before the service worker takes
+ * control, so it never reaches the SW cache. Request it again (served from the
+ * HTTP cache) once the worker controls the page. Champions data comes along, so
+ * that mode also works offline before being opened.
  */
 function useWarmDataCache() {
   useEffect(() => {
@@ -36,6 +37,11 @@ function useWarmDataCache() {
       for (const file of ["catalog.json", "moves.json"]) {
         fetch(dataUrl(file), { cache: "force-cache" }).catch(() => {});
       }
+      import("@/lib/data/champions")
+        .then(async ({ fetchChampions, fetchChampionsTeams }) =>
+          fetchChampionsTeams(await fetchChampions()),
+        )
+        .catch(() => {});
     };
     navigator.serviceWorker.addEventListener("controllerchange", warm, { once: true });
     return () => navigator.serviceWorker.removeEventListener("controllerchange", warm);
@@ -46,11 +52,12 @@ export function PwaProvider({ children }: { children: ReactNode }) {
   useStandaloneClass();
   useWarmDataCache();
 
-  // No `reloadOnOnline`: phones flap between networks constantly and the
-  // reload wiped the user's place. Queries retry on reconnect instead.
+  // Reloading when the network returns is on by default. Phones flap between
+  // networks constantly and it wiped the user's place; queries retry instead.
   return (
     <SerwistProvider
       swUrl="/serwist/sw.js"
+      reloadOnOnline={false}
       disable={process.env.NODE_ENV === "development"}
     >
       {children}

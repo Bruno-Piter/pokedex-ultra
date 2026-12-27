@@ -1,9 +1,11 @@
 "use client";
 
 import { AnimatePresence, motion } from "framer-motion";
-import { ArrowDown, ArrowUp, X } from "lucide-react";
+import { ArrowDown, ArrowUp, LayoutGrid, Rows3, X } from "lucide-react";
 import type { ReactNode } from "react";
 import { AnimatedNumber } from "@/components/ui/animated-number";
+import { Segmented, type SegmentedOption } from "@/components/ui/segmented";
+import { type CatalogLayout } from "@/features/pokemon/state/catalog-layout";
 import {
   resetCatalogFilters,
   setCatalogFilters,
@@ -19,7 +21,6 @@ import {
   titleCase,
 } from "@/features/pokemon/utils/format";
 import { STAT_SHORT_LABELS } from "@/features/pokemon/utils/stats-calculator";
-import { cn } from "@/lib/utils";
 
 const SORT_LABELS = {
   id: "Number",
@@ -70,25 +71,38 @@ function Chip({
   );
 }
 
+const LAYOUT_OPTIONS: SegmentedOption<CatalogLayout>[] = [
+  { value: "cards", label: <LayoutGrid className="size-4" />, ariaLabel: "Cards" },
+  { value: "table", label: <Rows3 className="size-4" />, ariaLabel: "Stats table" },
+];
+
 type ResultsBarProps = {
   count: number;
   total: number;
   filters: FilterState;
   moveLabel: (slug: string) => string;
-  className?: string;
+  layout: CatalogLayout;
+  onLayoutChange: (layout: CatalogLayout) => void;
 };
 
-export function ResultsBar({ count, total, filters, moveLabel, className }: ResultsBarProps) {
+export function ResultsBar({
+  count,
+  total,
+  filters,
+  moveLabel,
+  layout,
+  onLayoutChange,
+}: ResultsBarProps) {
   const active = hasActiveFilters(filters);
   const generation = GENERATION_RANGES.find((range) => range.gen === filters.generation);
   const search = filters.search.trim();
   const SortIcon = filters.direction === "asc" ? ArrowUp : ArrowDown;
 
   return (
-    <div className={cn("mb-3 space-y-2.5", className)}>
-      <div className="flex items-end justify-between gap-3 px-1">
-        <p className="text-sm text-muted-foreground" aria-live="polite">
-          <AnimatedNumber value={count} className="font-heading text-lg font-bold text-foreground tabular-nums" />{" "}
+    <div className="mb-3 space-y-2.5">
+      <div className="flex items-center gap-3 px-1">
+        <p className="mr-auto text-sm text-muted-foreground" aria-live="polite">
+          <AnimatedNumber value={count} className="font-heading text-2xl font-extrabold text-foreground tabular-nums" />{" "}
           {active ? (
             <>
               of <span className="tabular-nums">{total.toLocaleString("en-US")}</span> Pokémon
@@ -111,6 +125,14 @@ export function ResultsBar({ count, total, filters, moveLabel, className }: Resu
             </motion.button>
           ) : null}
         </AnimatePresence>
+        <Segmented
+          label="View"
+          size="sm"
+          options={LAYOUT_OPTIONS}
+          value={layout}
+          onChange={onLayoutChange}
+          className="w-[5.5rem]"
+        />
       </div>
 
       <AnimatePresence initial={false}>

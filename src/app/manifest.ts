@@ -1,5 +1,12 @@
 import type { MetadataRoute } from "next";
-import { THEME_COLORS } from "@/lib/theme";
+import { BRAND_BACKGROUND } from "@/lib/theme";
+
+const pngIcon = (name: string, size: number, purpose: "any" | "maskable" | "monochrome") => ({
+  src: `/icons/${name}-${size}.png`,
+  sizes: `${size}x${size}`,
+  type: "image/png",
+  purpose,
+});
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
@@ -7,35 +14,30 @@ export default function manifest(): MetadataRoute.Manifest {
     name: "Pokédex Ultra",
     short_name: "Pokédex",
     description:
-      "A fast, offline-ready Pokédex — stats, moves by game, evolutions and type matchups for every Pokémon.",
+      "Every Pokémon with stats, moves and evolutions, plus a Pokémon Champions mode: tier list, meta builds and teams.",
     lang: "en",
     start_url: "/",
     scope: "/",
     display: "standalone",
-    display_override: ["standalone"],
     orientation: "any",
-    background_color: THEME_COLORS.dark,
-    theme_color: THEME_COLORS.dark,
+    // Must match the maskable icon's background (scripts/build-icons.mjs).
+    background_color: BRAND_BACKGROUND,
+    theme_color: BRAND_BACKGROUND,
     categories: ["games", "entertainment", "reference"],
     icons: [
-      {
-        src: "/icons/icon-192.png",
-        sizes: "192x192",
-        type: "image/png",
-        purpose: "any",
-      },
-      {
-        src: "/icons/icon-512.png",
-        sizes: "512x512",
-        type: "image/png",
-        purpose: "any",
-      },
-      {
-        src: "/icons/icon-maskable-512.png",
-        sizes: "512x512",
-        type: "image/png",
-        purpose: "maskable",
-      },
+      pngIcon("pokeball", 192, "any"),
+      pngIcon("pokeball", 512, "any"),
+      pngIcon("maskable", 192, "maskable"),
+      pngIcon("maskable", 512, "maskable"),
+      pngIcon("monochrome", 512, "monochrome"),
     ],
+    shortcuts: [
+      { name: "Champions", url: "/champions" },
+      { name: "Tier list", url: "/champions/tier-list" },
+      { name: "Teams", url: "/champions/teams" },
+    ].map((shortcut) => ({
+      ...shortcut,
+      icons: [{ src: "/icons/pokeball-192.png", sizes: "192x192", type: "image/png" }],
+    })),
   };
 }

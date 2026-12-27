@@ -1,20 +1,18 @@
 "use client";
 
-import { useQueryClient } from "@tanstack/react-query";
-import Link, { useLinkStatus } from "next/link";
 import { memo, ViewTransition, type CSSProperties } from "react";
 import type { AbilityInfo, CatalogPokemon, FormKind } from "@/lib/data/catalog";
 import type { StatFilterStat } from "@/features/pokemon/types";
-import { pokemonQuery, speciesQuery } from "@/features/pokemon/api/queries";
+import { getHighlightedStat, PendingGlow } from "@/features/pokemon/components/catalog/pokemon-card";
 import { AbilityTooltip } from "@/features/pokemon/components/ability-tooltip";
 import { PokemonArtwork } from "@/features/pokemon/components/pokemon-artwork";
+import { PokemonLink } from "@/features/pokemon/components/pokemon-link";
 import { TypeBadge } from "@/features/pokemon/components/type-badge";
 import { ROW_GRID } from "@/features/pokemon/components/catalog/row-layout";
 import { formatDexNumber, getPokemonTypeColors } from "@/features/pokemon/utils/format";
 import {
   getStatValueColor,
   LIST_STAT_COLUMNS,
-  STAT_SHORT_LABELS,
 } from "@/features/pokemon/utils/stats-calculator";
 import { cn } from "@/lib/utils";
 
@@ -26,18 +24,6 @@ export const FORM_KIND_LABELS: Record<FormKind, string> = {
   other: "Alternate form",
 };
 
-/** Thin animated bar shown on the card while its page is loading. */
-function PendingHint() {
-  const { pending } = useLinkStatus();
-  return (
-    <span
-      aria-hidden
-      data-pending={pending}
-      className="link-pending absolute inset-x-6 top-0 h-0.5 rounded-full bg-gradient-to-r from-transparent via-primary to-transparent"
-    />
-  );
-}
-
 /** Phones have no stat columns: show BST, or the stat(s) being sorted by. */
 function MobileMetric({
   pokemon,
@@ -46,21 +32,12 @@ function MobileMetric({
   pokemon: CatalogPokemon;
   highlightedStats: readonly StatFilterStat[];
 }) {
-  const stats = highlightedStats.length > 0 ? highlightedStats : (["bst"] as const);
-  const value = Math.round(
-    stats.reduce((sum, stat) => sum + (stat === "bst" ? pokemon.bst : pokemon.stats[stat]), 0) /
-      stats.length,
-  );
-  const label = stats.length > 1 ? "Avg" : STAT_SHORT_LABELS[stats[0]];
-  const isTotal = stats.length === 1 && stats[0] === "bst";
-
+  const { label, value, isTotal } = getHighlightedStat(pokemon, highlightedStats);
   return (
     <div className="flex w-9 flex-col items-center leading-none md:hidden">
-      <span className="text-[9px] font-semibold tracking-wider text-muted-foreground uppercase">
-        {label}
-      </span>
+      <span className="text-[10px] font-semibold text-muted-foreground">{label}</span>
       <span
-        className="mt-1 font-mono text-sm font-bold tabular-nums"
+        className="mt-1 font-heading text-sm font-bold tabular-nums"
         style={{ color: getStatValueColor(value, isTotal) }}
       >
         {value}
@@ -83,19 +60,12 @@ export const PokemonRow = memo(function PokemonRow({
   highlightedStats,
   enterDelay,
 }: PokemonRowProps) {
-  const queryClient = useQueryClient();
   const [t1, t2] = getPokemonTypeColors(pokemon.types);
-
-  // Start loading the detail data on intent (hover/touch/focus), before the click.
-  const prefetch = () => {
-    void queryClient.prefetchQuery(pokemonQuery(pokemon.id));
-    void queryClient.prefetchQuery(speciesQuery(pokemon.speciesId));
-  };
 
   return (
     <article
       className={cn(
-        "type-card group relative h-full rounded-2xl",
+        "type-card pressable group relative h-full rounded-2xl",
         enterDelay !== null && "animate-fade-up",
       )}
       style={
@@ -106,17 +76,9 @@ export const PokemonRow = memo(function PokemonRow({
         } as CSSProperties
       }
     >
-      <Link
-        href={`/pokemon/${pokemon.id}`}
-        transitionTypes={["nav-forward"]}
-        onPointerEnter={prefetch}
-        onTouchStart={prefetch}
-        onFocus={prefetch}
-        className="absolute inset-0 z-0 rounded-[inherit] outline-none focus-visible:ring-3 focus-visible:ring-ring"
-        aria-label={`${pokemon.displayName}, ${formatDexNumber(pokemon.speciesId)}`}
-      >
-        <PendingHint />
-      </Link>
+      <PokemonLink pokemon={pokemon}>
+        <PendingGlow />
+      </PokemonLink>
 
       <div
         className={cn(
@@ -137,18 +99,18 @@ export const PokemonRow = memo(function PokemonRow({
         </ViewTransition>
 
         <div className="min-w-0">
-          <p className="font-mono text-[11px] leading-none text-muted-foreground tabular-nums">
+          <p className="font-heading text-[11px] leading-none font-semibold text-muted-foreground tabular-nums">
             {formatDexNumber(pokemon.speciesId)}
           </p>
           <h3 className="mt-1 truncate font-heading text-[15px] leading-tight font-bold md:text-base">
             {pokemon.displayName}
           </h3>
           {pokemon.form ? (
-            <p className="mt-0.5 truncate text-[10px] font-semibold tracking-wider text-muted-foreground uppercase">
+            <p className="mt-0.5 truncate text-[11px] font-medium text-muted-foreground">
               {FORM_KIND_LABELS[pokemon.form.kind]}
             </p>
           ) : pokemon.legendary || pokemon.mythical ? (
-            <p className="mt-0.5 text-[10px] font-semibold tracking-wider text-amber-500 uppercase dark:text-amber-300">
+            <p className="mt-0.5 text-[11px] font-semibold text-amber-700 dark:text-amber-300">
               {pokemon.mythical ? "Mythical" : "Legendary"}
             </p>
           ) : null}
@@ -158,7 +120,7 @@ export const PokemonRow = memo(function PokemonRow({
           <MobileMetric pokemon={pokemon} highlightedStats={highlightedStats} />
           <div className="flex flex-col items-end gap-1 md:items-start">
             {pokemon.types.map((type) => (
-              <TypeBadge key={type} type={type} size="sm" className="w-[4.5rem]" />
+              <TypeBadge key={type} type={type} size="sm" className="w-[5.1rem]" />
             ))}
           </div>
         </div>
@@ -181,8 +143,8 @@ export const PokemonRow = memo(function PokemonRow({
             <p
               key={stat}
               className={cn(
-                "hidden text-center font-mono text-sm tabular-nums md:block",
-                stat === "bst" && "font-semibold",
+                "hidden text-center font-heading text-sm font-semibold tabular-nums md:block",
+                stat === "bst" && "font-bold",
                 highlighted && "scale-110 font-bold underline decoration-2 underline-offset-4",
               )}
               style={{ color: getStatValueColor(value, stat === "bst") }}

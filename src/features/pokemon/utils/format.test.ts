@@ -6,7 +6,7 @@ import {
   formatWeight,
   getCatchChance,
   getFemaleRatio,
-  getTypeTextColor,
+  getTypeLabelColors,
   titleCase,
 } from "./format";
 
@@ -48,9 +48,9 @@ describe("getCatchChance", () => {
   });
 });
 
-describe("getTypeTextColor", () => {
+describe("getTypeLabelColors", () => {
   it("uses dark text on light type colors", () => {
-    expect(getTypeTextColor("electric")).toBe("#1a1a1a");
-    expect(getTypeTextColor("dragon")).toBe("#ffffff");
+    expect(getTypeLabelColors("electric").color).toBe("#1a1a1a");
+    expect(getTypeLabelColors("dragon").color).toBe("#ffffff");
   });
 });

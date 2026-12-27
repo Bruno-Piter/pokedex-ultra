@@ -2,7 +2,7 @@
 
 import { motion } from "framer-motion";
 import { ArrowDownWideNarrow, ArrowUpNarrowWide } from "lucide-react";
-import { useId } from "react";
+import { Segmented } from "@/components/ui/segmented";
 import type { StatFilterStat } from "@/features/pokemon/types";
 import type { FilterState, SortField } from "@/features/pokemon/utils/catalog-filters";
 import {
@@ -26,7 +26,6 @@ type SortControlProps = {
 };
 
 export function SortControl({ filters, onChange }: SortControlProps) {
-  const pillId = useId();
   const descending = filters.direction === "desc";
   const directionLabel =
     filters.sort === "name"
@@ -46,43 +45,18 @@ export function SortControl({ filters, onChange }: SortControlProps) {
 
   return (
     <div className="space-y-2.5">
-      <div
-        role="radiogroup"
-        aria-label="Sort by"
-        className="grid grid-cols-5 gap-0.5 rounded-xl bg-muted/70 p-1"
-      >
-        {SORT_FIELDS.map((field) => {
-          const active = filters.sort === field.value;
-          return (
-            <button
-              key={field.value}
-              type="button"
-              role="radio"
-              aria-checked={active}
-              onClick={() =>
-                onChange({
-                  sort: field.value,
-                  // Stats read best from the top performers down.
-                  direction: field.value === "stats" && !active ? "desc" : filters.direction,
-                })
-              }
-              className={cn(
-                "relative h-9 rounded-lg text-xs font-semibold transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring",
-                active ? "text-foreground" : "text-muted-foreground hover:text-foreground",
-              )}
-            >
-              {active ? (
-                <motion.span
-                  layoutId={`sort-pill-${pillId}`}
-                  transition={{ type: "spring", stiffness: 500, damping: 36 }}
-                  className="absolute inset-0 rounded-lg bg-card shadow-sm ring-1 ring-border/60"
-                />
-              ) : null}
-              <span className="relative">{field.label}</span>
-            </button>
-          );
-        })}
-      </div>
+      <Segmented
+        label="Sort by"
+        options={SORT_FIELDS}
+        value={filters.sort}
+        onChange={(sort) =>
+          onChange({
+            sort,
+            // Stats read best from the top performers down.
+            direction: sort === "stats" && filters.sort !== "stats" ? "desc" : filters.direction,
+          })
+        }
+      />
 
       <button
         type="button"

@@ -1,13 +1,15 @@
 import type { Metadata, Viewport } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
-import { TooltipProvider } from "@/components/ui/tooltip";
+import { Archivo, Geist, Geist_Mono } from "next/font/google";
+import { AppDock } from "@/components/layout/app-dock";
+import { LAUNCH_SCRIPT, LaunchSplash } from "@/components/layout/launch-splash";
 import { NavigationTracker } from "@/components/layout/navigation-tracker";
 import { OfflineBanner } from "@/components/layout/offline-banner";
+import { TooltipProvider } from "@/components/ui/tooltip";
+import { DEFAULT_THEME, getTheme } from "@/lib/theme";
 import { MotionProvider } from "@/providers/motion-provider";
 import { PwaProvider } from "@/providers/pwa-provider";
 import { QueryProvider } from "@/providers/query-provider";
 import { ThemeProvider } from "@/providers/theme-provider";
-import { THEME_COLORS } from "@/lib/theme";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -20,9 +22,16 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
+/** Display face: headings use its wide cut (see .font-heading in globals.css). */
+const archivo = Archivo({
+  variable: "--font-archivo",
+  subsets: ["latin"],
+  axes: ["wdth"],
+});
+
 const APP_NAME = "Pokédex Ultra";
 const APP_DESCRIPTION =
-  "A fast, offline-ready Pokédex — stats, moves by game, evolutions and type matchups for every Pokémon.";
+  "Every Pokémon with stats, moves and evolutions, plus a Pokémon Champions mode: tier list, meta builds, teams, moves and items.";
 
 export const metadata: Metadata = {
   applicationName: APP_NAME,
@@ -39,17 +48,10 @@ export const metadata: Metadata = {
   formatDetection: {
     telephone: false,
   },
-  icons: {
-    icon: "/icon.png",
-    apple: "/apple-icon.png",
-  },
 };
 
 export const viewport: Viewport = {
-  themeColor: [
-    { media: "(prefers-color-scheme: light)", color: THEME_COLORS.light },
-    { media: "(prefers-color-scheme: dark)", color: THEME_COLORS.dark },
-  ],
+  themeColor: getTheme(DEFAULT_THEME).background,
   width: "device-width",
   initialScale: 1,
   maximumScale: 1,
@@ -65,16 +67,22 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${geistSans.variable} ${geistMono.variable} dark bg-background antialiased`}
+      data-theme={DEFAULT_THEME}
+      className={`${geistSans.variable} ${geistMono.variable} ${archivo.variable} bg-background antialiased`}
       suppressHydrationWarning
     >
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: LAUNCH_SCRIPT }} />
+      </head>
       <body className="bg-mesh min-h-dvh font-sans">
+        <LaunchSplash />
         <PwaProvider>
           <ThemeProvider>
             <QueryProvider>
               <MotionProvider>
                 <TooltipProvider delay={250}>
                   {children}
+                  <AppDock />
                   <OfflineBanner />
                   <NavigationTracker />
                 </TooltipProvider>

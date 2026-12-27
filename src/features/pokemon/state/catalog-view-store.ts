@@ -85,10 +85,10 @@ export function resetCatalogFilters({ includeSearch = false } = {}) {
   }));
 }
 
-export function saveCatalogScroll(scrollY: number) {
-  state = { ...state, scrollY };
-}
-
-export function getSavedCatalogScroll(): number {
-  return state.scrollY;
-}
+/** Scroll position of the list, restored when coming back to it. */
+export const catalogScroll = {
+  get: () => state.scrollY,
+  save: (scrollY: number) => {
+    state = { ...state, scrollY };
+  },
+};

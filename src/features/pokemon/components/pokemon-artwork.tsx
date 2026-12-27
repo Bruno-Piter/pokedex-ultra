@@ -15,7 +15,8 @@ type PokemonArtworkProps = {
   /** Overrides the global official/pixel setting. */
   style?: SpriteStyle;
   sizes: string;
-  priority?: boolean;
+  /** Load right away: for images visible as soon as the page opens. */
+  eager?: boolean;
   className?: string;
 };
 
@@ -30,9 +31,11 @@ export function PokemonArtwork({
   shiny = false,
   style,
   sizes,
-  priority,
+  eager,
   className,
 }: PokemonArtworkProps) {
+  // Decided once: lists stop marking their first items as urgent after a moment.
+  const [urgent] = useState(eager);
   const { mode } = useArtworkMode();
   const spriteStyle: SpriteStyle = style ?? (mode === "pixel" ? "pixel" : "artwork");
   const attempts = useMemo(
@@ -59,7 +62,8 @@ export function PokemonArtwork({
       alt={alt}
       fill
       sizes={sizes}
-      priority={priority}
+      loading={urgent ? "eager" : "lazy"}
+      fetchPriority={urgent ? "high" : undefined}
       unoptimized={current.unoptimized}
       draggable={false}
       data-loaded={state.loaded}

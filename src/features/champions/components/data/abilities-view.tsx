@@ -1,0 +1,78 @@
+"use client";
+
+import type { ChampionsAbility, ChampionsData } from "@/lib/data/champions";
+import { DataPage } from "@/features/champions/components/data/data-page";
+import { PokemonAvatar } from "@/features/champions/components/pokemon-tile";
+import { SortSelect } from "@/features/champions/components/sort-select";
+import { abilitiesView } from "@/features/champions/state/data-lists";
+import { openEntry } from "@/features/champions/state/entry-sheet";
+import { filterAbilities, type AbilitySort } from "@/features/champions/utils/data-lists";
+
+const SORTS: { value: AbilitySort; label: string }[] = [
+  { value: "usage", label: "Most used" },
+  { value: "name", label: "Name" },
+];
+
+const SHOWN_USERS = 3;
+
+/** Pokémon that bring the ability the most, or any that have it. */
+function getUsers(ability: ChampionsAbility, data: ChampionsData) {
+  const users = (data.abilityUsage.get(ability.id)?.users ?? []).flatMap(
+    ({ id }) => data.byId.get(id) ?? [],
+  );
+  const holders = data.list.filter(
+    (pokemon) => pokemon.abilities.includes(ability.id) && !users.includes(pokemon),
+  );
+  return [...users, ...holders].slice(0, SHOWN_USERS);
+}
+
+function AbilityRow({ ability, data }: { ability: ChampionsAbility; data: ChampionsData }) {
+  return (
+    <button
+      type="button"
+      onClick={() => openEntry("ability", ability.id)}
+      className="glass-panel flex size-full items-center gap-3 rounded-2xl px-3.5 text-left transition-colors outline-none hover:bg-muted/50 focus-visible:ring-3 focus-visible:ring-ring"
+    >
+      <span className="min-w-0 flex-1">
+        <span className="block truncate text-sm font-bold">{ability.name}</span>
+        <span className="mt-0.5 line-clamp-2 text-xs leading-snug text-muted-foreground">
+          {ability.description}
+        </span>
+      </span>
+      <span className="flex shrink-0 -space-x-2.5">
+        {getUsers(ability, data).map((pokemon) => (
+          <PokemonAvatar
+            key={pokemon.id}
+            pokemon={pokemon}
+            className="size-9 ring-2 ring-card"
+          />
+        ))}
+      </span>
+    </button>
+  );
+}
+
+export function AbilitiesView() {
+  const filters = abilitiesView.use();
+  return (
+    <DataPage
+      title="Abilities"
+      noun="abilities"
+      search={filters.search}
+      onSearch={(search) => abilitiesView.set({ search })}
+      onReset={abilitiesView.reset}
+      sort={
+        <SortSelect
+          options={SORTS}
+          value={filters.sort}
+          onChange={(sort) => abilitiesView.set({ sort })}
+        />
+      }
+      getItems={(data) => filterAbilities(data, filters)}
+      renderItem={(ability, data) => <AbilityRow ability={ability} data={data} />}
+      rowHeight={80}
+      signature={JSON.stringify(filters)}
+      scroll={abilitiesView.scroll}
+    />
+  );
+}

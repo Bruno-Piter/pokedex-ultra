@@ -8,6 +8,8 @@ import { cn } from "@/lib/utils";
 type DexSearchProps = {
   value: string;
   onChange: (value: string) => void;
+  placeholder?: string;
+  label?: string;
   className?: string;
 };
 
@@ -21,7 +23,14 @@ function useIsMac() {
   );
 }
 
-export function DexSearch({ value, onChange, className }: DexSearchProps) {
+/** Search field of the header (Ctrl K focuses it). */
+export function DexSearch({
+  value,
+  onChange,
+  placeholder = "Search by name or number…",
+  label = "Search Pokémon",
+  className,
+}: DexSearchProps) {
   const inputRef = useRef<HTMLInputElement>(null);
   const isMac = useIsMac();
 
@@ -52,15 +61,15 @@ export function DexSearch({ value, onChange, className }: DexSearchProps) {
           }
           if (event.key === "Enter") event.currentTarget.blur();
         }}
-        placeholder="Search by name or number…"
-        aria-label="Search Pokémon"
+        placeholder={placeholder}
+        aria-label={label}
         autoComplete="off"
         autoCorrect="off"
         autoCapitalize="none"
         spellCheck={false}
         enterKeyHint="search"
         className={cn(
-          "h-11 w-full rounded-2xl border border-border/70 bg-card/70 pr-20 pl-10 text-[15px] shadow-sm outline-none transition-[border-color,box-shadow,background-color] sm:h-10 sm:text-sm",
+          "h-11 w-full rounded-2xl border border-border/70 bg-card/70 pr-10 pl-10 text-[15px] text-ellipsis shadow-sm outline-none transition-[border-color,box-shadow,background-color] sm:h-10 sm:pr-20 sm:text-sm",
           "placeholder:text-muted-foreground/70 hover:border-border focus:border-primary/60 focus:bg-card focus:ring-4 focus:ring-primary/15",
         )}
       />

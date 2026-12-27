@@ -7,6 +7,7 @@
  *                              PP, effect, TM/HM/TR per game, past values) and
  *                              the list of version groups (games)
  *   public/data/manifest.json  content hash used to version the URLs above
+ *   public/data/champions/     copy of data/champions (scripts/champions/build.mjs)
  *
  * PokéAPI is only hit at build time. Results are cached in
  * .next/cache/pokedex-data (kept between Vercel builds) and reused for
@@ -18,7 +19,7 @@
  */
 import { createHash } from "node:crypto";
 import { existsSync } from "node:fs";
-import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { cp, mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -442,6 +443,10 @@ async function writeOutputs(files, generatedAt) {
 }
 
 async function main() {
+  await cp(path.join(ROOT, "data", "champions"), path.join(OUT_DIR, "champions"), {
+    recursive: true,
+  });
+
   if (IF_MISSING && !FORCE) {
     const manifest = await readJson(path.join(OUT_DIR, "manifest.json"));
     if (manifest?.schema === SCHEMA_VERSION && hasAll(OUT_DIR)) {

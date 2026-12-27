@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   formatMultiplier,
   getDefensiveMultiplier,
+  groupTypeCoverage,
   groupTypeDefenses,
 } from "./type-effectiveness";
 
@@ -37,6 +38,21 @@ describe("groupTypeDefenses", () => {
   it("sorts weaknesses from strongest to weakest", () => {
     const groups = groupTypeDefenses(["fire", "flying"]);
     expect(groups.weak[0]).toEqual({ type: "rock", multiplier: 4 });
+  });
+});
+
+describe("groupTypeCoverage", () => {
+  it("uses the better of two attacking types", () => {
+    const { strong, weak, none } = groupTypeCoverage(["ground", "ice"]);
+    const types = (group: { type: string }[]) => group.map(({ type }) => type);
+    expect(types(strong)).toContain("flying"); // Ground can't touch it, Ice can.
+    expect(types(strong)).toContain("fire"); // Resists Ice, weak to Ground.
+    expect(types(weak)).toEqual([]);
+    expect(none).toEqual([]);
+  });
+
+  it("lists immune types", () => {
+    expect(groupTypeCoverage(["normal"]).none).toEqual([{ type: "ghost", multiplier: 0 }]);
   });
 });
 

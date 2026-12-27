@@ -40,8 +40,8 @@ function GenderBar({ genderRate }: { genderRate: number }) {
         />
       </div>
       <div className="flex justify-between text-xs font-semibold tabular-nums">
-        <span className="text-sky-500 dark:text-sky-300">♂ {male.toFixed(1).replace(/\.0$/, "")}%</span>
-        <span className="text-pink-500 dark:text-pink-300">♀ {female.toFixed(1).replace(/\.0$/, "")}%</span>
+        <span className="text-sky-700 dark:text-sky-300">♂ {male.toFixed(1).replace(/\.0$/, "")}%</span>
+        <span className="text-pink-700 dark:text-pink-300">♀ {female.toFixed(1).replace(/\.0$/, "")}%</span>
       </div>
     </div>
   );
@@ -65,8 +65,8 @@ function Meter({ value, max, label }: { value: number; max: number; label: strin
 
 function InfoTile({ label, children }: { label: string; children: React.ReactNode }) {
   return (
-    <div className="rounded-2xl bg-muted/40 px-3.5 py-3 ring-1 ring-border/40 ring-inset">
-      <p className="mb-1.5 text-[10px] font-semibold tracking-wider text-muted-foreground uppercase">
+    <div className="rounded-2xl bg-muted/60 px-3.5 py-3">
+      <p className="mb-1.5 text-xs font-medium text-muted-foreground">
         {label}
       </p>
       {children}
@@ -140,9 +140,9 @@ export function OverviewPanel({ summary, species, abilities }: OverviewPanelProp
     <div className="space-y-4">
       <PanelSection title="Pokédex entry">
         {species.data ? (
-          <div className="relative rounded-2xl bg-muted/40 p-4 pl-11 ring-1 ring-border/40 ring-inset">
-            <Quote className="absolute top-4 left-4 size-4 text-primary" />
-            <p className="text-[15px] leading-relaxed text-pretty">
+          <div className="flex gap-3">
+            <Quote className="mt-1 size-5 shrink-0 fill-primary/25 text-primary" />
+            <p className="text-base leading-relaxed text-pretty">
               {species.data.flavorText ?? "No Pokédex entry available."}
             </p>
           </div>
@@ -172,12 +172,12 @@ export function OverviewPanel({ summary, species, abilities }: OverviewPanelProp
                 initial={{ opacity: 0, x: -8 }}
                 animate={{ opacity: 1, x: 0 }}
                 transition={{ delay: index * 0.06 }}
-                className="rounded-2xl bg-muted/40 px-4 py-3 ring-1 ring-border/40 ring-inset"
+                className="rounded-2xl bg-muted/60 px-4 py-3"
               >
-                <p className="flex items-center gap-2 font-semibold">
+                <p className="flex items-center gap-2 font-heading font-bold">
                   {info?.name ?? titleCase(ability.name)}
                   {ability.hidden ? (
-                    <span className="rounded-full bg-primary/15 px-2 py-0.5 text-[10px] font-bold tracking-wide text-primary uppercase">
+                    <span className="rounded-full bg-primary px-2 py-0.5 font-sans text-[10px] font-bold text-primary-foreground">
                       Hidden
                     </span>
                   ) : null}

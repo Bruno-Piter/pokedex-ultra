@@ -54,7 +54,10 @@ export function hasActiveFilters(filters: FilterState): boolean {
  * Name, display name or dex number. "25" matches by prefix (25, 250…),
  * "#025"/"025" match exactly; words can come in any order ("mega x").
  */
-export function matchesSearch(pokemon: CatalogPokemon, query: string): boolean {
+export function matchesSearch(
+  pokemon: { speciesId: number; search: string },
+  query: string,
+): boolean {
   const raw = query.trim().toLowerCase();
   if (!raw) return true;
 

@@ -11,6 +11,7 @@ import { ScrollToTop } from "@/components/layout/scroll-to-top";
 import { Button } from "@/components/ui/button";
 import { useMediaQuery } from "@/hooks/use-media-query";
 import { useCatalog, useMovesIndex } from "@/features/pokemon/hooks/use-catalog";
+import { useCatalogLayout } from "@/features/pokemon/state/catalog-layout";
 import {
   resetCatalogFilters,
   setCatalogFilters,
@@ -23,17 +24,21 @@ import {
 import { titleCase } from "@/features/pokemon/utils/format";
 import { ListColumnsHeader } from "@/features/pokemon/components/catalog/list-columns-header";
 import { PokemonList } from "@/features/pokemon/components/catalog/pokemon-list";
-import { PokemonListSkeleton } from "@/features/pokemon/components/catalog/pokemon-list-skeleton";
+import {
+  CardGridSkeleton,
+  RowListSkeleton,
+} from "@/features/pokemon/components/catalog/pokemon-list-skeleton";
 import { ResultsBar } from "@/features/pokemon/components/catalog/results-bar";
 import { FilterSheet } from "@/features/pokemon/components/filters/filter-sheet";
 import { FilterSidebar } from "@/features/pokemon/components/filters/filter-sidebar";
+import { QuickTypes } from "@/features/pokemon/components/filters/quick-types";
 
 function FiltersButton({ count, onClick }: { count: number; onClick: () => void }) {
   return (
     <Button
       variant="outline"
       onClick={onClick}
-      className="relative h-10 gap-2 rounded-xl px-3 sm:h-11 lg:hidden"
+      className="relative h-11 gap-2 rounded-2xl px-3.5 lg:hidden"
       aria-label={count > 0 ? `Filters (${count} active)` : "Filters"}
     >
       <SlidersHorizontal className="size-4" />
@@ -46,7 +51,7 @@ function FiltersButton({ count, onClick }: { count: number; onClick: () => void 
             animate={{ scale: 1 }}
             exit={{ scale: 0 }}
             transition={{ type: "spring", stiffness: 600, damping: 22 }}
-            className="absolute -top-1.5 -right-1.5 flex size-5 items-center justify-center rounded-full bg-brand text-[10px] font-bold text-white shadow-md"
+            className="absolute -top-1.5 -right-1.5 flex size-5 items-center justify-center rounded-full bg-primary text-[10px] font-bold text-primary-foreground shadow-md"
           >
             {count > 9 ? "9+" : count}
           </motion.span>
@@ -62,6 +67,7 @@ export function CatalogView() {
   const movesIndex = useMovesIndex();
   const isLarge = useMediaQuery("(min-width: 1024px)", true);
   const [sheetOpen, setSheetOpen] = useState(false);
+  const [layout, setLayout] = useCatalogLayout();
 
   const results = useMemo(
     () => (catalog.data ? filterAndSortCatalog(catalog.data.list, filters) : []),
@@ -85,7 +91,13 @@ export function CatalogView() {
         actions={<FiltersButton count={activeCount} onClick={() => setSheetOpen(true)} />}
       />
 
-      <main className="mx-auto w-full max-w-7xl px-safe pt-4 pb-28 sm:px-6 sm:pt-6">
+      <main className="mx-auto w-full max-w-[96rem] px-safe pt-1.5 pb-dock lg:pt-6">
+        <h1 className="sr-only">Pokédex</h1>
+        <QuickTypes
+          value={filters.types}
+          onChange={(types) => setCatalogFilters({ types })}
+          className="mb-3 lg:hidden"
+        />
         <div className="lg:grid lg:grid-cols-[20rem_minmax(0,1fr)] lg:items-start lg:gap-6">
           {isLarge ? (
             <div className="hidden lg:block">
@@ -96,8 +108,8 @@ export function CatalogView() {
           <section className="min-w-0" aria-label="Pokémon list">
             {catalog.isPending ? (
               <>
-                <div className="mb-3 h-7 w-40 skeleton-shimmer rounded-lg" />
-                <PokemonListSkeleton />
+                <div className="mb-3 h-10 w-44 skeleton-shimmer rounded-xl" />
+                {layout === "cards" ? <CardGridSkeleton /> : <RowListSkeleton />}
               </>
             ) : catalog.isError ? (
               <ErrorState
@@ -113,6 +125,8 @@ export function CatalogView() {
                   total={catalog.data.list.length}
                   filters={filters}
                   moveLabel={moveLabel}
+                  layout={layout}
+                  onLayoutChange={setLayout}
                 />
                 {results.length === 0 ? (
                   <EmptyState
@@ -135,11 +149,12 @@ export function CatalogView() {
                   />
                 ) : (
                   <>
-                    <ListColumnsHeader filters={filters} />
+                    {layout === "table" ? <ListColumnsHeader filters={filters} /> : null}
                     <PokemonList
                       items={results}
                       abilities={catalog.data.abilities}
                       filters={filters}
+                      layout={layout}
                     />
                   </>
                 )}
