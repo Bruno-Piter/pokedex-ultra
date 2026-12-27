@@ -6,6 +6,7 @@
  *   icons/pokeball-{192,512}.png   transparent, used as they are
  *   icons/maskable-{192,512}.png   Android: cropped to the launcher's shape
  *   icons/monochrome-512.png       Android themed icons (only the alpha counts)
+ *   android/…/icon_*.png           the same, for the Android app
  *
  * The maskable background is exactly the manifest's background_color. On the
  * splash screen the crop then disappears and only the Poké Ball is left.
@@ -18,6 +19,7 @@ import sharp from "sharp";
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const APP = path.join(ROOT, "src", "app");
 const ICONS = path.join(ROOT, "public", "icons");
+const ANDROID = path.join(ROOT, "android", "app", "src", "main", "res", "drawable-nodpi");
 
 /** Same value as BRAND_BACKGROUND in src/lib/theme.ts. */
 const BACKGROUND = "#0d0c1f";
@@ -77,12 +79,18 @@ const maskable = svg({
   backdrop: `<rect width="100" height="100" fill="${BACKGROUND}"/><circle cx="50" cy="50" r="39" fill="url(#glow)"/>`,
 });
 const monochrome = svg({ scale: 0.62, drawing: SILHOUETTE });
+// The Android app's icon keeps the central 66%.
+const androidFront = svg({
+  scale: 0.5,
+  backdrop: `<circle cx="50" cy="50" r="32" fill="url(#glow)"/>`,
+});
+const androidMonochrome = svg({ scale: 0.5, drawing: SILHOUETTE });
 const apple = svg({
   scale: 0.72,
   backdrop: `<rect width="100" height="100" fill="url(#bg)"/><circle cx="50" cy="50" r="48" fill="url(#glow)"/>`,
 });
 
-await mkdir(ICONS, { recursive: true });
+await Promise.all([ICONS, ANDROID].map((dir) => mkdir(dir, { recursive: true })));
 const favicon = await Promise.all(
   [16, 32, 48].map(async (size) => ({ size, data: await png(plain, size) })),
 );
@@ -95,5 +103,7 @@ await Promise.all([
     png(maskable, size).then((data) => writeFile(path.join(ICONS, `maskable-${size}.png`), data)),
   ]),
   png(monochrome, 512).then((data) => writeFile(path.join(ICONS, "monochrome-512.png"), data)),
+  writeFile(path.join(ANDROID, "icon_front.png"), await png(androidFront, 432)),
+  writeFile(path.join(ANDROID, "icon_monochrome.png"), await png(androidMonochrome, 432)),
 ]);
-console.log("Icons written to src/app and public/icons.");
+console.log("Icons written to src/app, public/icons and android.");

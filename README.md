@@ -4,6 +4,8 @@ Pokédex web focada em **profundidade de dados** e **ferramentas de análise** �
 
 Tem também um **modo Pokémon Champions**: tier list, builds, times e tudo o que mais se usa nos torneios da temporada atual.
 
+E tem cara de **Pokédex de verdade**: são quatro aparelhos para escolher (Kanto, Sinnoh, Rotom e Ultra). O app começa fechado, abre com um toque, animação e som, e uma voz lê a descrição do Pokémon em português.
+
 Dados via [PokéAPI](https://pokeapi.co/), [Limitless](https://play.limitlesstcg.com), [Pokémon Champions Battle Data](https://championsbattledata.com) e [Pokémon Showdown](https://pokemonshowdown.com).
 
 ## Preview
@@ -34,7 +36,9 @@ Dados via [PokéAPI](https://pokeapi.co/), [Limitless](https://play.limitlesstcg
 | **Type defenses** | Fraquezas, resistências e imunidades agrupadas |
 | **Moves** | Por jogo (DLCs incluídos), busca, filtro por categoria, TM/HM/TR corretos, valores da época e efeito ao tocar |
 | **Evolução** | Condições atuais legíveis, evoluções regionais (Alolan Raichu…) e Megas/Gigantamax/formas |
-| **Aparência** | Quatro temas (Dark, Light, Champions e Sakura) e sprites em arte oficial ou pixel art |
+| **Pokédex** | Quatro aparelhos (Kanto, Sinnoh, Rotom e Ultra) com abertura, som, moldura e cores próprias |
+| **Voz** | Descrição em português dos 1.025 Pokémon, com legenda que acompanha a fala |
+| **Sprites** | Arte oficial ou pixel art |
 
 ## Modo Pokémon Champions
 
@@ -54,9 +58,9 @@ Tocar em um golpe, item ou habilidade abre uma folha com a descrição e quem ma
 - Filtros e posição da lista preservados ao abrir um Pokémon e voltar
 - Transição "morph" do sprite da lista para o detalhe (View Transitions)
 - Habilidades com descrição no hover (lista) e inline (detalhe)
-- Offline: catálogo, golpes, modo Champions e Pokémon já visitados abrem sem rede
-- Troca de tema com transição circular; respeita "reduzir movimento"
-- Abertura do app instalado: a Poké Ball do ícone se abre e revela a tela
+- Offline: catálogo, golpes, modo Champions, Pokémon já visitados e vozes já ouvidas funcionam sem rede
+- Trocar de Pokédex fecha o aparelho atual e abre o novo, com o som dele
+- Respeita "reduzir movimento": as aberturas viram um fade
 
 ## Stack
 
@@ -84,7 +88,8 @@ npm test              # Vitest
 npm run data:build    # gera public/data (usa cache de até 7 dias)
 npm run data:refresh  # força nova geração a partir da PokéAPI
 npm run champions:build  # atualiza data/champions (~11 min na primeira vez)
-npm run icons         # regera favicon e ícones PWA
+npm run icons         # regera favicon e ícones (PWA e Android)
+npm run sounds        # regera os sons de abertura (precisa do ffmpeg)
 ```
 
 ## Dados e performance
@@ -99,15 +104,47 @@ A PokéAPI é consultada **no build**, não no navegador, para tudo o que é est
 ### Pokémon Champions
 
 - `scripts/champions/` junta o que existe no jogo (Pokémon Showdown) com os resultados de torneios com 16+ jogadores (Limitless) e gera `data/champions/`: `dex.json`, `meta.json`, `teams.json`, `version.json` e `roster.json`. Uma cópia vai junto com o app.
-- **Atualização automática:** `.github/workflows/champions-data.yml` roda nos dias 1 e 16, às 6h de Brasília (ou pelo botão *Run workflow*), e publica no branch `champions-data`. O app usa essa cópia quando ela é mais nova que a embutida, sem precisar de deploy.
+- **Atualização automática:** nos dias 1 e 16, entre 6h e 7h de Brasília, o cron da Vercel (`vercel.json`) chama `/api/cron/champions`, que pede um deploy novo. O build coleta os dados (`scripts/champions/refresh.mjs`); os outros deploys só reaproveitam a cópia mais nova. Se a fonte estiver fora do ar, o deploy sai com a cópia anterior.
+- **Para a atualização funcionar**, o projeto na Vercel precisa de um Deploy Hook do branch `main` e de duas variáveis de produção: `DEPLOY_HOOK_URL` (o endereço do hook) e `CRON_SECRET` (uma senha qualquer, longa).
 - **Tiers:** limite inferior de Wilson (90%) do win rate, entre quem aparece em pelo menos 6% dos times (1% para megas), com cortes por desvio padrão.
 - **Ranqueado:** vem do Battle Data ao abrir um Pokémon. As regras deles permitem o uso com crédito, mas não a republicação; por isso nada disso é salvo no repositório.
+
+## As Pokédex
+
+- **Abertura** (`src/components/launch/`, `src/app/styles/dex.css`): desenhos em SVG e CSS 3D que aparecem antes do JavaScript, enquanto o app carrega por baixo. Só no app instalado, uma vez por sessão; escolher uma Pokédex no menu mostra a abertura em qualquer navegador.
+- **Aparelho** (`src/components/layout/dex-shell.tsx`, `src/app/styles/shell.css`): o app roda dentro da tela de cada um.
+- **Cores** (`src/app/styles/themes.css`): cada aparelho tem as suas. O padrão é a Kanto (`DEFAULT_THEME`, em `src/lib/theme.ts`).
+- **Sons** (`scripts/sounds/`): sintetizados do zero por código, sem áudio do anime ou dos jogos.
+
+### Voz
+
+- **Textos:** `data/voice/entries.json`, originais, escritos para este projeto. `say` é o nome escrito do jeito que se fala.
+- **Áudio:** `scripts/voice/generate.py` usa o [Kokoro](https://huggingface.co/hexgrad/Kokoro-82M) (Apache-2.0) para gerar um MP3 por espécie. Eles ficam no branch `voice`, que não gera deploy. O app acrescenta o efeito de aparelho ao tocar.
+- **Para corrigir um nome ou um texto:** mude a linha no JSON, rode o script (ele só regrava o que mudou) e envie o MP3 para o branch `voice`.
+
+```bash
+python -m venv .voice/venv
+.voice/venv/Scripts/pip install kokoro-onnx praat-parselmouth
+# em .voice/models: kokoro-v1.0.onnx e voices-v1.0.bin, das releases do kokoro-onnx
+.voice/venv/Scripts/python scripts/voice/generate.py   # MP3s em .voice/out/rotom
+```
+
+## App Android
+
+`android/` é uma casca em Java que abre o site em tela cheia, sem a barra de Wi-Fi e bateria e sem o modo escuro do celular por cima das cores. As mudanças do site chegam sem reinstalar.
+
+```bash
+android\build.cmd                  # APK em android/app/build/outputs/apk/release
+android\build.cmd assembleDebug    # versão de teste, que abre http://localhost:3000
+```
+
+A versão final é assinada com `android/signing/release.jks` e a senha em `android/signing/signing.properties`. Os dois ficam fora do git: guarde uma cópia, porque sem eles não dá para atualizar o app instalado.
 
 ## Progressive Web App
 
 Produção usa Serwist (em desenvolvimento o worker fica desligado).
 
-- Cache-first para respostas da PokéAPI, sprites e dados versionados: Pokémon já visitados funcionam offline.
+- Cache-first para respostas da PokéAPI, sprites, vozes e dados versionados: Pokémon já visitados funcionam offline.
 - Aviso discreto de offline/reconexão; o app não recarrega sozinho quando a rede oscila.
 - Ícones com transparência real, maskable e monocromático (ícones temáticos do Android).
 
@@ -119,8 +156,9 @@ Produção usa Serwist (em desenvolvimento o worker fica desligado).
 src/
 ├── app/                   # rotas (App Router), service worker, manifest
 │   ├── champions/         # telas do modo Champions
-│   └── styles/            # temas, animações e abertura
-├── components/            # layout (header, navegação, busca), marca, feedback e ui/
+│   ├── api/cron/          # pede a atualização dos dados
+│   └── styles/            # temas, aparelhos, animações e aberturas
+├── components/            # layout (header, navegação, busca), aberturas, marca, feedback e ui/
 ├── features/champions/    # modo Champions: telas, estado e cálculos
 ├── features/pokemon/
 │   ├── api/               # PokéAPI + definições de queries
@@ -128,10 +166,15 @@ src/
 │   ├── hooks/ state/      # dados do detalhe, store da lista
 │   └── utils/             # filtros, tipos, golpes, evoluções, stats
 ├── lib/data/              # leitura dos dados: catálogo, golpes, Champions e ranqueado
+├── lib/voice/             # toca a voz com o efeito de aparelho
 └── providers/             # tema, cache, PWA, animação
 scripts/build-data.mjs     # gera os dados estáticos
-scripts/champions/         # gera os dados do Pokémon Champions
+scripts/champions/         # gera e atualiza os dados do Pokémon Champions
+scripts/sounds/            # sintetiza os sons de abertura
+scripts/voice/             # grava a voz
 data/champions/            # cópia dos dados do Champions que vai com o app
+data/voice/                # o que a Pokédex diz de cada Pokémon
+android/                   # app Android
 ```
 
 ## Autor
@@ -142,4 +185,4 @@ data/champions/            # cópia dos dados do Champions que vai com o app
 
 Projeto de fã, sem vínculo com Nintendo, Game Freak, Creatures ou The Pokémon Company. Pokémon © Nintendo / Creatures / Game Freak.
 
-Dados: [PokéAPI](https://pokeapi.co/), [Limitless](https://play.limitlesstcg.com), [Pokémon Champions Battle Data](https://championsbattledata.com) e [Pokémon Showdown](https://github.com/smogon/pokemon-showdown) (MIT). Ícones de tipo: [partywhale](https://github.com/partywhale/pokemon-type-icons) (MIT).
+Dados: [PokéAPI](https://pokeapi.co/), [Limitless](https://play.limitlesstcg.com), [Pokémon Champions Battle Data](https://championsbattledata.com) e [Pokémon Showdown](https://github.com/smogon/pokemon-showdown) (MIT). Voz: [Kokoro](https://huggingface.co/hexgrad/Kokoro-82M) (Apache-2.0). Ícones de tipo: [partywhale](https://github.com/partywhale/pokemon-type-icons) (MIT).

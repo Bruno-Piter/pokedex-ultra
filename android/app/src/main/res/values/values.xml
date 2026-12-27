@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="name">Pokédex Ultra</string>
+    <string name="offline">No connection</string>
+    <string name="offline_text">The first time, the Pokédex needs the internet. After that it also opens offline.</string>
+    <string name="retry">Try again</string>
+    <!-- BRAND_BACKGROUND of the site: what shows until the page is drawn. -->
+    <color name="background">#0D0C1F</color>
+    <style name="App" parent="@android:style/Theme.DeviceDefault.NoActionBar">
+        <item name="android:windowBackground">@color/background</item>
+        <!-- The phone's dark mode must not repaint the themes. -->
+        <item name="android:forceDarkAllowed">false</item>
+        <item name="android:windowLayoutInDisplayCutoutMode">shortEdges</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <item name="android:enforceNavigationBarContrast">false</item>
+    </style>
+</resources>
