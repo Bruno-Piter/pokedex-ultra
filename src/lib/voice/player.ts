@@ -13,7 +13,6 @@ type VoiceState = {
 const IDLE: VoiceState = { status: "idle", species: null, delay: 0, duration: 0 };
 const state = createViewStore<VoiceState>(IDLE);
 
-let context: AudioContext | null = null;
 let current: { stop: () => void } | null = null;
 let analyser: AnalyserNode | null = null;
 
@@ -37,12 +36,18 @@ export async function speak(
 ) {
   stopVoice();
   const request = new AbortController();
-  const run = { stop: () => request.abort() };
+  // One for each entry: closing it frees the speaker, which otherwise stays on and uses battery.
+  const context = new AudioContext();
+  const run = {
+    stop: () => {
+      request.abort();
+      void context.close();
+    },
+  };
   current = run;
   state.set({ status: "loading", species });
 
   try {
-    context ??= new AudioContext();
     await context.resume();
     const beepsEnd = context.currentTime + playBeeps(context, theme) + 0.12;
 
@@ -53,23 +58,12 @@ export async function speak(
 
     const source = context.createBufferSource();
     source.buffer = recording;
-    const effects = connectVoice(context, source);
-    analyser = effects.analyser;
+    analyser = connectVoice(context, source);
 
     const start = Math.max(context.currentTime, beepsEnd);
     source.start(start);
     source.onended = () => {
-      effects.disconnect();
-      if (current === run) {
-        current = null;
-        analyser = null;
-        state.set(IDLE);
-      }
-    };
-    run.stop = () => {
-      source.onended = null;
-      source.stop();
-      effects.disconnect();
+      if (current === run) stopVoice();
     };
     state.set({
       status: "playing",
@@ -78,8 +72,8 @@ export async function speak(
     });
   } catch {
     if (current !== run) return;
-    current = null;
-    state.set({ status: "failed" });
+    stopVoice();
+    state.set({ status: "failed", species });
   }
 }
 

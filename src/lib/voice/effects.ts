@@ -85,7 +85,7 @@ export function playBeeps(context: AudioContext, theme: string | undefined): num
 
 /**
  * Connects `source` to the speakers through the effects of the voice.
- * Returns the analyser to follow the loudness, and a cleanup function.
+ * Returns the analyser to follow the loudness.
  */
 export function connectVoice(context: AudioContext, source: AudioNode) {
   const filter = (type: BiquadFilterType, frequency: number, gain = 0, q = 0.8) => {
@@ -129,11 +129,5 @@ export function connectVoice(context: AudioContext, source: AudioNode) {
   analyser.fftSize = 512;
   mix.connect(analyser).connect(context.destination);
 
-  return {
-    analyser,
-    disconnect: () => {
-      buzz.stop();
-      analyser.disconnect();
-    },
-  };
+  return analyser;
 }

@@ -77,6 +77,7 @@ export function ListenButton({ species, name, className }: ListenButtonProps) {
 
 /** What is being read, with each word lighting up as it is said. */
 export function VoiceCaption({ species }: { species: number }) {
+  const ref = useRef<HTMLDivElement>(null);
   const { status, species: current, delay, duration } = useVoice();
   const text = useQuery(voiceQuery()).data?.[species]?.[0];
   const words = useMemo(() => (text ? timeWords(text) : []), [text]);
@@ -87,11 +88,17 @@ export function VoiceCaption({ species }: { species: number }) {
     <AnimatePresence initial={false}>
       {open ? (
         <motion.div
-          initial={{ height: 0, opacity: 0 }}
-          animate={{ height: "auto", opacity: 1 }}
-          exit={{ height: 0, opacity: 0 }}
+          ref={ref}
+          variants={{ closed: { height: 0, opacity: 0 }, open: { height: "auto", opacity: 1 } }}
+          initial="closed"
+          animate="open"
+          exit="closed"
           transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
-          className="overflow-hidden"
+          // On small phones the dock would cover the last lines.
+          onAnimationComplete={(step) => {
+            if (step === "open") ref.current?.scrollIntoView({ block: "nearest", behavior: "smooth" });
+          }}
+          className="scroll-mb-[calc(var(--dock-h)+0.75rem)] overflow-hidden"
         >
           <div className="mx-auto mt-4 max-w-md rounded-2xl bg-black/50 px-4 py-3 text-left text-[15px] leading-relaxed font-medium text-white">
             {status === "failed" ? (
