@@ -10,9 +10,32 @@ import {
   type TypeDefenseEntry,
 } from "@/features/pokemon/utils/type-effectiveness";
 import { getTypeLabelColors } from "@/features/pokemon/utils/format";
+import { TYPE_NAMES } from "@/features/pokemon/utils/type-names";
+import { defineText } from "@/lib/i18n/language";
+import { useText } from "@/lib/i18n/use-language";
 import { cn } from "@/lib/utils";
 
+const TEXT = defineText({
+  en: {
+    weak: "Weak to",
+    noWeak: "No weaknesses.",
+    resists: "Resists",
+    noResist: "No resistances.",
+    immune: "Immune to",
+    note: "Damage taken from each attacking type. Abilities (like Levitate) aren't included.",
+  },
+  pt: {
+    weak: "Fraco contra",
+    noWeak: "Nenhuma fraqueza.",
+    resists: "Resiste a",
+    noResist: "Nenhuma resistência.",
+    immune: "Imune a",
+    note: "Dano sofrido de cada tipo de ataque. Habilidades (como Levitate) não entram na conta.",
+  },
+});
+
 function DefenseChip({ entry, index }: { entry: TypeDefenseEntry; index: number }) {
+  const typeNames = useText(TYPE_NAMES);
   const strong = entry.multiplier >= 4 || entry.multiplier === 0.25;
   const { background, color } = getTypeLabelColors(entry.type);
   return (
@@ -20,11 +43,11 @@ function DefenseChip({ entry, index }: { entry: TypeDefenseEntry; index: number 
       initial={{ opacity: 0, scale: 0.7 }}
       animate={{ opacity: 1, scale: 1 }}
       transition={{ delay: index * 0.03, type: "spring", stiffness: 420, damping: 24 }}
-      className="inline-flex h-8 items-center gap-1.5 rounded-full pr-1 pl-1 text-xs font-bold capitalize"
+      className="inline-flex h-8 items-center gap-1.5 rounded-full pr-1 pl-1 text-xs font-bold"
       style={{ background, color }}
     >
       <TypeIcon type={entry.type} className="size-6 rounded-full ring-1 ring-white/35" />
-      {entry.type}
+      {typeNames[entry.type]}
       <span
         className={cn(
           "ml-0.5 flex h-6 min-w-8 items-center justify-center rounded-full bg-black/35 px-1.5 font-heading text-white tabular-nums",
@@ -74,35 +97,36 @@ export function MatchupGroup({
 }
 
 export function TypeDefenses({ types }: { types: readonly string[] }) {
+  const t = useText(TEXT);
   const groups = groupTypeDefenses(types);
 
   return (
     <div className="space-y-4">
       <MatchupGroup
         icon={<ShieldAlert className="size-3.5" />}
-        title="Weak to"
+        title={t.weak}
         entries={groups.weak}
-        empty="No weaknesses."
+        empty={t.noWeak}
         tone="text-destructive"
       />
       <MatchupGroup
         icon={<ShieldCheck className="size-3.5" />}
-        title="Resists"
+        title={t.resists}
         entries={groups.resistant}
-        empty="No resistances."
+        empty={t.noResist}
         tone="text-success"
       />
       {groups.immune.length > 0 ? (
         <MatchupGroup
           icon={<ShieldOff className="size-3.5" />}
-          title="Immune to"
+          title={t.immune}
           entries={groups.immune}
           empty=""
           tone="text-primary"
         />
       ) : null}
       <p className="text-[11px] text-muted-foreground">
-        Damage taken from each attacking type. Abilities (like Levitate) aren&apos;t included.
+        {t.note}
       </p>
     </div>
   );

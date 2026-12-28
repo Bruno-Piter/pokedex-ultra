@@ -10,7 +10,26 @@ import {
   STAT_SHORT_LABELS,
 } from "@/features/pokemon/utils/stats-calculator";
 import { ROW_GRID } from "@/features/pokemon/components/catalog/row-layout";
+import { defineText } from "@/lib/i18n/language";
+import { useText } from "@/lib/i18n/use-language";
 import { cn } from "@/lib/utils";
+
+const TEXT = defineText({
+  en: {
+    name: "Name",
+    type: "Type",
+    abilities: "Abilities",
+    sortByNumber: "Sort by number",
+    sortBy: (stat: string) => `Sort by ${stat}`,
+  },
+  pt: {
+    name: "Nome",
+    type: "Tipo",
+    abilities: "Habilidades",
+    sortByNumber: "Ordenar por número",
+    sortBy: (stat) => `Ordenar por ${stat}`,
+  },
+});
 
 function SortArrow({ direction }: { direction: "asc" | "desc" }) {
   const Icon = direction === "asc" ? ArrowUp : ArrowDown;
@@ -19,6 +38,8 @@ function SortArrow({ direction }: { direction: "asc" | "desc" }) {
 
 /** Desktop column header: click a column to sort, click again to flip. */
 export function ListColumnsHeader({ filters }: { filters: FilterState }) {
+  const t = useText(TEXT);
+  const statLabels = useText(STAT_SHORT_LABELS);
   const sortBy = (field: Exclude<SortField, "stats">) =>
     setCatalogFilters((current) => ({
       ...current,
@@ -53,7 +74,7 @@ export function ListColumnsHeader({ filters }: { filters: FilterState }) {
             type="button"
             onClick={() => sortBy("id")}
             className={cn(headerButton, "justify-self-start text-muted-foreground")}
-            aria-label="Sort by number"
+            aria-label={t.sortByNumber}
           >
             #
             {filters.sort === "id" ? <SortArrow direction={filters.direction} /> : null}
@@ -63,14 +84,14 @@ export function ListColumnsHeader({ filters }: { filters: FilterState }) {
             onClick={() => sortBy("name")}
             className={cn(headerButton, "justify-self-start", filters.sort === "name" && "text-primary")}
           >
-            Name
+            {t.name}
             {filters.sort === "name" ? <SortArrow direction={filters.direction} /> : null}
           </button>
           <span className="px-1.5 text-[11px] font-semibold tracking-wider text-muted-foreground uppercase">
-            Type
+            {t.type}
           </span>
           <span className="px-1.5 text-[11px] font-semibold tracking-wider text-muted-foreground uppercase">
-            Abilities
+            {t.abilities}
           </span>
           {LIST_STAT_COLUMNS.map((stat) => {
             const active =
@@ -89,9 +110,9 @@ export function ListColumnsHeader({ filters }: { filters: FilterState }) {
                 // Pastel stat colors are mixed toward the text color to stay
                 // readable on both the dark and the light theme.
                 style={{ color: `color-mix(in oklab, ${STAT_COLORS[stat]} 70%, var(--foreground))` }}
-                title={`Sort by ${STAT_SHORT_LABELS[stat]}`}
+                title={t.sortBy(statLabels[stat])}
               >
-                {STAT_SHORT_LABELS[stat]}
+                {statLabels[stat]}
                 {active ? <SortArrow direction={filters.direction} /> : null}
               </button>
             );

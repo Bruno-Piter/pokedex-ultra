@@ -2,9 +2,9 @@
 
 Pokédex web focada em **profundidade de dados** e **ferramentas de análise** — além de listar Pokémon, ela ajuda a comparar stats, filtrar o catálogo inteiro e entender matchups, evoluções e movesets com clareza. Funciona como PWA instalável e offline.
 
-Tem também um **modo Pokémon Champions**: tier list, builds, times e tudo o que mais se usa nos torneios da temporada atual.
+Tem também um **modo Pokémon Champions**: tier list, builds, times e tudo o que mais se usa nos torneios da temporada atual, com um montador para criar os seus times.
 
-E tem cara de **Pokédex de verdade**: são quatro aparelhos para escolher (Kanto, Sinnoh, Rotom e Ultra). O app começa fechado, abre com um toque, animação e som, e uma voz lê a descrição do Pokémon em português.
+E tem cara de **Pokédex de verdade**: são quatro aparelhos para escolher (Kanto, Sinnoh, Rotom e Ultra). O app começa fechado, abre com um toque, animação e som, e uma voz lê a descrição do Pokémon em português. A interface está em **inglês** (padrão) ou **português do Brasil**.
 
 Dados via [PokéAPI](https://pokeapi.co/), [Limitless](https://play.limitlesstcg.com), [Pokémon Champions Battle Data](https://championsbattledata.com) e [Pokémon Showdown](https://pokemonshowdown.com).
 
@@ -39,6 +39,8 @@ Dados via [PokéAPI](https://pokeapi.co/), [Limitless](https://play.limitlesstcg
 | **Pokédex** | Quatro aparelhos (Kanto, Sinnoh, Rotom e Ultra) com abertura, som, moldura e cores próprias |
 | **Voz** | Descrição em português dos 1.025 Pokémon, com legenda que acompanha a fala |
 | **Sprites** | Arte oficial ou pixel art |
+| **Favoritos** | Coração na página do Pokémon (formas e megas contam em separado) e botão no topo do catálogo para ver só eles |
+| **Idioma** | Inglês ou português do Brasil, incluindo as descrições de golpes, itens e habilidades; os nomes ficam em inglês, como nos jogos |
 
 ## Modo Pokémon Champions
 
@@ -48,7 +50,8 @@ Dados via [PokéAPI](https://pokeapi.co/), [Limitless](https://play.limitlesstcg
 | **Pokémon** | Quem está no jogo, com busca, tipo, megas e ordenação por uso, win rate, velocidade ou stats |
 | **Página do Pokémon** | Stats no nível 50, meta builds, golpes, itens, habilidades, naturezas e stat points mais usados (torneios e ranqueado), moveset, parceiros e melhores times |
 | **Tier List** | Doubles e Megas por win rate em torneios; Singles por popularidade no ranqueado (o jogo não divulga win rate) |
-| **Teams** | Melhores times, duplas e trios da temporada |
+| **Teams** | Melhores times, duplas e trios da temporada, e os seus times |
+| **Montador de times** | Até seis Pokémon com item, golpes, habilidade, natureza e stat points, com os stats finais calculados na hora |
 | **Data** | Golpes, itens, habilidades, efeitos de batalha (com o que mudou no Champions) e tabela de tipos |
 
 Tocar em um golpe, item ou habilidade abre uma folha com a descrição e quem mais o usa.
@@ -60,6 +63,9 @@ Tocar em um golpe, item ou habilidade abre uma folha com a descrição e quem ma
 - Habilidades com descrição no hover (lista) e inline (detalhe)
 - Offline: catálogo, golpes, modo Champions, Pokémon já visitados e vozes já ouvidas funcionam sem rede
 - Trocar de Pokédex fecha o aparelho atual e abre o novo, com o som dele
+- Tocar na lente (a bolinha azul da Kanto e a equivalente em cada aparelho) fecha a Pokédex; outro toque abre
+- Tema, idioma, sprites e som ficam em Configurações, na engrenagem
+- Favoritos e times ficam salvos no próprio aparelho, sem conta
 - Respeita "reduzir movimento": as aberturas viram um fade
 
 ## Stack
@@ -96,7 +102,7 @@ npm run sounds        # regera os sons de abertura (precisa do ffmpeg)
 
 A PokéAPI é consultada **no build**, não no navegador, para tudo o que é estático:
 
-- `scripts/build-data.mjs` gera `public/data/catalog.json` (Pokémon, formas, nomes oficiais, stats, habilidades com descrição, golpes aprendíveis), `moves.json` (todos os golpes, TM/HM/TR por jogo, valores antigos) e `manifest.json` (hash de versão).
+- `scripts/build-data.mjs` gera `public/data/catalog.json` (Pokémon, formas, nomes oficiais, stats, habilidades com descrição, golpes aprendíveis), `moves.json` (todos os golpes, TM/HM/TR por jogo, valores antigos), `pt.json` (descrições em português) e `manifest.json` (hash de versão).
 - O resultado fica em `.next/cache/pokedex-data` por 7 dias — a Vercel preserva essa pasta, então os builds seguintes não chamam a PokéAPI.
 - O cliente baixa os arquivos com `?v=<hash>`; o Service Worker guarda cache-first e só baixa de novo quando os dados mudam.
 - No detalhe, só learnset, species e cadeia evolutiva vêm da PokéAPI (uma requisição cada, em paralelo, com timeout e retry).
@@ -109,9 +115,15 @@ A PokéAPI é consultada **no build**, não no navegador, para tudo o que é est
 - **Tiers:** limite inferior de Wilson (90%) do win rate, entre quem aparece em pelo menos 6% dos times (1% para megas), com cortes por desvio padrão.
 - **Ranqueado:** vem do Battle Data ao abrir um Pokémon. As regras deles permitem o uso com crédito, mas não a republicação; por isso nada disso é salvo no repositório.
 
+## Idiomas
+
+- As páginas são geradas em inglês e trocam de idioma no navegador. A escolha fica no aparelho e funciona offline.
+- **Textos da interface:** cada componente guarda os seus com `defineText({ en, pt })`, e o TypeScript acusa a tradução que faltar. Números e datas passam por `src/lib/i18n/format.ts`.
+- **Descrições de golpes, itens e habilidades:** `data/i18n/pt.json` liga o texto em inglês ao português. Um texto novo que ainda não esteja lá aparece em inglês, e `npm test` lista os do Champions que faltam.
+
 ## As Pokédex
 
-- **Abertura** (`src/components/launch/`, `src/app/styles/dex.css`): desenhos em SVG e CSS 3D que aparecem antes do JavaScript, enquanto o app carrega por baixo. Só no app instalado, uma vez por sessão; escolher uma Pokédex no menu mostra a abertura em qualquer navegador.
+- **Abertura** (`src/components/launch/`, `src/app/styles/dex.css`): desenhos em SVG e CSS 3D que aparecem antes do JavaScript, enquanto o app carrega por baixo. Só no app instalado, uma vez por sessão; escolher uma Pokédex em Configurações mostra a abertura em qualquer navegador.
 - **Aparelho** (`src/components/layout/dex-shell.tsx`, `src/app/styles/shell.css`): o app roda dentro da tela de cada um.
 - **Cores** (`src/app/styles/themes.css`): cada aparelho tem as suas. O padrão é a Kanto (`DEFAULT_THEME`, em `src/lib/theme.ts`).
 - **Sons** (`scripts/sounds/`): sintetizados do zero por código, sem áudio do anime ou dos jogos.
@@ -165,6 +177,7 @@ src/
 │   ├── components/        # catalog/ (lista), detail/ (detalhe), filters/
 │   ├── hooks/ state/      # dados do detalhe, store da lista
 │   └── utils/             # filtros, tipos, golpes, evoluções, stats
+├── lib/i18n/              # idioma, números e datas
 ├── lib/data/              # leitura dos dados: catálogo, golpes, Champions e ranqueado
 ├── lib/voice/             # toca a voz com o efeito de aparelho
 └── providers/             # tema, cache, PWA, animação
@@ -173,6 +186,7 @@ scripts/champions/         # gera e atualiza os dados do Pokémon Champions
 scripts/sounds/            # sintetiza os sons de abertura
 scripts/voice/             # grava a voz
 data/champions/            # cópia dos dados do Champions que vai com o app
+data/i18n/                 # descrições em português
 data/voice/                # o que a Pokédex diz de cada Pokémon
 android/                   # app Android
 ```

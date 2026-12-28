@@ -63,3 +63,11 @@ export function getNature(id: string): Nature {
     NATURES.get(id) ?? { name: id.charAt(0).toUpperCase() + id.slice(1), up: null, down: null }
   );
 }
+
+/** Every nature, the ones that change nothing last. */
+export const NATURE_IDS: readonly string[] = [...NATURES.keys()];
+
+export function getNatureEffect(id: string | null, stat: StatName): NatureEffect {
+  const { up, down } = id ? getNature(id) : { up: null, down: null };
+  return stat === up ? "up" : stat === down ? "down" : "none";
+}

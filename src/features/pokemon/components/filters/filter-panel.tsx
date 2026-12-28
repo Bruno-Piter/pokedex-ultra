@@ -9,7 +9,41 @@ import { GenerationFilter } from "@/features/pokemon/components/filters/generati
 import { MoveCombobox } from "@/features/pokemon/components/filters/move-combobox";
 import { SortControl } from "@/features/pokemon/components/filters/sort-control";
 import { TypeFilter } from "@/features/pokemon/components/filters/type-filter";
+import { defineText } from "@/lib/i18n/language";
+import { useText } from "@/lib/i18n/use-language";
 import { cn } from "@/lib/utils";
+
+const TEXT = defineText({
+  en: {
+    sort: "Sort",
+    type: "Type",
+    typeHint: "Pick up to 2 — Pokémon must have both.",
+    generation: "Generation",
+    moves: "Moves",
+    movesHint: "Pokémon that can learn every selected move (up to 4).",
+    forms: "Forms",
+    showForms: "Show alternate forms",
+    formsHint: "Megas, Gigantamax, regional forms…",
+  },
+  pt: {
+    sort: "Ordenar",
+    type: "Tipo",
+    typeHint: "Escolha até 2: o Pokémon precisa ter os dois.",
+    generation: "Geração",
+    moves: "Golpes",
+    movesHint: "Pokémon que podem aprender todos os golpes escolhidos (até 4).",
+    forms: "Formas",
+    showForms: "Mostrar formas alternativas",
+    formsHint: "Megas, Gigantamax, formas regionais…",
+  },
+});
+
+/** How many filters are on, for the title of the panel. */
+export const FILTER_SUMMARY = defineText({
+  en: (active: number) => (active === 0 ? "Showing everything" : `${active} active`),
+  pt: (active) =>
+    active === 0 ? "Mostrando tudo" : `${active} ${active === 1 ? "ativo" : "ativos"}`,
+});
 
 type FilterPanelProps = {
   filters: FilterState;
@@ -19,13 +53,14 @@ type FilterPanelProps = {
 
 /** Filter controls shared by the desktop sidebar and the mobile bottom sheet. */
 export function FilterPanel({ filters, moveNames, className }: FilterPanelProps) {
+  const t = useText(TEXT);
   const update = (next: Partial<FilterState>) => setCatalogFilters(next);
 
   return (
     <div className={cn("space-y-6", className)}>
       <FilterSection
         icon={<ArrowUpDown className="size-3.5" />}
-        title="Sort"
+        title={t.sort}
         activeCount={isSortActive(filters) ? 1 : 0}
       >
         <SortControl filters={filters} onChange={update} />
@@ -33,8 +68,8 @@ export function FilterPanel({ filters, moveNames, className }: FilterPanelProps)
 
       <FilterSection
         icon={<Dna className="size-3.5" />}
-        title="Type"
-        hint="Pick up to 2 — Pokémon must have both."
+        title={t.type}
+        hint={t.typeHint}
         activeCount={filters.types.length}
       >
         <TypeFilter value={filters.types} onChange={(types) => update({ types })} />
@@ -42,7 +77,7 @@ export function FilterPanel({ filters, moveNames, className }: FilterPanelProps)
 
       <FilterSection
         icon={<Layers className="size-3.5" />}
-        title="Generation"
+        title={t.generation}
         activeCount={filters.generation ? 1 : 0}
       >
         <GenerationFilter
@@ -53,8 +88,8 @@ export function FilterPanel({ filters, moveNames, className }: FilterPanelProps)
 
       <FilterSection
         icon={<Swords className="size-3.5" />}
-        title="Moves"
-        hint="Pokémon that can learn every selected move (up to 4)."
+        title={t.moves}
+        hint={t.movesHint}
         activeCount={filters.moves.length}
       >
         <MoveCombobox
@@ -66,14 +101,14 @@ export function FilterPanel({ filters, moveNames, className }: FilterPanelProps)
 
       <FilterSection
         icon={<Shapes className="size-3.5" />}
-        title="Forms"
+        title={t.forms}
         activeCount={filters.showForms ? 0 : 1}
       >
         <label className="flex cursor-pointer items-center justify-between gap-3 rounded-xl border border-border/70 bg-background/40 px-3 py-2.5">
           <span className="text-sm">
-            Show alternate forms
+            {t.showForms}
             <span className="block text-[11px] text-muted-foreground">
-              Megas, Gigantamax, regional forms…
+              {t.formsHint}
             </span>
           </span>
           <Switch.Root

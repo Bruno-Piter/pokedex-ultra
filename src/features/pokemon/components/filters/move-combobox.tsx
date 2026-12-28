@@ -8,7 +8,26 @@ import { useMovesIndex } from "@/features/pokemon/hooks/use-catalog";
 import { TypeBadge } from "@/features/pokemon/components/type-badge";
 import { MAX_MOVE_FILTERS } from "@/features/pokemon/utils/catalog-filters";
 import { getTypeColor, titleCase } from "@/features/pokemon/utils/format";
+import { defineText } from "@/lib/i18n/language";
+import { useText } from "@/lib/i18n/use-language";
 import { cn } from "@/lib/utils";
+
+const TEXT = defineText({
+  en: {
+    remove: (move: string) => `Remove ${move}`,
+    full: "Up to 4 moves",
+    another: "Add another…",
+    search: "Search moves…",
+    notFound: "No moves found",
+  },
+  pt: {
+    remove: (move) => `Remover ${move}`,
+    full: "Até 4 golpes",
+    another: "Adicionar outro…",
+    search: "Buscar golpes…",
+    notFound: "Nenhum golpe encontrado",
+  },
+});
 
 type MoveItem = {
   value: string;
@@ -26,6 +45,7 @@ type MoveComboboxProps = {
 
 /** Searchable multi-select for up to 4 moves (Pokémon must learn all of them). */
 export function MoveCombobox({ moveNames, value, onChange }: MoveComboboxProps) {
+  const t = useText(TEXT);
   const anchorRef = useRef<HTMLDivElement>(null);
   const movesIndex = useMovesIndex();
   const full = value.length >= MAX_MOVE_FILTERS;
@@ -91,7 +111,7 @@ export function MoveCombobox({ moveNames, value, onChange }: MoveComboboxProps) 
                   />
                   {item.label}
                   <Combobox.ChipRemove
-                    aria-label={`Remove ${item.label}`}
+                    aria-label={t.remove(item.label)}
                     className="flex size-5 items-center justify-center rounded-md text-muted-foreground hover:bg-destructive/15 hover:text-destructive"
                   >
                     <X className="size-3" />
@@ -105,7 +125,7 @@ export function MoveCombobox({ moveNames, value, onChange }: MoveComboboxProps) 
                 <Combobox.Input
                   disabled={full}
                   placeholder={
-                    full ? "Up to 4 moves" : chips.length > 0 ? "Add another…" : "Search moves…"
+                    full ? t.full : chips.length > 0 ? t.another : t.search
                   }
                   className="h-7 w-full min-w-0 bg-transparent text-sm outline-none placeholder:text-muted-foreground/70 disabled:cursor-not-allowed"
                 />
@@ -119,7 +139,7 @@ export function MoveCombobox({ moveNames, value, onChange }: MoveComboboxProps) 
         <Combobox.Positioner anchor={anchorRef} sideOffset={6} className="z-[120] outline-none">
           <Combobox.Popup className="max-h-[min(18rem,var(--available-height))] w-[var(--anchor-width)] origin-[var(--transform-origin)] overflow-y-auto overscroll-contain rounded-xl border border-border/70 bg-popover p-1 text-popover-foreground shadow-2xl transition-[transform,opacity] duration-150 data-[ending-style]:scale-95 data-[ending-style]:opacity-0 data-[starting-style]:scale-95 data-[starting-style]:opacity-0">
             <Combobox.Empty className="px-3 py-6 text-center text-sm text-muted-foreground empty:hidden">
-              No moves found
+              {t.notFound}
             </Combobox.Empty>
             <Combobox.List>
               {(item: MoveItem) => {

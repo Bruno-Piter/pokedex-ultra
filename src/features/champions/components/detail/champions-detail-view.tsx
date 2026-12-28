@@ -1,12 +1,12 @@
 "use client";
 
-import { ArrowLeft, TrendingDown, TrendingUp } from "lucide-react";
-import { useEffect, useMemo, ViewTransition } from "react";
+import { TrendingDown, TrendingUp } from "lucide-react";
+import { useMemo, ViewTransition } from "react";
 import { EmptyState } from "@/components/feedback/empty-state";
 import { ErrorState } from "@/components/feedback/error-state";
+import { BackButton } from "@/components/layout/back-button";
 import { DetailLayout } from "@/components/layout/detail-layout";
 import { Header } from "@/components/layout/header";
-import { Button } from "@/components/ui/button";
 import { useBackNavigation } from "@/hooks/use-back-navigation";
 import {
   findChampionsPokemon,
@@ -36,6 +36,43 @@ import {
 } from "@/features/pokemon/components/detail/neighbor-links";
 import { HeroChip, PokemonHero } from "@/features/pokemon/components/pokemon-hero";
 import { getPokemonTypeColors } from "@/features/pokemon/utils/format";
+import { defineText, type Language } from "@/lib/i18n/language";
+import { useFormat, useLanguage, usePageTitle, useText } from "@/lib/i18n/use-language";
+
+const TEXT = defineText({
+  en: {
+    tabTitle: (name: string) => `${name} in Champions`,
+    holding: (stone: string) => `Holding ${stone}`,
+    notSeen: "Not seen in tournaments yet",
+    mostUsed: "The most used Pokémon",
+    rank: (rank: number) => `#${rank} most used`,
+    up: (points: string) => `Up ${points} points this season`,
+    down: (points: string) => `Down ${points} points this season`,
+    rising: "Rising",
+    falling: "Falling",
+    browse: "Browse by usage",
+    details: "Champions details",
+    missing: "Not in Pokémon Champions",
+    missingHint: (name: string, regulation: string) => `There's no “${name}” in ${regulation}.`,
+    error: "Couldn't load the Champions data",
+  },
+  pt: {
+    tabTitle: (name) => `${name} no Champions`,
+    holding: (stone) => `Segurando ${stone}`,
+    notSeen: "Ainda não apareceu em torneios",
+    mostUsed: "O Pokémon mais usado",
+    rank: (rank) => `${rank}º mais usado`,
+    up: (points) => `Subiu ${points} pontos nesta temporada`,
+    down: (points) => `Caiu ${points} pontos nesta temporada`,
+    rising: "Em alta",
+    falling: "Em queda",
+    browse: "Navegar por uso",
+    details: "Detalhes no Champions",
+    missing: "Fora do Pokémon Champions",
+    missingHint: (name, regulation) => `Não existe “${name}” em ${regulation}.`,
+    error: "Não foi possível carregar os dados do Champions",
+  },
+});
 
 const DIRECTIONAL = {
   "nav-forward": "nav-forward",
@@ -72,41 +109,34 @@ function useUsageNeighbors(
   return useNeighborNavigation(at(index - 1), at(index + 1));
 }
 
-function describePokemon(data: ChampionsData, pokemon: ChampionsPokemon): string {
-  if (pokemon.stone) return `Holding ${data.items.get(pokemon.stone)?.name ?? "its Mega Stone"}`;
+function describePokemon(
+  data: ChampionsData,
+  pokemon: ChampionsPokemon,
+  language: Language,
+): string {
+  const t = TEXT[language];
+  if (pokemon.stone) return t.holding(data.items.get(pokemon.stone)?.name ?? "Mega Stone");
   const usage = data.usage.get(pokemon.species);
-  if (!usage) return "Not seen in tournaments yet";
-  return usage.rank === 1 ? "The most used Pokémon" : `#${usage.rank} most used`;
+  if (!usage) return t.notSeen;
+  return usage.rank === 1 ? t.mostUsed : t.rank(usage.rank);
 }
 
 /** Usage moved at least this much during the season. */
 const NOTABLE_TREND = 0.01;
 
 function TrendChip({ data, pokemon }: { data: ChampionsData; pokemon: ChampionsPokemon }) {
+  const t = useText(TEXT);
+  const format = useFormat();
   const trend = data.usage.get(pokemon.species)?.trend ?? 0;
   if (pokemon.kind === "mega" || Math.abs(trend) < NOTABLE_TREND) return null;
   const rising = trend > 0;
   const Icon = rising ? TrendingUp : TrendingDown;
+  const points = format.decimal(Math.abs(trend * 100));
   return (
     <HeroChip className={rising ? "bg-emerald-300 text-emerald-950" : "bg-black/50"}>
       <Icon className="size-3.5" />
-      <span title={`${rising ? "Up" : "Down"} ${Math.abs(trend * 100).toFixed(1)} points this season`}>
-        {rising ? "Rising" : "Falling"}
-      </span>
+      <span title={rising ? t.up(points) : t.down(points)}>{rising ? t.rising : t.falling}</span>
     </HeroChip>
-  );
-}
-
-function BackButton({ onClick }: { onClick: () => void }) {
-  return (
-    <Button
-      variant="ghost"
-      onClick={onClick}
-      className="group h-10 gap-1.5 rounded-xl px-2.5 text-sm font-semibold text-muted-foreground hover:text-foreground"
-    >
-      <ArrowLeft className="size-4 transition-transform group-hover:-translate-x-0.5" />
-      Back
-    </Button>
   );
 }
 
@@ -119,12 +149,12 @@ function Detail({
   pokemon: ChampionsPokemon;
   onBack: () => void;
 }) {
+  const [language] = useLanguage();
+  const t = TEXT[language];
   const [tab, setTab] = useChampionsTab();
   const neighbors = useUsageNeighbors(data, pokemon, tab);
 
-  useEffect(() => {
-    document.title = `${pokemon.name} in Champions · Pokédex Ultra`;
-  }, [pokemon.name]);
+  usePageTitle(t.tabTitle(pokemon.name));
 
   return (
     <>
@@ -135,7 +165,7 @@ function Detail({
           toolbar={
             <>
               <BackButton onClick={onBack} />
-              <NeighborLinks {...neighbors} label="Browse by usage" />
+              <NeighborLinks {...neighbors} label={t.browse} />
             </>
           }
           hero={
@@ -145,7 +175,7 @@ function Detail({
               species={pokemon.num}
               types={pokemon.types}
               sprites={pokemon.sprites}
-              subtitle={describePokemon(data, pokemon)}
+              subtitle={describePokemon(data, pokemon, language)}
               navigation={neighbors}
               badges={<TrendChip data={data} pokemon={pokemon} />}
             >
@@ -156,7 +186,7 @@ function Detail({
           tabs={CHAMPIONS_TABS}
           tab={tab}
           onTabChange={setTab}
-          tabsLabel="Champions details"
+          tabsLabel={t.details}
         >
           {tab === "overview" ? <OverviewPanel data={data} pokemon={pokemon} /> : null}
           {tab === "builds" ? <BuildsPanel data={data} pokemon={pokemon} /> : null}
@@ -172,6 +202,7 @@ function Detail({
 }
 
 export function ChampionsDetailView({ slug }: { slug: string }) {
+  const t = useText(TEXT);
   const { data, isError, isFetching, refetch } = useChampions();
   const onBack = useBackNavigation("/champions/pokemon");
   const pokemon = data ? findChampionsPokemon(data, decodeURIComponent(slug)) : undefined;
@@ -193,13 +224,13 @@ export function ChampionsDetailView({ slug }: { slug: string }) {
       <main className="mx-auto max-w-xl px-safe pt-10 pb-dock">
         {data ? (
           <EmptyState
-            title="Not in Pokémon Champions"
-            description={`There's no “${decodeURIComponent(slug)}” in ${data.regulation.name}.`}
+            title={t.missing}
+            description={t.missingHint(decodeURIComponent(slug), data.regulation.name)}
             action={<BackButton onClick={onBack} />}
           />
         ) : (
           <ErrorState
-            title="Couldn't load the Champions data"
+            title={t.error}
             onRetry={() => void refetch()}
             retrying={isFetching}
           />

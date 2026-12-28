@@ -1,7 +1,7 @@
 "use client";
 
 import { AnimatePresence, motion } from "framer-motion";
-import { SlidersHorizontal } from "lucide-react";
+import { Heart, SlidersHorizontal } from "lucide-react";
 import { useCallback, useMemo, useState } from "react";
 import { EmptyState } from "@/components/feedback/empty-state";
 import { ErrorState } from "@/components/feedback/error-state";
@@ -9,6 +9,7 @@ import { DexSearch } from "@/components/layout/dex-search";
 import { Header } from "@/components/layout/header";
 import { ScrollToTop } from "@/components/layout/scroll-to-top";
 import { Button } from "@/components/ui/button";
+import { useFavorites } from "@/features/pokemon/state/favorites";
 import { useMediaQuery } from "@/hooks/use-media-query";
 import { useCatalog, useMovesIndex } from "@/features/pokemon/hooks/use-catalog";
 import { useCatalogLayout } from "@/features/pokemon/state/catalog-layout";
@@ -32,17 +33,73 @@ import { ResultsBar } from "@/features/pokemon/components/catalog/results-bar";
 import { FilterSheet } from "@/features/pokemon/components/filters/filter-sheet";
 import { FilterSidebar } from "@/features/pokemon/components/filters/filter-sidebar";
 import { QuickTypes } from "@/features/pokemon/components/filters/quick-types";
+import { defineText } from "@/lib/i18n/language";
+import { usePageTitle, useText } from "@/lib/i18n/use-language";
+import { cn } from "@/lib/utils";
+
+const TEXT = defineText({
+  en: {
+    filters: "Filters",
+    filtersActive: (count: number) => `Filters (${count} active)`,
+    showFavorites: "Show favorites",
+    showAll: "Show all Pokémon",
+    list: "Pokémon list",
+    errorTitle: "Couldn't load the Pokédex",
+    errorMessage: "The Pokémon list didn't download. Check your connection and try again.",
+    noFavorites: "No favorites yet",
+    noFavoritesHint: "Open a Pokémon and tap the heart beside its picture to keep it here.",
+    notFound: "No Pokémon found",
+    noMatch: (search: string) => `Nothing matches “${search}” with the current filters.`,
+    noMoves: "No Pokémon can learn all of the selected moves together.",
+    removeFilters: "Try removing a filter or two.",
+    clear: "Clear filters",
+  },
+  pt: {
+    filters: "Filtros",
+    filtersActive: (count) => `Filtros (${count} ${count === 1 ? "ativo" : "ativos"})`,
+    showFavorites: "Mostrar favoritos",
+    showAll: "Mostrar todos os Pokémon",
+    list: "Lista de Pokémon",
+    errorTitle: "Não foi possível carregar a Pokédex",
+    errorMessage: "A lista de Pokémon não foi baixada. Confira sua conexão e tente de novo.",
+    noFavorites: "Nenhum favorito ainda",
+    noFavoritesHint: "Abra um Pokémon e toque no coração ao lado da imagem para guardá-lo aqui.",
+    notFound: "Nenhum Pokémon encontrado",
+    noMatch: (search) => `Nada corresponde a “${search}” com os filtros atuais.`,
+    noMoves: "Nenhum Pokémon aprende todos os golpes escolhidos juntos.",
+    removeFilters: "Tente remover um ou dois filtros.",
+    clear: "Limpar filtros",
+  },
+});
+
+function FavoritesButton({ active }: { active: boolean }) {
+  const t = useText(TEXT);
+  const label = active ? t.showAll : t.showFavorites;
+  return (
+    <Button
+      variant="outline"
+      onClick={() => setCatalogFilters({ favorites: !active })}
+      aria-pressed={active}
+      aria-label={label}
+      title={label}
+      className="size-11 rounded-2xl lg:size-10 lg:rounded-xl"
+    >
+      <Heart className={cn("size-[1.15rem]", active && "fill-[#ff4d6d] text-[#ff4d6d]")} />
+    </Button>
+  );
+}
 
 function FiltersButton({ count, onClick }: { count: number; onClick: () => void }) {
+  const t = useText(TEXT);
   return (
     <Button
       variant="outline"
       onClick={onClick}
       className="relative h-11 gap-2 rounded-2xl px-3.5 lg:hidden"
-      aria-label={count > 0 ? `Filters (${count} active)` : "Filters"}
+      aria-label={count > 0 ? t.filtersActive(count) : t.filters}
     >
       <SlidersHorizontal className="size-4" />
-      <span className="hidden text-sm font-semibold sm:inline">Filters</span>
+      <span className="hidden text-sm font-semibold sm:inline">{t.filters}</span>
       <AnimatePresence>
         {count > 0 ? (
           <motion.span
@@ -62,7 +119,10 @@ function FiltersButton({ count, onClick }: { count: number; onClick: () => void 
 }
 
 export function CatalogView() {
+  const t = useText(TEXT);
+  usePageTitle("");
   const filters = useCatalogFilters();
+  const favorites = useFavorites();
   const catalog = useCatalog();
   const movesIndex = useMovesIndex();
   const isLarge = useMediaQuery("(min-width: 1024px)", true);
@@ -70,8 +130,8 @@ export function CatalogView() {
   const [layout, setLayout] = useCatalogLayout();
 
   const results = useMemo(
-    () => (catalog.data ? filterAndSortCatalog(catalog.data.list, filters) : []),
-    [catalog.data, filters],
+    () => (catalog.data ? filterAndSortCatalog(catalog.data.list, filters, favorites) : []),
+    [catalog.data, filters, favorites],
   );
 
   const moveLabel = useCallback(
@@ -81,6 +141,7 @@ export function CatalogView() {
 
   const moveNames = catalog.data?.moveNames ?? [];
   const activeCount = countActiveFilters(filters);
+  const noFavorites = filters.favorites && favorites.size === 0;
 
   return (
     <>
@@ -88,7 +149,12 @@ export function CatalogView() {
         search={
           <DexSearch value={filters.search} onChange={(search) => setCatalogFilters({ search })} />
         }
-        actions={<FiltersButton count={activeCount} onClick={() => setSheetOpen(true)} />}
+        actions={
+          <>
+            <FavoritesButton active={filters.favorites} />
+            <FiltersButton count={activeCount} onClick={() => setSheetOpen(true)} />
+          </>
+        }
       />
 
       <main className="mx-auto w-full max-w-[96rem] px-safe pt-1.5 pb-dock lg:pt-6">
@@ -105,7 +171,7 @@ export function CatalogView() {
             </div>
           ) : null}
 
-          <section className="min-w-0" aria-label="Pokémon list">
+          <section className="min-w-0" aria-label={t.list}>
             {catalog.isPending ? (
               <>
                 <div className="mb-3 h-10 w-44 skeleton-shimmer rounded-xl" />
@@ -113,8 +179,8 @@ export function CatalogView() {
               </>
             ) : catalog.isError ? (
               <ErrorState
-                title="Couldn't load the Pokédex"
-                message="The Pokémon list didn't download. Check your connection and try again."
+                title={t.errorTitle}
+                message={t.errorMessage}
                 onRetry={() => void catalog.refetch()}
                 retrying={catalog.isFetching}
               />
@@ -128,22 +194,35 @@ export function CatalogView() {
                   layout={layout}
                   onLayoutChange={setLayout}
                 />
-                {results.length === 0 ? (
+                {noFavorites ? (
                   <EmptyState
-                    title="No Pokémon found"
+                    title={t.noFavorites}
+                    description={t.noFavoritesHint}
+                    action={
+                      <Button
+                        onClick={() => setCatalogFilters({ favorites: false })}
+                        className="mt-1 h-10 rounded-xl px-4"
+                      >
+                        {t.showAll}
+                      </Button>
+                    }
+                  />
+                ) : results.length === 0 ? (
+                  <EmptyState
+                    title={t.notFound}
                     description={
                       filters.search.trim()
-                        ? `Nothing matches “${filters.search.trim()}” with the current filters.`
+                        ? t.noMatch(filters.search.trim())
                         : filters.moves.length > 1
-                          ? "No Pokémon can learn all of the selected moves together."
-                          : "Try removing a filter or two."
+                          ? t.noMoves
+                          : t.removeFilters
                     }
                     action={
                       <Button
-                        onClick={() => resetCatalogFilters({ includeSearch: true })}
+                        onClick={() => resetCatalogFilters({ everything: true })}
                         className="mt-1 h-10 rounded-xl px-4"
                       >
-                        Clear filters
+                        {t.clear}
                       </Button>
                     }
                   />

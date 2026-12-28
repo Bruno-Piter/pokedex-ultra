@@ -8,6 +8,8 @@ import {
   getTypeLabelColors,
   POKEMON_TYPES,
 } from "@/features/pokemon/utils/format";
+import { TYPE_NAMES } from "@/features/pokemon/utils/type-names";
+import { useText } from "@/lib/i18n/use-language";
 import { cn } from "@/lib/utils";
 
 type TypeFilterProps = {
@@ -16,6 +18,7 @@ type TypeFilterProps = {
 };
 
 export function TypeFilter({ value, onChange }: TypeFilterProps) {
+  const typeNames = useText(TYPE_NAMES);
   const full = value.length >= MAX_TYPE_FILTERS;
 
   const toggle = (type: string) => {
@@ -39,7 +42,7 @@ export function TypeFilter({ value, onChange }: TypeFilterProps) {
             disabled={disabled}
             aria-pressed={active}
             className={cn(
-              "flex h-10 min-w-0 items-center gap-1.5 rounded-full border pr-2 pl-1 text-xs font-semibold capitalize lg:h-9 lg:gap-1 lg:pr-1 lg:pl-0.75 lg:text-[11px] lg:tracking-tight transition-[background-color,border-color,opacity,box-shadow] outline-none focus-visible:ring-3 focus-visible:ring-ring",
+              "flex h-10 min-w-0 items-center gap-1.5 rounded-full border pr-2 pl-1 text-xs font-semibold lg:h-9 lg:gap-1 lg:pr-1 lg:pl-0.75 lg:text-[11px] lg:tracking-tight transition-[background-color,border-color,opacity,box-shadow] outline-none focus-visible:ring-3 focus-visible:ring-ring",
               active
                 ? "border-transparent"
                 : "border-border bg-background/40 hover:bg-muted",
@@ -52,7 +55,7 @@ export function TypeFilter({ value, onChange }: TypeFilterProps) {
             }
           >
             <TypeIcon type={type} className={cn("size-7 rounded-full lg:size-6", active && "ring-2 ring-white/70")} />
-            <span className="truncate">{type}</span>
+            <span className="truncate">{typeNames[type]}</span>
           </motion.button>
         );
       })}

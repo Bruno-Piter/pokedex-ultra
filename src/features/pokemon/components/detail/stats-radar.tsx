@@ -4,6 +4,9 @@ import { motion } from "framer-motion";
 import { useId } from "react";
 import type { StatName } from "@/features/pokemon/types";
 import { STAT_SHORT_LABELS, getStatValueColor } from "@/features/pokemon/utils/stats-calculator";
+import { useText } from "@/lib/i18n/use-language";
+
+const CHART_LABEL = { en: "Stat chart", pt: "Gráfico de atributos" };
 
 /** Same layout as the games' summary screen, clockwise from the top. */
 const AXES: StatName[] = ["hp", "attack", "defense", "speed", "special-defense", "special-attack"];
@@ -27,6 +30,8 @@ type StatsRadarProps = {
 };
 
 export function StatsRadar({ stats, colors }: StatsRadarProps) {
+  const labels = useText(STAT_SHORT_LABELS);
+  const chartLabel = useText(CHART_LABEL);
   const gradientId = useId();
   const highest = Math.max(...AXES.map((stat) => stats[stat] ?? 0));
   // Scale to the Pokémon's best stat (min 150) so shapes stay readable.
@@ -38,7 +43,7 @@ export function StatsRadar({ stats, colors }: StatsRadarProps) {
       viewBox={`0 0 ${SIZE} ${SIZE}`}
       className="mx-auto w-full max-w-[20rem] overflow-visible"
       role="img"
-      aria-label={`Stat chart: ${AXES.map((stat) => `${STAT_SHORT_LABELS[stat]} ${stats[stat]}`).join(", ")}`}
+      aria-label={`${chartLabel}: ${AXES.map((stat) => `${labels[stat]} ${stats[stat]}`).join(", ")}`}
     >
       <defs>
         <linearGradient id={gradientId} x1="0" y1="0" x2="1" y2="1">
@@ -96,7 +101,7 @@ export function StatsRadar({ stats, colors }: StatsRadarProps) {
         return (
           <text key={stat} x={x} y={y} textAnchor="middle" dominantBaseline="middle">
             <tspan x={x} dy="-0.45em" className="fill-muted-foreground text-[10px] font-semibold uppercase">
-              {STAT_SHORT_LABELS[stat]}
+              {labels[stat]}
             </tspan>
             <tspan
               x={x}

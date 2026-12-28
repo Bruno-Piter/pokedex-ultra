@@ -11,20 +11,54 @@ import { RankingList } from "@/features/champions/components/ranking-list";
 import { TeamCard } from "@/features/champions/components/team-card";
 import { useChampionsTeams } from "@/features/champions/hooks/use-champions";
 import { getTopTeams } from "@/features/champions/utils/form-builds";
-import { formatShare, formatWinRate } from "@/features/champions/utils/format";
 import { PanelSection } from "@/features/pokemon/components/detail/panel-section";
+import { defineText } from "@/lib/i18n/language";
+import { useFormat, useText } from "@/lib/i18n/use-language";
+
+const TEXT = defineText({
+  en: {
+    popular: "Popular",
+    winRate: "Win rate",
+    partners: "Best partners",
+    partnersNote: "Share of teams and win rate together.",
+    order: "Order",
+    empty: "No teams yet",
+    emptyHint: (name: string) => `No tournament team has used ${name} this season.`,
+    topTeams: (name: string) => `Top teams with ${name}`,
+    error: "Couldn't load the teams",
+    loading: "Loading teams",
+    notInTop: (name: string, count: number) =>
+      `${name} isn't on any of the season's top ${count} teams.`,
+    more: "Show more teams",
+  },
+  pt: {
+    popular: "Populares",
+    winRate: "Vitórias",
+    partners: "Melhores parceiros",
+    partnersNote: "Parte dos times e taxa de vitórias juntos.",
+    order: "Ordem",
+    empty: "Ainda sem times",
+    emptyHint: (name) => `Nenhum time de torneio usou ${name} nesta temporada.`,
+    topTeams: (name) => `Melhores times com ${name}`,
+    error: "Não foi possível carregar os times",
+    loading: "Carregando times",
+    notInTop: (name, count) => `${name} não está em nenhum dos ${count} melhores times da temporada.`,
+    more: "Mostrar mais times",
+  },
+});
 
 type PartnerSort = "share" | "winRate";
-
-const PARTNER_SORTS: { value: PartnerSort; label: string }[] = [
-  { value: "share", label: "Popular" },
-  { value: "winRate", label: "Win rate" },
-];
 
 const TEAMS_STEP = 6;
 
 function Partners({ data, pokemon }: { data: ChampionsData; pokemon: ChampionsPokemon }) {
+  const t = useText(TEXT);
+  const format = useFormat();
   const [sort, setSort] = useState<PartnerSort>("share");
+  const sorts: { value: PartnerSort; label: string }[] = [
+    { value: "share", label: t.popular },
+    { value: "winRate", label: t.winRate },
+  ];
   const partners = (data.usage.get(pokemon.species)?.mates ?? [])
     .flatMap((mate) => {
       const partner = data.byId.get(mate.id);
@@ -39,13 +73,13 @@ function Partners({ data, pokemon }: { data: ChampionsData; pokemon: ChampionsPo
 
   return (
     <PanelSection
-      title="Best partners"
-      description="Share of teams and win rate together."
+      title={t.partners}
+      description={t.partnersNote}
       action={
         <Segmented
-          label="Order"
+          label={t.order}
           size="sm"
-          options={PARTNER_SORTS}
+          options={sorts}
           value={sort}
           onChange={setSort}
           className="shrink-0"
@@ -60,10 +94,10 @@ function Partners({ data, pokemon }: { data: ChampionsData; pokemon: ChampionsPo
           bar: mate.share,
           detail: (
             <span className="text-xs font-semibold text-muted-foreground">
-              {formatShare(mate.share)}
+              {format.share(mate.share)}
             </span>
           ),
-          value: formatWinRate(mate.winRate),
+          value: format.winRate(mate.winRate),
         }))}
       />
     </PanelSection>
@@ -71,6 +105,7 @@ function Partners({ data, pokemon }: { data: ChampionsData; pokemon: ChampionsPo
 }
 
 export function TeamsPanel({ data, pokemon }: { data: ChampionsData; pokemon: ChampionsPokemon }) {
+  const t = useText(TEXT);
   const teams = useChampionsTeams();
   const [visible, setVisible] = useState(TEAMS_STEP);
   const topTeams = useMemo(
@@ -81,8 +116,8 @@ export function TeamsPanel({ data, pokemon }: { data: ChampionsData; pokemon: Ch
   if (!data.usage.has(pokemon.species)) {
     return (
       <EmptyState
-        title="No teams yet"
-        description={`No tournament team has used ${pokemon.name} this season.`}
+        title={t.empty}
+        description={t.emptyHint(pokemon.name)}
       />
     );
   }
@@ -92,23 +127,23 @@ export function TeamsPanel({ data, pokemon }: { data: ChampionsData; pokemon: Ch
       <Partners data={data} pokemon={pokemon} />
       <section>
         <h2 className="mb-2.5 px-1 font-heading text-base font-bold sm:text-lg">
-          Top teams with {pokemon.name}
+          {t.topTeams(pokemon.name)}
         </h2>
         {teams.isError ? (
           <ErrorState
-            title="Couldn't load the teams"
+            title={t.error}
             onRetry={() => void teams.refetch()}
             retrying={teams.isFetching}
           />
         ) : !teams.data ? (
-          <div className="grid gap-3 xl:grid-cols-2" aria-busy aria-label="Loading teams">
+          <div className="grid gap-3 xl:grid-cols-2" aria-busy aria-label={t.loading}>
             {Array.from({ length: 4 }).map((_, index) => (
               <Skeleton key={index} className="h-[9.5rem] rounded-3xl" />
             ))}
           </div>
         ) : topTeams.length === 0 ? (
           <p className="glass-panel rounded-3xl p-5 text-sm text-muted-foreground">
-            {pokemon.name} isn&apos;t on any of the season&apos;s top {teams.data.length} teams.
+            {t.notInTop(pokemon.name, teams.data.length)}
           </p>
         ) : (
           <>
@@ -123,7 +158,7 @@ export function TeamsPanel({ data, pokemon }: { data: ChampionsData; pokemon: Ch
                 onClick={() => setVisible((count) => count + TEAMS_STEP)}
                 className="mt-3 h-11 w-full rounded-2xl font-semibold"
               >
-                Show more teams
+                {t.more}
               </Button>
             ) : null}
           </>

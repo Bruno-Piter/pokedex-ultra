@@ -3,25 +3,27 @@
 import { AnimatePresence, motion } from "framer-motion";
 import { ChevronDown, UsersRound } from "lucide-react";
 import { useId, useState } from "react";
+import { getShownForm, LineupAvatar } from "@/features/champions/components/team-lineup";
 import type { ChampionsData, Team, TeamSet } from "@/lib/data/champions";
 import { ChampionsLink } from "@/features/champions/components/champions-link";
 import { ItemSprite } from "@/features/champions/components/item-sprite";
 import { MoveChip } from "@/features/champions/components/move-chip";
 import { PokemonAvatar } from "@/features/champions/components/pokemon-tile";
 import { openEntry } from "@/features/champions/state/entry-sheet";
-import { formatDate, formatPlacing } from "@/features/champions/utils/format";
 import { getNature } from "@/features/champions/utils/stats";
+import { defineText } from "@/lib/i18n/language";
+import { useFormat, useText } from "@/lib/i18n/use-language";
 import { cn } from "@/lib/utils";
+
+const TEXT = defineText({
+  en: { players: (count: string) => `${count} players` },
+  pt: { players: (count) => `${count} jogadores` },
+});
 
 const MEDALS: Record<number, string> = { 1: "#ffd43b", 2: "#ced6e6", 3: "#eea46c" };
 
-/** The form shown for a team member: its Mega Evolution when it holds the stone. */
-function shownForm(set: TeamSet, data: ChampionsData) {
-  return data.byId.get(set.mega ?? set.species) ?? data.byId.get(set.species);
-}
-
 function SetDetails({ set, data }: { set: TeamSet; data: ChampionsData }) {
-  const pokemon = shownForm(set, data);
+  const pokemon = getShownForm(set, data);
   if (!pokemon) return null;
   const item = set.item ? data.items.get(set.item) : undefined;
   const ability = set.ability ? data.abilities.get(set.ability) : undefined;
@@ -83,6 +85,8 @@ export function TeamCard({
   /** Species to point out. */
   highlight?: string;
 }) {
+  const t = useText(TEXT);
+  const format = useFormat();
   const [open, setOpen] = useState(false);
   const panelId = useId();
   const medal = MEDALS[team.placing];
@@ -104,7 +108,7 @@ export function TeamCard({
             )}
             style={medal ? { background: medal } : undefined}
           >
-            {formatPlacing(team.placing)}
+            {format.placing(team.placing)}
           </span>
           <span className="min-w-0 flex-1">
             <span className="flex items-baseline justify-between gap-2">
@@ -120,38 +124,24 @@ export function TeamCard({
               {team.tournament.name}
             </span>
             <span className="mt-0.5 flex items-center gap-1.5 text-[11px] text-muted-foreground">
-              {formatDate(team.tournament.date)}
+              {format.date(team.tournament.date)}
               <span aria-hidden>·</span>
               <UsersRound className="size-3" />
-              {team.tournament.players} players
+              {t.players(format.number(team.tournament.players))}
             </span>
           </span>
         </span>
 
         <span className="mt-3 flex items-center gap-1.5">
           <span className="grid min-w-0 flex-1 grid-cols-6 gap-1.5">
-            {team.sets.map((set) => {
-              const pokemon = shownForm(set, data);
-              if (!pokemon) return null;
-              return (
-                <span key={set.species} className="relative block" title={pokemon.name}>
-                  <PokemonAvatar
-                    pokemon={pokemon}
-                    className={cn(
-                      "aspect-square size-auto w-full max-w-16",
-                      highlight === set.species && "ring-3 ring-primary",
-                    )}
-                  />
-                  <span className="absolute -right-0.5 -bottom-1 flex size-5 items-center justify-center rounded-full bg-popover ring-1 ring-border">
-                    <ItemSprite
-                      item={set.item ? data.items.get(set.item) : undefined}
-                      className="size-4"
-                    />
-                  </span>
-                  <span className="sr-only">{pokemon.name}</span>
-                </span>
-              );
-            })}
+            {team.sets.map((set) => (
+              <LineupAvatar
+                key={set.species}
+                set={set}
+                data={data}
+                highlight={highlight === set.species}
+              />
+            ))}
           </span>
           <ChevronDown
             className={cn(

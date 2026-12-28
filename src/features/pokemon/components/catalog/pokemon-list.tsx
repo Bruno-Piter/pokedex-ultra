@@ -36,6 +36,7 @@ function filterSignature(filters: FilterState): string {
     filters.types,
     filters.generation,
     filters.showForms,
+    filters.favorites,
     filters.sort,
     filters.sortStats,
     filters.direction,

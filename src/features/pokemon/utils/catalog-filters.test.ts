@@ -148,3 +148,20 @@ describe("filterAndSortCatalog", () => {
     expect(desc[0]).toBe("squirtle");
   });
 });
+
+describe("favorites", () => {
+  const find = (overrides: Partial<FilterState>, favorites: number[]) =>
+    names(filterAndSortCatalog(list, filters({ favorites: true, ...overrides }), new Set(favorites)));
+
+  it("lists only the favorites, forms included even when they are hidden", () => {
+    expect(find({}, [6, 10034])).toEqual(["charizard", "charizard-mega-x"]);
+    expect(find({ showForms: false }, [6, 10034])).toEqual(["charizard", "charizard-mega-x"]);
+    expect(find({}, [])).toEqual([]);
+  });
+
+  it("works together with the other filters", () => {
+    expect(find({ types: ["fire"] }, [1, 4])).toEqual(["charmander"]);
+    expect(hasActiveFilters(filters({ favorites: true }))).toBe(true);
+    expect(countActiveFilters(filters({ favorites: true }))).toBe(0);
+  });
+});

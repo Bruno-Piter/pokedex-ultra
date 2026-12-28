@@ -1,9 +1,15 @@
 import { Medal, Percent, Trophy, UsersRound } from "lucide-react";
 import type { ChampionsData, ChampionsPokemon } from "@/lib/data/champions";
 import { TierBadge } from "@/features/champions/components/tier-badge";
-import { formatShare, formatWinRate } from "@/features/champions/utils/format";
 import { getPerformance } from "@/features/champions/utils/performance";
 import { Fact } from "@/features/pokemon/components/detail/quick-facts";
+import { defineText } from "@/lib/i18n/language";
+import { useFormat, useText } from "@/lib/i18n/use-language";
+
+const TEXT = defineText({
+  en: { usage: "Usage", winRate: "Win rate", teams: "Teams" },
+  pt: { usage: "Uso", winRate: "Vitórias", teams: "Times" },
+});
 
 /** Season results in four tiles, below the hero. */
 export function PerformanceFacts({
@@ -13,6 +19,8 @@ export function PerformanceFacts({
   data: ChampionsData;
   pokemon: ChampionsPokemon;
 }) {
+  const t = useText(TEXT);
+  const format = useFormat();
   const performance = getPerformance(data, pokemon);
   return (
     <div className="grid grid-cols-4 gap-2">
@@ -27,13 +35,17 @@ export function PerformanceFacts({
           )
         }
       />
-      <Fact icon={Percent} label="Usage" value={performance ? formatShare(performance.usage) : "—"} />
-      <Fact icon={Trophy} label="Win rate" value={formatWinRate(performance?.winRate ?? null)} />
       <Fact
-        icon={UsersRound}
-        label="Teams"
-        value={(performance?.count ?? 0).toLocaleString("en-US")}
+        icon={Percent}
+        label={t.usage}
+        value={performance ? format.share(performance.usage) : "—"}
       />
+      <Fact
+        icon={Trophy}
+        label={t.winRate}
+        value={format.winRate(performance?.winRate ?? null)}
+      />
+      <Fact icon={UsersRound} label={t.teams} value={format.number(performance?.count ?? 0)} />
     </div>
   );
 }

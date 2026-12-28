@@ -8,6 +8,8 @@
  *                              the list of version groups (games)
  *   public/data/voice.json     what the Pokédex says about each species, with
  *                              the version of the recording (data/voice/entries.json)
+ *   public/data/pt.json        move, item and ability descriptions in Portuguese,
+ *                              by their English text (data/i18n/pt.json)
  *   public/data/manifest.json  content hash used to version the URLs above
  *   public/data/champions/     copy of data/champions (scripts/champions/build.mjs)
  *
@@ -456,9 +458,19 @@ async function buildVoice() {
   );
 }
 
+async function buildTranslations() {
+  const translations = await readJson(path.join(ROOT, "data", "i18n", "pt.json"));
+  if (!translations) throw new Error("data/i18n/pt.json is missing or invalid");
+  return translations;
+}
+
 async function writeOutputs(pokeapiFiles, generatedAt) {
   await mkdir(OUT_DIR, { recursive: true });
-  const files = { ...pokeapiFiles, "voice.json": JSON.stringify(await buildVoice()) };
+  const files = {
+    ...pokeapiFiles,
+    "voice.json": JSON.stringify(await buildVoice()),
+    "pt.json": JSON.stringify(await buildTranslations()),
+  };
   const hash = createHash("sha1");
   for (const [name, contents] of Object.entries(files)) {
     await writeFile(path.join(OUT_DIR, name), contents);
@@ -482,7 +494,7 @@ async function main() {
 
   if (IF_MISSING && !FORCE) {
     const manifest = await readJson(path.join(OUT_DIR, "manifest.json"));
-    if (manifest?.schema === SCHEMA_VERSION && hasAll(OUT_DIR, [...DATA_FILES, "voice.json"])) {
+    if (manifest?.schema === SCHEMA_VERSION && hasAll(OUT_DIR, [...DATA_FILES, "voice.json", "pt.json"])) {
       console.log("Pokédex data already present (public/data) — skipping.");
       return;
     }

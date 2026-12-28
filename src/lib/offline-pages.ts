@@ -8,6 +8,7 @@ export const OFFLINE_PAGES = [
   "/champions/pokemon",
   "/champions/tier-list",
   "/champions/teams",
+  "/champions/teams/builder",
   "/champions/moves",
   "/champions/items",
   "/champions/abilities",

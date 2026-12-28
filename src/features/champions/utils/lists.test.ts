@@ -2,7 +2,6 @@ import { describe, expect, it } from "vitest";
 import { makeChampions } from "@/test/champions-fixtures";
 import { filterAbilities, filterItems, filterMoves, getItemKind } from "./data-lists";
 import { getBuilds } from "./form-builds";
-import { formatPlacing, formatShare, formatWinRate } from "./format";
 import { getHighlights } from "./highlights";
 import { DEFAULT_LIST_FILTERS, filterChampions, getListMetric, type ListFilters } from "./pokemon-list";
 import { getHiddenGems, groupByTier } from "./tiers";
@@ -51,9 +50,16 @@ describe("filterChampions", () => {
 describe("getListMetric", () => {
   it("shows what the list is sorted by", () => {
     const rillaboom = data.byId.get("rillaboom")!;
-    expect(getListMetric(data, rillaboom, "usage")).toEqual({ label: "Use", value: "50%" });
-    expect(getListMetric(data, rillaboom, "winRate")).toEqual({ label: "Win", value: "50.0%" });
-    expect(getListMetric(data, rillaboom, "attack")?.value).toBe("125");
+    expect(getListMetric(data, rillaboom, "usage", "en")).toEqual({ label: "Use", value: "50%" });
+    expect(getListMetric(data, rillaboom, "winRate", "en")).toEqual({
+      label: "Win",
+      value: "50.0%",
+    });
+    expect(getListMetric(data, rillaboom, "winRate", "pt")).toEqual({
+      label: "Vit.",
+      value: "50,0%",
+    });
+    expect(getListMetric(data, rillaboom, "attack", "en")?.value).toBe("125");
   });
 });
 
@@ -117,22 +123,5 @@ describe("move, item and ability lists", () => {
   it("sorts abilities by usage or name", () => {
     expect(ids(filterAbilities(data, { search: "", sort: "usage" }))[0]).toBe("grassysurge");
     expect(ids(filterAbilities(data, { search: "", sort: "name" }))[0]).toBe("blaze");
-  });
-});
-
-describe("formatting", () => {
-  it("shows one decimal only where it matters", () => {
-    expect(formatShare(0.574)).toBe("57%");
-    expect(formatShare(0.0634)).toBe("6.3%");
-    expect(formatShare(0.04)).toBe("4%");
-    expect(formatShare(0.0004)).toBe("<0.1%");
-    expect(formatWinRate(0.5)).toBe("50.0%");
-    expect(formatWinRate(null)).toBe("—");
-  });
-
-  it("writes ordinals", () => {
-    expect([1, 2, 3, 4, 11, 12, 13, 21, 112].map(formatPlacing)).toEqual([
-      "1st", "2nd", "3rd", "4th", "11th", "12th", "13th", "21st", "112th",
-    ]);
   });
 });

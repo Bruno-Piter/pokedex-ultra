@@ -68,6 +68,25 @@ describe("formatEvolutionDetail", () => {
   });
 });
 
+describe("evolutions in Portuguese", () => {
+  it("translates the method and keeps the names of the games", () => {
+    const pt = { language: "pt" } as const;
+    expect(getEvolutionLabel([detail({ trigger: "level-up", min_level: 36 })], pt)).toBe("Nv. 36");
+    expect(
+      getEvolutionLabel([detail({ trigger: "trade", held_item: named("kings-rock") })], pt),
+    ).toBe("Troca · Segurando King's Rock");
+  });
+
+  it("reaches every branch of the tree", () => {
+    const chain = link("eevee", 133, [], [
+      link("vaporeon", 134, [detail({ trigger: "use-item", item: named("water-stone") })]),
+    ]);
+    const catalog = makeCatalog([{ id: 133, name: "eevee" }, { id: 134, name: "vaporeon" }]);
+    const { root } = buildEvolutionTree(chain, catalog, { language: "pt" });
+    expect(root.children[0].conditions).toEqual(["Usar Water Stone"]);
+  });
+});
+
 describe("buildEvolutionTree", () => {
   const catalog = makeCatalog([
     { id: 25, name: "pikachu" },

@@ -3,8 +3,22 @@
 import { ChevronDown } from "lucide-react";
 import { motion } from "framer-motion";
 import { useState, type ReactNode } from "react";
-import { formatShare } from "@/features/champions/utils/format";
+import { defineText } from "@/lib/i18n/language";
+import { useFormat, useText } from "@/lib/i18n/use-language";
 import { cn } from "@/lib/utils";
+
+const TEXT = defineText({
+  en: {
+    empty: "Not enough data yet.",
+    less: "Show less",
+    all: (count: number) => `Show all ${count}`,
+  },
+  pt: {
+    empty: "Ainda não há dados suficientes.",
+    less: "Mostrar menos",
+    all: (count) => `Mostrar todos (${count})`,
+  },
+});
 
 export type UsageRow = {
   key: string;
@@ -25,9 +39,11 @@ type UsageListProps = {
 };
 
 /** "Most common" list: name, share of teams and a bar. */
-export function UsageList({ rows, initial = 6, empty = "Not enough data yet." }: UsageListProps) {
+export function UsageList({ rows, initial = 6, empty }: UsageListProps) {
+  const t = useText(TEXT);
+  const format = useFormat();
   const [expanded, setExpanded] = useState(false);
-  if (rows.length === 0) return <p className="text-sm text-muted-foreground">{empty}</p>;
+  if (rows.length === 0) return <p className="text-sm text-muted-foreground">{empty ?? t.empty}</p>;
 
   const visible = expanded ? rows : rows.slice(0, initial);
   return (
@@ -45,7 +61,7 @@ export function UsageList({ rows, initial = 6, empty = "Not enough data yet." }:
                   ) : null}
                 </span>
                 <span className="font-heading text-sm font-bold tabular-nums">
-                  {formatShare(row.share)}
+                  {format.share(row.share)}
                 </span>
               </span>
               <span className="mt-1.5 block h-1.5 overflow-hidden rounded-full bg-muted">
@@ -91,7 +107,7 @@ export function UsageList({ rows, initial = 6, empty = "Not enough data yet." }:
           aria-expanded={expanded}
           className="mt-1 flex h-9 w-full items-center justify-center gap-1 rounded-xl text-xs font-bold text-primary transition-colors hover:bg-primary/10"
         >
-          {expanded ? "Show less" : `Show all ${rows.length}`}
+          {expanded ? t.less : t.all(rows.length)}
           <ChevronDown className={cn("size-3.5 transition-transform", expanded && "rotate-180")} />
         </button>
       ) : null}

@@ -9,11 +9,20 @@ import {
   STAT_LABELS,
   STAT_ORDER,
 } from "@/features/pokemon/utils/stats-calculator";
+import { defineText } from "@/lib/i18n/language";
+import { useText } from "@/lib/i18n/use-language";
 
-const GRID = "grid grid-cols-[4rem_2.5rem_minmax(0,1fr)] items-center gap-3";
+const TEXT = defineText({
+  en: { elite: "Elite", strong: "Strong", average: "Average", developing: "Developing" },
+  pt: { elite: "Elite", strong: "Forte", average: "Mediano", developing: "Em formação" },
+});
+
+const GRID = "grid grid-cols-[4.75rem_2.5rem_minmax(0,1fr)] items-center gap-3";
 
 /** Base stats as animated bars, colored by how good each value is. */
 export function StatBars({ stats, bst }: { stats: Record<StatName, number>; bst: number }) {
+  const t = useText(TEXT);
+  const labels = useText(STAT_LABELS);
   return (
     <div className="space-y-2.5">
       {STAT_ORDER.map((stat, index) => {
@@ -21,7 +30,7 @@ export function StatBars({ stats, bst }: { stats: Record<StatName, number>; bst:
         const color = `var(--stat-bar-${getStatTier(value)})`;
         return (
           <div key={stat} className={GRID}>
-            <span className="text-sm font-medium text-muted-foreground">{STAT_LABELS[stat]}</span>
+            <span className="text-sm font-medium text-muted-foreground">{labels[stat]}</span>
             <AnimatedNumber
               value={value}
               from={0}
@@ -51,7 +60,7 @@ export function StatBars({ stats, bst }: { stats: Record<StatName, number>; bst:
           className="text-right font-heading text-[15px] font-black tabular-nums"
         />
         <span className="text-xs font-semibold" style={{ color: getStatValueColor(bst, true) }}>
-          {bst >= 600 ? "Elite" : bst >= 500 ? "Strong" : bst >= 400 ? "Average" : "Developing"}
+          {bst >= 600 ? t.elite : bst >= 500 ? t.strong : bst >= 400 ? t.average : t.developing}
         </span>
       </div>
     </div>

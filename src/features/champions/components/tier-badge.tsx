@@ -1,6 +1,19 @@
 import { ArrowDownRight, ArrowUpRight } from "lucide-react";
 import type { Tier } from "@/lib/data/champions";
+import { defineText } from "@/lib/i18n/language";
+import { useFormat, useText } from "@/lib/i18n/use-language";
 import { cn } from "@/lib/utils";
+
+const TEXT = defineText({
+  en: {
+    up: (points: string) => `Up ${points} points this season`,
+    down: (points: string) => `Down ${points} points this season`,
+  },
+  pt: {
+    up: (points) => `Subiu ${points} pontos nesta temporada`,
+    down: (points) => `Caiu ${points} pontos nesta temporada`,
+  },
+});
 
 const SIZES = {
   sm: "size-6 rounded-lg text-[13px]",
@@ -38,10 +51,13 @@ export function TierBadge({
 
 /** Usage change along the season, in percentage points. Small changes are hidden. */
 export function Trend({ value, className }: { value: number; className?: string }) {
+  const t = useText(TEXT);
+  const format = useFormat();
   const points = value * 100;
   if (Math.abs(points) < 0.5) return null;
   const up = points > 0;
   const Icon = up ? ArrowUpRight : ArrowDownRight;
+  const amount = format.decimal(Math.abs(points));
   return (
     <span
       className={cn(
@@ -49,10 +65,10 @@ export function Trend({ value, className }: { value: number; className?: string 
         up ? "text-success" : "text-destructive",
         className,
       )}
-      title={`${up ? "Up" : "Down"} ${Math.abs(points).toFixed(1)} points this season`}
+      title={up ? t.up(amount) : t.down(amount)}
     >
       <Icon className="size-3.5" strokeWidth={2.75} />
-      {Math.abs(points).toFixed(1)}
+      {amount}
     </span>
   );
 }

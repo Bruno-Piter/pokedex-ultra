@@ -77,11 +77,11 @@ export function setCatalogFilters(
   emit();
 }
 
-/** Clears the panel filters; `includeSearch` also clears the search box. */
-export function resetCatalogFilters({ includeSearch = false } = {}) {
+/** Clears the panel filters; `everything` also clears the search box and the favorites button. */
+export function resetCatalogFilters({ everything = false } = {}) {
   setCatalogFilters((filters) => ({
     ...DEFAULT_FILTERS,
-    search: includeSearch ? "" : filters.search,
+    ...(everything ? null : { search: filters.search, favorites: filters.favorites }),
   }));
 }
 

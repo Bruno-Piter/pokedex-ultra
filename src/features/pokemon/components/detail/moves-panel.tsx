@@ -15,13 +15,15 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { useGameText } from "@/features/pokemon/hooks/use-game-text";
+import { matchesTypeName } from "@/features/pokemon/utils/type-names";
 import { normalizeSearchText } from "@/lib/data/catalog";
 import type { PokemonDetail } from "@/features/pokemon/api/pokemon.api";
 import { useMovesIndex } from "@/features/pokemon/hooks/use-catalog";
 import { useLearnsetSource } from "@/features/pokemon/hooks/use-pokemon-detail";
 import {
-  CATEGORY_OPTIONS,
   DamageClassTag,
+  useCategoryOptions,
   type CategoryFilter,
 } from "@/features/pokemon/components/damage-class";
 import { TypeBadge } from "@/features/pokemon/components/type-badge";
@@ -30,11 +32,65 @@ import {
   formatLearnLevel,
   formatMoveValue,
   groupLearnedMoves,
+  MOVE_SECTIONS,
   type LearnedMove,
   type MoveSection,
 } from "@/features/pokemon/utils/move-groups";
 import { getGameOptions, pickDefaultGame } from "@/features/pokemon/utils/version-group";
+import { defineText } from "@/lib/i18n/language";
+import { useText } from "@/lib/i18n/use-language";
 import { cn } from "@/lib/utils";
+
+const TEXT = defineText({
+  en: {
+    noDescription: "No description available.",
+    priority: "Priority",
+    level: "Lv.",
+    move: "Move",
+    type: "Type",
+    category: "Category",
+    power: "Pwr",
+    accuracy: "Acc",
+    loading: "Loading moves",
+    error: "Couldn't load the moves",
+    dataError: "Couldn't load move data",
+    noData: "No move data yet",
+    noDataHint: (name: string) => `PokéAPI doesn't list any moves for ${name}.`,
+    game: "Game",
+    count: (count: number) => `${count} moves`,
+    placeholder: "Search moves or types…",
+    search: "Search moves",
+    shared: (name: string) => `This form shares its moves with ${name}.`,
+    noMatch: "No matching moves",
+    noMatchHint: "Try another search, category or game.",
+    note: (game: string) =>
+      `Power, accuracy and PP as in ${game}. Tap a move to see what it does.`,
+  },
+  pt: {
+    noDescription: "Sem descrição disponível.",
+    priority: "Prioridade",
+    level: "Nv.",
+    move: "Golpe",
+    type: "Tipo",
+    category: "Categoria",
+    power: "Poder",
+    accuracy: "Prec.",
+    loading: "Carregando golpes",
+    error: "Não foi possível carregar os golpes",
+    dataError: "Não foi possível carregar os dados dos golpes",
+    noData: "Ainda não há golpes",
+    noDataHint: (name) => `A PokéAPI não lista nenhum golpe de ${name}.`,
+    game: "Jogo",
+    count: (count) => `${count} golpes`,
+    placeholder: "Buscar golpes ou tipos…",
+    search: "Buscar golpes",
+    shared: (name) => `Esta forma usa os mesmos golpes de ${name}.`,
+    noMatch: "Nenhum golpe encontrado",
+    noMatchHint: "Tente outra busca, categoria ou jogo.",
+    note: (game) =>
+      `Poder, precisão e PP como em ${game}. Toque em um golpe para ver o que ele faz.`,
+  },
+});
 
 const ROW_GRID =
   "grid grid-cols-[2.75rem_minmax(0,1fr)_auto] items-center gap-x-3 md:grid-cols-[3.25rem_minmax(0,1.6fr)_5rem_6.25rem_2.75rem_2.75rem_2.25rem_1rem]";
@@ -56,6 +112,7 @@ function MoveRow({
   onToggle: () => void;
   animationDelay: number | null;
 }) {
+  const t = useText(TEXT);
   const type = move.stats?.type ?? move.info?.type ?? "normal";
   const panelId = useId();
 
@@ -134,10 +191,10 @@ function MoveRow({
             <div className="mx-3 mb-3 flex gap-2.5 rounded-2xl bg-muted/50 p-3 text-sm md:mx-4">
               <Info className="mt-0.5 size-4 shrink-0 text-primary" />
               <div className="space-y-1">
-                <p className="text-pretty">{move.effect ?? "No description available."}</p>
+                <p className="text-pretty">{move.effect ?? t.noDescription}</p>
                 {move.info && move.info.priority !== 0 ? (
                   <p className="text-xs font-semibold text-primary">
-                    Priority {move.info.priority > 0 ? `+${move.info.priority}` : move.info.priority}
+                    {t.priority} {move.info.priority > 0 ? `+${move.info.priority}` : move.info.priority}
                   </p>
                 ) : null}
               </div>
@@ -160,8 +217,10 @@ function SectionBlock({
   onToggleMove: (key: string) => void;
   startIndex: number;
 }) {
+  const t = useText(TEXT);
+  const { title, description } = useText(MOVE_SECTIONS)[section.id];
   const [open, setOpen] = useState(true);
-  const lastColumn = section.id === "level-up" ? "Lv." : section.id === "machine" ? "TM" : "";
+  const lastColumn = section.id === "level-up" ? t.level : section.id === "machine" ? "TM" : "";
 
   return (
     <section className="overflow-hidden rounded-2xl ring-1 ring-border/60">
@@ -172,12 +231,12 @@ function SectionBlock({
         className="flex w-full items-center justify-between gap-2 bg-muted/50 px-4 py-3 text-left transition-colors hover:bg-muted/70"
       >
         <span>
-          <span className="font-heading text-sm font-bold">{section.title}</span>
+          <span className="font-heading text-sm font-bold">{title}</span>
           <span className="ml-2 rounded-full bg-background/70 px-2 py-0.5 text-[11px] font-semibold text-muted-foreground tabular-nums">
             {section.moves.length}
           </span>
-          {section.description ? (
-            <span className="mt-0.5 block text-[11px] text-muted-foreground">{section.description}</span>
+          {description ? (
+            <span className="mt-0.5 block text-[11px] text-muted-foreground">{description}</span>
           ) : null}
         </span>
         <ChevronDown
@@ -201,11 +260,11 @@ function SectionBlock({
               )}
             >
               <span>{lastColumn}</span>
-              <span>Move</span>
-              <span>Type</span>
-              <span>Category</span>
-              <span className="text-center">Pwr</span>
-              <span className="text-center">Acc</span>
+              <span>{t.move}</span>
+              <span>{t.type}</span>
+              <span>{t.category}</span>
+              <span className="text-center">{t.power}</span>
+              <span className="text-center">{t.accuracy}</span>
               <span className="text-center">PP</span>
               <span />
             </div>
@@ -228,8 +287,9 @@ function SectionBlock({
 }
 
 function MovesSkeleton() {
+  const t = useText(TEXT);
   return (
-    <div className="space-y-3" aria-busy aria-label="Loading moves">
+    <div className="space-y-3" aria-busy aria-label={t.loading}>
       <div className="flex gap-2">
         <Skeleton className="h-10 w-48 rounded-xl" />
         <Skeleton className="h-10 flex-1 rounded-xl" />
@@ -249,6 +309,9 @@ type MovesPanelProps = {
 };
 
 export function MovesPanel({ pokemon, displayName, base }: MovesPanelProps) {
+  const t = useText(TEXT);
+  const categoryOptions = useCategoryOptions();
+  const translate = useGameText();
   const movesIndex = useMovesIndex();
   const learnset = useLearnsetSource(pokemon.data, base?.id);
   const [gameId, setGameId] = useState<string | null>(null);
@@ -266,9 +329,9 @@ export function MovesPanel({ pokemon, displayName, base }: MovesPanelProps) {
   const learned = useMemo(
     () =>
       learnset.moves && movesIndex.data && game
-        ? collectLearnedMoves(learnset.moves, game, movesIndex.data)
+        ? collectLearnedMoves(learnset.moves, game, movesIndex.data, translate)
         : [],
-    [learnset.moves, movesIndex.data, game],
+    [learnset.moves, movesIndex.data, game, translate],
   );
 
   const sections = useMemo(() => {
@@ -278,7 +341,7 @@ export function MovesPanel({ pokemon, displayName, base }: MovesPanelProps) {
         (category === "all" || move.damageClass === category) &&
         (!search ||
           normalizeSearchText(move.label).includes(search) ||
-          (move.stats?.type ?? "").includes(search)),
+          matchesTypeName(move.stats?.type ?? "", search)),
     );
     return groupLearnedMoves(filtered);
   }, [learned, query, category]);
@@ -288,7 +351,7 @@ export function MovesPanel({ pokemon, displayName, base }: MovesPanelProps) {
   if (pokemon.isError || (learnset.fromBase && learnset.baseQuery.isError)) {
     return (
       <ErrorState
-        title="Couldn't load the moves"
+        title={t.error}
         onRetry={() => {
           void pokemon.refetch();
           if (learnset.fromBase) void learnset.baseQuery.refetch();
@@ -300,7 +363,7 @@ export function MovesPanel({ pokemon, displayName, base }: MovesPanelProps) {
   if (movesIndex.isError) {
     return (
       <ErrorState
-        title="Couldn't load move data"
+        title={t.dataError}
         onRetry={() => void movesIndex.refetch()}
         retrying={movesIndex.isFetching}
       />
@@ -312,8 +375,8 @@ export function MovesPanel({ pokemon, displayName, base }: MovesPanelProps) {
   if (!game) {
     return (
       <EmptyState
-        title="No move data yet"
-        description={`PokéAPI doesn't list any moves for ${displayName}.`}
+        title={t.noData}
+        description={t.noDataHint(displayName)}
       />
     );
   }
@@ -337,7 +400,7 @@ export function MovesPanel({ pokemon, displayName, base }: MovesPanelProps) {
             }}
             items={games.map((option) => ({ value: option.id, label: option.label }))}
           >
-            <SelectTrigger className="h-10 w-full rounded-xl bg-background/60 px-3 sm:w-64" aria-label="Game">
+            <SelectTrigger className="h-10 w-full rounded-xl bg-background/60 px-3 sm:w-64" aria-label={t.game}>
               <SelectValue />
             </SelectTrigger>
             <SelectContent className="rounded-xl">
@@ -346,7 +409,7 @@ export function MovesPanel({ pokemon, displayName, base }: MovesPanelProps) {
                   <span className="flex w-full items-center justify-between gap-3">
                     {option.label}
                     <span className="text-[11px] text-muted-foreground tabular-nums">
-                      {option.moveCount} moves
+                      {t.count(option.moveCount)}
                     </span>
                   </span>
                 </SelectItem>
@@ -359,8 +422,8 @@ export function MovesPanel({ pokemon, displayName, base }: MovesPanelProps) {
             <input
               value={query}
               onChange={(event) => setQuery(event.target.value)}
-              placeholder="Search moves or types…"
-              aria-label="Search moves"
+              placeholder={t.placeholder}
+              aria-label={t.search}
               autoComplete="off"
               spellCheck={false}
               className="h-10 w-full rounded-xl border border-border/70 bg-background/60 pr-3 pl-9 text-sm outline-none transition-[border-color,box-shadow] focus:border-primary/60 focus:ring-4 focus:ring-primary/15"
@@ -369,8 +432,8 @@ export function MovesPanel({ pokemon, displayName, base }: MovesPanelProps) {
         </div>
 
         <Segmented
-          label="Category"
-          options={CATEGORY_OPTIONS}
+          label={t.category}
+          options={categoryOptions}
           value={category}
           onChange={setCategory}
         />
@@ -378,15 +441,15 @@ export function MovesPanel({ pokemon, displayName, base }: MovesPanelProps) {
         {learnset.fromBase && base ? (
           <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
             <Info className="size-3.5" />
-            This form shares its moves with {base.displayName}.
+            {t.shared(base.displayName)}
           </p>
         ) : null}
       </div>
 
       {sections.length === 0 ? (
         <EmptyState
-          title="No matching moves"
-          description="Try another search, category or game."
+          title={t.noMatch}
+          description={t.noMatchHint}
         />
       ) : (
         <div key={`${game.id}:${category}`} className="space-y-3">
@@ -400,7 +463,7 @@ export function MovesPanel({ pokemon, displayName, base }: MovesPanelProps) {
             />
           ))}
           <p className="px-1 text-[11px] text-muted-foreground">
-            Power, accuracy and PP as in {game.label}. Tap a move to see what it does.
+            {t.note(game.label)}
           </p>
         </div>
       )}

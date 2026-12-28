@@ -96,6 +96,10 @@ html[data-launch="closing"] .dex-move {
   white-space: nowrap;
   opacity: 0;
 }
+html:lang(en) .dex-hint :lang(pt),
+html:lang(pt) .dex-hint :lang(en) {
+  display: none;
+}
 html[data-dex="sinnoh"] {
   --hint: #46557a;
 }

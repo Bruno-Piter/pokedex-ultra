@@ -1,12 +1,18 @@
+"use client";
+
 import { Skeleton } from "@/components/ui/skeleton";
+import { useText } from "@/lib/i18n/use-language";
+
+const LABEL = { en: "Loading Pokémon", pt: "Carregando Pokémon" };
 
 /** Placeholder with the shape of DetailLayout (route loading state and Suspense fallback). */
 export function DetailSkeleton({ tabs = 4 }: { tabs?: number }) {
+  const label = useText(LABEL);
   return (
     <main
       className="mx-auto w-full max-w-[88rem] lg:px-safe lg:pt-5 lg:pb-[calc(3.5rem+var(--dock-h))]"
       aria-busy
-      aria-label="Loading Pokémon"
+      aria-label={label}
     >
       <Skeleton className="mb-4 hidden h-10 w-24 rounded-xl lg:block" />
       <div className="lg:grid lg:grid-cols-[25rem_minmax(0,1fr)] lg:items-start lg:gap-6">

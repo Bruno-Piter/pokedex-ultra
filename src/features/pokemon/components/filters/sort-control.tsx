@@ -10,15 +10,36 @@ import {
   STAT_COLORS,
   STAT_SHORT_LABELS,
 } from "@/features/pokemon/utils/stats-calculator";
+import { defineText } from "@/lib/i18n/language";
+import { useText } from "@/lib/i18n/use-language";
 import { cn } from "@/lib/utils";
 
-const SORT_FIELDS: { value: SortField; label: string }[] = [
-  { value: "id", label: "No." },
-  { value: "name", label: "Name" },
-  { value: "height", label: "Height" },
-  { value: "weight", label: "Weight" },
-  { value: "stats", label: "Stats" },
-];
+const TEXT = defineText({
+  en: {
+    fields: { id: "No.", name: "Name", height: "Height", weight: "Weight", stats: "Stats" },
+    sortBy: "Sort by",
+    order: "Order",
+    highToLow: "High → Low",
+    lowToHigh: "Low → High",
+    reverse: (order: string) => `Order: ${order}. Click to reverse.`,
+    byAverage: "Sorting by the average of the selected stats.",
+    pickMore: "Pick more stats to sort by their average.",
+    byTotal: "No stat picked: sorting by base stat total (BST).",
+  },
+  pt: {
+    fields: { id: "Nº", name: "Nome", height: "Altura", weight: "Peso", stats: "Atrib." },
+    sortBy: "Ordenar por",
+    order: "Ordem",
+    highToLow: "Maior → Menor",
+    lowToHigh: "Menor → Maior",
+    reverse: (order) => `Ordem: ${order}. Clique para inverter.`,
+    byAverage: "Ordenando pela média dos atributos escolhidos.",
+    pickMore: "Escolha mais atributos para ordenar pela média deles.",
+    byTotal: "Nenhum atributo escolhido: ordenando pelo total.",
+  },
+});
+
+const SORT_FIELDS: SortField[] = ["id", "name", "height", "weight", "stats"];
 
 type SortControlProps = {
   filters: FilterState;
@@ -26,6 +47,8 @@ type SortControlProps = {
 };
 
 export function SortControl({ filters, onChange }: SortControlProps) {
+  const t = useText(TEXT);
+  const statLabels = useText(STAT_SHORT_LABELS);
   const descending = filters.direction === "desc";
   const directionLabel =
     filters.sort === "name"
@@ -33,8 +56,8 @@ export function SortControl({ filters, onChange }: SortControlProps) {
         ? "Z → A"
         : "A → Z"
       : descending
-        ? "High → Low"
-        : "Low → High";
+        ? t.highToLow
+        : t.lowToHigh;
 
   const toggleStat = (stat: StatFilterStat) => {
     const next = filters.sortStats.includes(stat)
@@ -46,8 +69,8 @@ export function SortControl({ filters, onChange }: SortControlProps) {
   return (
     <div className="space-y-2.5">
       <Segmented
-        label="Sort by"
-        options={SORT_FIELDS}
+        label={t.sortBy}
+        options={SORT_FIELDS.map((value) => ({ value, label: t.fields[value] }))}
         value={filters.sort}
         onChange={(sort) =>
           onChange({
@@ -62,9 +85,9 @@ export function SortControl({ filters, onChange }: SortControlProps) {
         type="button"
         onClick={() => onChange({ direction: descending ? "asc" : "desc" })}
         className="flex h-10 w-full items-center justify-between rounded-xl border border-border/70 bg-background/50 px-3 text-sm font-medium transition-colors hover:bg-muted/60"
-        aria-label={`Order: ${directionLabel}. Click to reverse.`}
+        aria-label={t.reverse(directionLabel)}
       >
-        <span className="text-muted-foreground">Order</span>
+        <span className="text-muted-foreground">{t.order}</span>
         <span className="flex items-center gap-2">
           {directionLabel}
           <motion.span
@@ -112,17 +135,17 @@ export function SortControl({ filters, onChange }: SortControlProps) {
                       : undefined
                   }
                 >
-                  {STAT_SHORT_LABELS[stat]}
+                  {statLabels[stat]}
                 </motion.button>
               );
             })}
           </div>
           <p className="pt-2 text-[11px] text-muted-foreground">
             {filters.sortStats.length > 1
-              ? "Sorting by the average of the selected stats."
+              ? t.byAverage
               : filters.sortStats.length === 1
-                ? "Pick more stats to sort by their average."
-                : "No stat picked: sorting by base stat total (BST)."}
+                ? t.pickMore
+                : t.byTotal}
           </p>
         </motion.div>
       ) : null}

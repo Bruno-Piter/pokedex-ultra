@@ -3,6 +3,7 @@
 import { Sparkle } from "lucide-react";
 import { useLinkStatus } from "next/link";
 import { memo, ViewTransition, type CSSProperties, type ReactNode } from "react";
+import { FavoriteMark } from "@/features/pokemon/components/favorite";
 import type { CatalogPokemon } from "@/lib/data/catalog";
 import type { StatFilterStat } from "@/features/pokemon/types";
 import { PokemonArtwork } from "@/features/pokemon/components/pokemon-artwork";
@@ -10,7 +11,19 @@ import { PokemonLink } from "@/features/pokemon/components/pokemon-link";
 import { TypeIcon } from "@/features/pokemon/components/type-icon";
 import { formatDexNumber, getPokemonTypeColors } from "@/features/pokemon/utils/format";
 import { STAT_SHORT_LABELS } from "@/features/pokemon/utils/stats-calculator";
+import { defineText } from "@/lib/i18n/language";
+import { useText } from "@/lib/i18n/use-language";
 import { cn } from "@/lib/utils";
+
+const TEXT = defineText({
+  en: { average: "Avg" },
+  pt: { average: "Média" },
+});
+
+export const SPECIAL_LABELS = defineText({
+  en: { legendary: "Legendary", mythical: "Mythical" },
+  pt: { legendary: "Lendário", mythical: "Mítico" },
+});
 
 /** Glow around the card while its page is loading. */
 export function PendingGlow() {
@@ -25,17 +38,19 @@ export function PendingGlow() {
 }
 
 /** The number worth showing: BST, or the stat(s) the list is sorted by. */
-export function getHighlightedStat(
+export function useHighlightedStat(
   pokemon: Pick<CatalogPokemon, "stats" | "bst">,
   highlighted: readonly StatFilterStat[],
 ): { label: string; value: number; isTotal: boolean } {
+  const t = useText(TEXT);
+  const statLabels = useText(STAT_SHORT_LABELS);
   const stats = highlighted.length > 0 ? highlighted : (["bst"] as const);
   const total = stats.reduce(
     (sum, stat) => sum + (stat === "bst" ? pokemon.bst : pokemon.stats[stat]),
     0,
   );
   return {
-    label: stats.length > 1 ? "Avg" : STAT_SHORT_LABELS[stats[0]],
+    label: stats.length > 1 ? t.average : statLabels[stats[0]],
     value: Math.round(total / stats.length),
     isTotal: stats.length === 1 && stats[0] === "bst",
   };
@@ -136,8 +151,9 @@ export const PokemonCard = memo(function PokemonCard({
   highlightedStats,
   enterDelay,
 }: PokemonCardProps) {
-  const stat = getHighlightedStat(pokemon, highlightedStats);
-  const special = pokemon.mythical ? "Mythical" : pokemon.legendary ? "Legendary" : null;
+  const labels = useText(SPECIAL_LABELS);
+  const stat = useHighlightedStat(pokemon, highlightedStats);
+  const special = pokemon.mythical ? labels.mythical : pokemon.legendary ? labels.legendary : null;
 
   return (
     <TypeCard
@@ -146,14 +162,20 @@ export const PokemonCard = memo(function PokemonCard({
       name={pokemon.displayName}
       enterDelay={enterDelay}
       corner={
-        special ? (
-          <span
-            title={special}
-            className="flex size-5.5 items-center justify-center rounded-full bg-amber-300 text-amber-950 shadow-[0_0_14px_rgb(252_211_77/0.7)]"
-          >
-            <Sparkle className="size-3.5 fill-current" />
-          </span>
-        ) : null
+        <span className="flex items-center gap-1">
+          <FavoriteMark
+            id={pokemon.id}
+            className="size-5.5 rounded-full bg-black/50 p-1 text-[#ff7d95]"
+          />
+          {special ? (
+            <span
+              title={special}
+              className="flex size-5.5 items-center justify-center rounded-full bg-amber-300 text-amber-950 shadow-[0_0_14px_rgb(252_211_77/0.7)]"
+            >
+              <Sparkle className="size-3.5 fill-current" />
+            </span>
+          ) : null}
+        </span>
       }
       metric={<CardMetric label={stat.label} value={stat.value} />}
       link={

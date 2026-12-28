@@ -2,11 +2,13 @@
 
 import { useId, useRef, type ComponentType } from "react";
 import { SlidingMarker } from "@/components/ui/sliding-marker";
+import type { Localized } from "@/lib/i18n/language";
+import { useLanguage } from "@/lib/i18n/use-language";
 import { cn } from "@/lib/utils";
 
 export type TabItem<T extends string> = {
   id: T;
-  label: string;
+  label: Localized<string>;
   icon: ComponentType<{ className?: string }>;
 };
 
@@ -24,7 +26,7 @@ export const TAB_BAR_CLASS =
 
 export function tabClass(active: boolean) {
   return cn(
-    "relative flex h-12 flex-col items-center justify-center gap-1 rounded-xl text-[11px] leading-none font-semibold transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring sm:h-11 sm:flex-row sm:gap-2 sm:text-sm",
+    "relative flex h-12 flex-col items-center justify-center gap-1 rounded-xl text-[11px] leading-none font-semibold tracking-tight transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring sm:h-11 sm:flex-row sm:gap-2 sm:text-sm sm:tracking-normal",
     active ? "text-primary-foreground" : "text-muted-foreground hover:text-foreground",
   );
 }
@@ -42,6 +44,7 @@ export function TabPill({ bar }: { bar: string }) {
 /** Accessible tabs with a sliding highlight (arrow keys, Home and End work). */
 export function TabBar<T extends string>({ tabs, value, onChange, label, panelId }: TabBarProps<T>) {
   const bar = useId();
+  const [language] = useLanguage();
   const refs = useRef(new Map<T, HTMLButtonElement>());
 
   const onKeyDown = (event: React.KeyboardEvent) => {
@@ -86,7 +89,7 @@ export function TabBar<T extends string>({ tabs, value, onChange, label, panelId
           >
             {active ? <TabPill bar={bar} /> : null}
             <Icon className="relative size-4" />
-            <span className="relative">{text}</span>
+            <span className="relative">{text[language]}</span>
           </button>
         );
       })}

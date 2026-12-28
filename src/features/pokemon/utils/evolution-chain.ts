@@ -4,7 +4,7 @@ import { extractIdFromUrl } from "@/lib/pokeapi/client";
 import {
   formatEvolutionConditions,
   getCurrentEvolutionDetails,
-  type NameResolvers,
+  type EvolutionLabels,
 } from "@/features/pokemon/utils/evolution-format";
 import { titleCase } from "@/features/pokemon/utils/format";
 
@@ -57,12 +57,12 @@ const FORM_KIND_ORDER: Record<FormKind, number> = {
 export function buildEvolutionTree(
   chain: ChainLink,
   catalog: Catalog,
-  names: NameResolvers = {},
+  labels: EvolutionLabels = {},
 ): EvolutionTree {
-  const resolvers: NameResolvers = {
-    move: names.move,
+  const resolvers: EvolutionLabels = {
+    ...labels,
     pokemon: (slug) =>
-      catalog.byName.get(slug)?.displayName ?? names.pokemon?.(slug) ?? titleCase(slug),
+      catalog.byName.get(slug)?.displayName ?? labels.pokemon?.(slug) ?? titleCase(slug),
   };
   const shown = new Set<number>();
   const speciesInChain = new Set<number>();

@@ -3,11 +3,31 @@
 import { AnimatePresence, motion, type PanInfo } from "framer-motion";
 import { ChevronLeft, ChevronRight, Sparkles } from "lucide-react";
 import { useState, ViewTransition, type ReactNode } from "react";
+import { FavoriteButton } from "@/features/pokemon/components/favorite";
 import { ListenButton, VoiceCaption } from "@/features/pokemon/components/listen";
 import { PokemonArtwork } from "@/features/pokemon/components/pokemon-artwork";
 import { TypeBadge } from "@/features/pokemon/components/type-badge";
 import { formatDexNumber } from "@/features/pokemon/utils/format";
+import { defineText } from "@/lib/i18n/language";
+import { useText } from "@/lib/i18n/use-language";
 import { cn } from "@/lib/utils";
+
+const TEXT = defineText({
+  en: {
+    showRegular: "Show regular colors",
+    showShiny: "Show shiny colors",
+    shiny: (name: string) => `Shiny ${name}`,
+    previous: (name: string) => `Previous: ${name}`,
+    next: (name: string) => `Next: ${name}`,
+  },
+  pt: {
+    showRegular: "Mostrar cores normais",
+    showShiny: "Mostrar cores shiny",
+    shiny: (name) => `${name} shiny`,
+    previous: (name) => `Anterior: ${name}`,
+    next: (name) => `Próximo: ${name}`,
+  },
+});
 
 const SPARKS = Array.from({ length: 12 }, (_, index) => {
   const angle = (index / 12) * Math.PI * 2;
@@ -42,13 +62,14 @@ function SparkleBurst() {
 }
 
 function ShinyToggle({ shiny, onToggle }: { shiny: boolean; onToggle: () => void }) {
+  const t = useText(TEXT);
   return (
     <motion.button
       type="button"
       whileTap={{ scale: 0.88 }}
       onClick={onToggle}
       aria-pressed={shiny}
-      title={shiny ? "Show regular colors" : "Show shiny colors"}
+      title={shiny ? t.showRegular : t.showShiny}
       className={cn(
         "flex h-9 items-center gap-1.5 rounded-full px-3 text-xs font-bold transition-colors outline-none focus-visible:ring-3 focus-visible:ring-white",
         shiny
@@ -119,6 +140,7 @@ export function PokemonHero({
   children,
   navigation,
 }: PokemonHeroProps) {
+  const t = useText(TEXT);
   const number = formatDexNumber(species);
   const [shiny, setShiny] = useState(false);
   const [burst, setBurst] = useState(0);
@@ -158,10 +180,10 @@ export function PokemonHero({
 
       <div className="relative">
         {navigation?.prev ? (
-          <EdgeArrow side="left" label={`Previous: ${navigation.prev.name}`} onClick={() => navigation.go(-1)} />
+          <EdgeArrow side="left" label={t.previous(navigation.prev.name)} onClick={() => navigation.go(-1)} />
         ) : null}
         {navigation?.next ? (
-          <EdgeArrow side="right" label={`Next: ${navigation.next.name}`} onClick={() => navigation.go(1)} />
+          <EdgeArrow side="right" label={t.next(navigation.next.name)} onClick={() => navigation.go(1)} />
         ) : null}
 
         <div className="relative mx-auto -mt-1 aspect-square w-[min(66vw,17.5rem)] lg:mt-1 lg:w-[19.5rem]">
@@ -191,7 +213,7 @@ export function PokemonHero({
                     >
                       <PokemonArtwork
                         id={id}
-                        alt={shiny ? `Shiny ${name}` : name}
+                        alt={shiny ? t.shiny(name) : name}
                         flags={sprites}
                         shiny={shiny}
                         sizes="(min-width: 1024px) 312px, 280px"
@@ -205,6 +227,11 @@ export function PokemonHero({
             </div>
           </motion.div>
           <AnimatePresence>{burst > 0 && shiny ? <SparkleBurst key={burst} /> : null}</AnimatePresence>
+          <FavoriteButton
+            id={id}
+            name={name}
+            className="absolute bottom-0 -left-[13%] z-10 lg:-left-1"
+          />
           <ListenButton
             species={species}
             name={name}

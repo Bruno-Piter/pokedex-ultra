@@ -44,7 +44,7 @@ describe("battle effects", () => {
     for (const { effects } of EFFECT_GROUPS) {
       for (const { name, sources } of effects) {
         for (const [kind, id] of sources ?? []) {
-          expect(tables[kind].has(id), `${name}: ${kind} ${id}`).toBe(true);
+          expect(tables[kind].has(id), `${name.en}: ${kind} ${id}`).toBe(true);
         }
       }
     }

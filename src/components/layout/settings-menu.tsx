@@ -1,7 +1,7 @@
 "use client";
 
 import { Popover } from "@base-ui/react/popover";
-import { Check, Palette, Volume2, VolumeX } from "lucide-react";
+import { Check, Settings, Volume2, VolumeX } from "lucide-react";
 import { useState, type ReactNode } from "react";
 import { DexIcon } from "@/components/brand/dex-icon";
 import { Segmented, type SegmentedOption } from "@/components/ui/segmented";
@@ -9,19 +9,48 @@ import { useCloseOnBack } from "@/hooks/use-close-on-back";
 import { useMounted } from "@/hooks/use-mounted";
 import { useSound, type SoundMode } from "@/hooks/use-sound";
 import { useThemeSwitch } from "@/hooks/use-theme-switch";
+import { defineText, LANGUAGES, type Language } from "@/lib/i18n/language";
+import { useLanguage, useText } from "@/lib/i18n/use-language";
 import { THEMES, type Theme } from "@/lib/theme";
 import { cn } from "@/lib/utils";
 import { useArtworkMode, type ArtworkMode } from "@/providers/artwork-provider";
 
-const ARTWORK_OPTIONS: SegmentedOption<ArtworkMode>[] = [
-  { value: "official", label: "Artwork" },
-  { value: "pixel", label: "Pixel art" },
-];
+const TEXT = defineText({
+  en: {
+    title: "Settings",
+    theme: "Theme",
+    themeNote: "Opens with a tap",
+    language: "Language",
+    sprites: "Sprites",
+    spriteStyle: "Sprite style",
+    artwork: "Artwork",
+    pixelArt: "Pixel art",
+    sound: "Sound",
+    openingSound: "Opening sound",
+    soundOn: "Opening sound on",
+    soundOff: "Opening sound off",
+  },
+  pt: {
+    title: "Configurações",
+    theme: "Tema",
+    themeNote: "Abre com um toque",
+    language: "Idioma",
+    sprites: "Imagens",
+    spriteStyle: "Estilo das imagens",
+    artwork: "Arte oficial",
+    pixelArt: "Pixel art",
+    sound: "Som",
+    openingSound: "Som de abertura",
+    soundOn: "Som de abertura ligado",
+    soundOff: "Som de abertura desligado",
+  },
+});
 
-const SOUND_OPTIONS: SegmentedOption<SoundMode>[] = [
-  { value: "on", label: <Volume2 className="size-4" />, ariaLabel: "Opening sound on" },
-  { value: "off", label: <VolumeX className="size-4" />, ariaLabel: "Opening sound off" },
-];
+/** Each language is written in itself, so it can be found from any other. */
+const LANGUAGE_OPTIONS = Object.entries(LANGUAGES).map(([value, { label, tag }]) => ({
+  value: value as Language,
+  label: <span lang={tag}>{label}</span>,
+}));
 
 function ThemeOption({
   theme,
@@ -67,12 +96,23 @@ function GroupTitle({ children, note }: { children: ReactNode; note?: string }) 
   );
 }
 
-export function AppearanceMenu() {
+export function SettingsMenu() {
+  const t = useText(TEXT);
   const [open, setOpen] = useState(false);
   const mounted = useMounted();
   const { theme, switchTheme } = useThemeSwitch();
   const { mode, setMode } = useArtworkMode();
   const [sound, setSound] = useSound();
+  const [language, setLanguage] = useLanguage();
+
+  const artworkOptions: SegmentedOption<ArtworkMode>[] = [
+    { value: "official", label: t.artwork },
+    { value: "pixel", label: t.pixelArt },
+  ];
+  const soundOptions: SegmentedOption<SoundMode>[] = [
+    { value: "on", label: <Volume2 className="size-4" />, ariaLabel: t.soundOn },
+    { value: "off", label: <VolumeX className="size-4" />, ariaLabel: t.soundOff },
+  ];
 
   useCloseOnBack(open, () => setOpen(false));
 
@@ -80,17 +120,17 @@ export function AppearanceMenu() {
     <Popover.Root open={open} onOpenChange={setOpen}>
       <Popover.Trigger
         className="flex size-10 items-center justify-center rounded-xl text-muted-foreground transition-colors outline-none hover:bg-muted hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring data-[popup-open]:bg-muted data-[popup-open]:text-foreground"
-        aria-label="Appearance"
-        title="Appearance"
+        aria-label={t.title}
+        title={t.title}
       >
-        <Palette className="size-5" />
+        <Settings className="size-5" />
       </Popover.Trigger>
       <Popover.Portal>
         <Popover.Positioner sideOffset={8} align="end" className="z-[110] outline-none">
           <Popover.Popup className="max-h-[var(--available-height)] w-[min(21rem,calc(100vw-1.5rem))] origin-[var(--transform-origin)] overflow-y-auto overscroll-contain rounded-3xl border border-border bg-popover p-4 text-popover-foreground shadow-2xl outline-none transition-[transform,opacity] duration-200 ease-[var(--ease-out-expo)] data-[ending-style]:scale-95 data-[ending-style]:opacity-0 data-[starting-style]:scale-95 data-[starting-style]:opacity-0">
-            <Popover.Title className="sr-only">Appearance</Popover.Title>
-            <div role="radiogroup" aria-label="Theme">
-              <GroupTitle note="Opens with a tap">Pokédex</GroupTitle>
+            <Popover.Title className="sr-only">{t.title}</Popover.Title>
+            <div role="radiogroup" aria-label={t.theme}>
+              <GroupTitle note={t.themeNote}>Pokédex</GroupTitle>
               <div className="mt-2.5 grid grid-cols-4 gap-2">
                 {THEMES.map((option) => (
                   <ThemeOption
@@ -106,22 +146,33 @@ export function AppearanceMenu() {
               </div>
             </div>
 
+            <div className="mt-4">
+              <GroupTitle>{t.language}</GroupTitle>
+              <Segmented
+                label={t.language}
+                options={LANGUAGE_OPTIONS}
+                value={language}
+                onChange={setLanguage}
+                className="mt-2.5"
+              />
+            </div>
+
             <div className="mt-4 grid grid-cols-[1fr_6.5rem] gap-3">
               <div>
-                <GroupTitle>Sprites</GroupTitle>
+                <GroupTitle>{t.sprites}</GroupTitle>
                 <Segmented
-                  label="Sprite style"
-                  options={ARTWORK_OPTIONS}
+                  label={t.spriteStyle}
+                  options={artworkOptions}
                   value={mounted ? mode : "official"}
                   onChange={setMode}
                   className="mt-2.5"
                 />
               </div>
               <div>
-                <GroupTitle>Sound</GroupTitle>
+                <GroupTitle>{t.sound}</GroupTitle>
                 <Segmented
-                  label="Opening sound"
-                  options={SOUND_OPTIONS}
+                  label={t.openingSound}
+                  options={soundOptions}
                   value={sound}
                   onChange={setSound}
                   className="mt-2.5"

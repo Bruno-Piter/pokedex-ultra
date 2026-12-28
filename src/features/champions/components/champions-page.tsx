@@ -11,8 +11,34 @@ import { BATTLE_DATA_SITE } from "@/lib/data/battle-data";
 import type { ChampionsData } from "@/lib/data/champions";
 import { EntrySheet } from "@/features/champions/components/entry-sheet";
 import { useChampions } from "@/features/champions/hooks/use-champions";
-import { formatDate } from "@/features/champions/utils/format";
+import { defineText } from "@/lib/i18n/language";
+import { useFormat, usePageTitle, useText } from "@/lib/i18n/use-language";
 import { cn } from "@/lib/utils";
+
+const TEXT = defineText({
+  en: {
+    results: "Tournament results from",
+    battleData: "Battle data provided by",
+    gameData: "Game data from",
+    and: "and",
+    updated: (date: string) => `Updated ${date}.`,
+    unofficial:
+      "Unofficial fan project, not affiliated with Nintendo, Game Freak, Creatures or The Pokémon Company.",
+    error: "Couldn't load the Champions data",
+    loading: "Loading",
+  },
+  pt: {
+    results: "Resultados de torneios:",
+    battleData: "Dados de batalha fornecidos por",
+    gameData: "Dados do jogo:",
+    and: "e",
+    updated: (date) => `Atualizado em ${date}.`,
+    unofficial:
+      "Projeto de fã, não oficial, sem ligação com Nintendo, Game Freak, Creatures ou The Pokémon Company.",
+    error: "Não foi possível carregar os dados do Champions",
+    loading: "Carregando",
+  },
+});
 
 function SourceLink({ href, children }: { href: string; children: ReactNode }) {
   return (
@@ -29,25 +55,31 @@ function SourceLink({ href, children }: { href: string; children: ReactNode }) {
 
 /** Where the numbers come from. Battle Data requires the credit wherever it is used. */
 export function ChampionsCredits({ data }: { data?: ChampionsData }) {
+  const t = useText(TEXT);
+  const format = useFormat();
   return (
     <footer className="mt-10 space-y-1.5 border-t border-border pt-5 text-xs leading-relaxed text-muted-foreground">
       <p>
-        Tournament results from <SourceLink href="https://play.limitlesstcg.com">Limitless</SourceLink>.
-        Battle data provided by{" "}
-        <SourceLink href={BATTLE_DATA_SITE}>Pokémon Champions Battle Data</SourceLink>. Game data
-        from <SourceLink href="https://pokemonshowdown.com">Pokémon Showdown</SourceLink> and{" "}
+        {t.results} <SourceLink href="https://play.limitlesstcg.com">Limitless</SourceLink>.{" "}
+        {t.battleData}{" "}
+        <SourceLink href={BATTLE_DATA_SITE}>Pokémon Champions Battle Data</SourceLink>.{" "}
+        {t.gameData}{" "}
+        <SourceLink href="https://pokemonshowdown.com">Pokémon Showdown</SourceLink> {t.and}{" "}
         <SourceLink href="https://pokeapi.co">PokéAPI</SourceLink>.
       </p>
       <p>
-        {data ? `Updated ${formatDate(data.source.generatedAt, true)}. ` : null}
-        Unofficial fan project, not affiliated with Nintendo, Game Freak, Creatures or The Pokémon
-        Company.
+        {data ? `${t.updated(format.date(data.source.generatedAt, true))} ` : null}
+        {t.unofficial}
       </p>
     </footer>
   );
 }
 
 type ChampionsPageProps = {
+  /** Browser tab title. */
+  tabTitle: string;
+  /** For screens below another: phones get a back button in the header. */
+  back?: { title: string; onBack: () => void };
   /** Search field, shown in the header. */
   search?: ReactNode;
   /** Page heading; leave it out when the content brings its own <h1>. */
@@ -64,6 +96,8 @@ type ChampionsPageProps = {
 
 /** Frame of the Champions screens: header, title, loading and error states, credits. */
 export function ChampionsPage({
+  tabTitle,
+  back,
   search,
   title,
   description,
@@ -73,11 +107,13 @@ export function ChampionsPage({
   children,
   className,
 }: ChampionsPageProps) {
+  const t = useText(TEXT);
+  usePageTitle(tabTitle);
   const { data, isError, isFetching, refetch } = useChampions();
 
   return (
     <>
-      <Header search={search} />
+      <Header search={search} page={back} />
       <main
         className={cn(
           "mx-auto w-full max-w-7xl px-safe pt-2 pb-dock lg:pt-6",
@@ -105,13 +141,13 @@ export function ChampionsPage({
           children(data)
         ) : isError ? (
           <ErrorState
-            title="Couldn't load the Champions data"
+            title={t.error}
             onRetry={() => void refetch()}
             retrying={isFetching}
           />
         ) : (
           (skeleton ?? (
-            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3" aria-busy aria-label="Loading">
+            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3" aria-busy aria-label={t.loading}>
               {Array.from({ length: 9 }).map((_, index) => (
                 <Skeleton
                   key={index}

@@ -7,6 +7,7 @@ import { ErrorState } from "@/components/feedback/error-state";
 import { Button } from "@/components/ui/button";
 import { Segmented } from "@/components/ui/segmented";
 import { Skeleton } from "@/components/ui/skeleton";
+import { MyTeams } from "@/features/champions/components/teams/my-teams";
 import { useUrlChoice } from "@/hooks/use-url-choice";
 import type { ChampionsData, ChampionsPokemon } from "@/lib/data/champions";
 import { ChampionsPage } from "@/features/champions/components/champions-page";
@@ -20,21 +21,63 @@ import {
   showMoreTeams,
   useVisibleTeams,
 } from "@/features/champions/state/teams-view";
+import { defineText } from "@/lib/i18n/language";
+import { useText } from "@/lib/i18n/use-language";
 
-type View = "teams" | "duos" | "trios";
+const TEXT = defineText({
+  en: {
+    tabTitle: "Champions Teams",
+    title: "Teams",
+    view: "View",
+    views: { teams: "Top teams", duos: "Duos", trios: "Trios", mine: "My teams" },
+    teamsNote: (tournaments: number) =>
+      `The best results of ${tournaments} tournaments. Tap a team to see every set.`,
+    coresNote: "Pokémon that win the most when they play together.",
+    mineNote: "Teams you built, saved on this device.",
+    loading: "Loading teams",
+    error: "Couldn't load the teams",
+    more: "Show more teams",
+    nothing: "Nothing found",
+    nothingHint: (name: string) => `${name} isn't in any of the season's best results.`,
+    filter: "With a Pokémon",
+    clearFilter: (name: string) => `Stop filtering by ${name}`,
+    filterTitle: "Teams with…",
+    filterHint: "Pick a Pokémon to see who it wins with.",
+    unused: "No tournament team used it.",
+  },
+  pt: {
+    tabTitle: "Times do Champions",
+    title: "Times",
+    view: "Ver",
+    views: { teams: "Melhores", duos: "Duplas", trios: "Trios", mine: "Meus times" },
+    teamsNote: (tournaments) =>
+      `Os melhores resultados de ${tournaments} torneios. Toque em um time para ver os detalhes.`,
+    coresNote: "Os Pokémon que mais vencem quando jogam juntos.",
+    mineNote: "Times que você montou, salvos neste aparelho.",
+    loading: "Carregando times",
+    error: "Não foi possível carregar os times",
+    more: "Mostrar mais times",
+    nothing: "Nada encontrado",
+    nothingHint: (name) => `${name} não aparece em nenhum dos melhores resultados da temporada.`,
+    filter: "Com um Pokémon",
+    clearFilter: (name) => `Parar de filtrar por ${name}`,
+    filterTitle: "Times com…",
+    filterHint: "Escolha um Pokémon para ver com quem ele vence.",
+    unused: "Nenhum time de torneio usou.",
+  },
+});
 
-const VIEWS: View[] = ["teams", "duos", "trios"];
-const VIEW_OPTIONS: { value: View; label: string }[] = [
-  { value: "teams", label: "Top teams" },
-  { value: "duos", label: "Duos" },
-  { value: "trios", label: "Trios" },
-];
+type ResultsView = "teams" | "duos" | "trios";
+type View = ResultsView | "mine";
+
+const VIEWS: View[] = ["teams", "duos", "trios", "mine"];
 
 const CARD_GRID = "grid items-start gap-3 lg:grid-cols-2 xl:grid-cols-3";
 
 function TeamsSkeleton() {
+  const t = useText(TEXT);
   return (
-    <div className={CARD_GRID} aria-busy aria-label="Loading teams">
+    <div className={CARD_GRID} aria-busy aria-label={t.loading}>
       {Array.from({ length: 9 }).map((_, index) => (
         <Skeleton
           key={index}
@@ -47,15 +90,17 @@ function TeamsSkeleton() {
 }
 
 function NoResults({ pokemon }: { pokemon: ChampionsPokemon | undefined }) {
+  const t = useText(TEXT);
   return (
     <EmptyState
-      title="Nothing found"
-      description={`${pokemon?.name ?? "It"} isn't in any of the season's best results.`}
+      title={t.nothing}
+      description={pokemon ? t.nothingHint(pokemon.name) : undefined}
     />
   );
 }
 
 function TeamList({ data, pokemon }: { data: ChampionsData; pokemon?: ChampionsPokemon }) {
+  const t = useText(TEXT);
   const teams = useChampionsTeams();
   const visible = useVisibleTeams();
   const results = useMemo(
@@ -69,7 +114,7 @@ function TeamList({ data, pokemon }: { data: ChampionsData; pokemon?: ChampionsP
   if (teams.isError) {
     return (
       <ErrorState
-        title="Couldn't load the teams"
+        title={t.error}
         onRetry={() => void teams.refetch()}
         retrying={teams.isFetching}
       />
@@ -90,7 +135,7 @@ function TeamList({ data, pokemon }: { data: ChampionsData; pokemon?: ChampionsP
           onClick={() => showMoreTeams(visible)}
           className="mt-4 h-12 w-full rounded-2xl font-semibold"
         >
-          Show more teams
+          {t.more}
         </Button>
       ) : null}
     </>
@@ -126,6 +171,7 @@ function PokemonFilter({
   pokemon?: ChampionsPokemon;
   onChange: (id: string) => void;
 }) {
+  const t = useText(TEXT);
   const [open, setOpen] = useState(false);
   return (
     <>
@@ -142,7 +188,7 @@ function PokemonFilter({
           <button
             type="button"
             onClick={() => onChange("")}
-            aria-label={`Stop filtering by ${pokemon.name}`}
+            aria-label={t.clearFilter(pokemon.name)}
             className="flex size-11 items-center justify-center rounded-r-2xl text-muted-foreground outline-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring"
           >
             <X className="size-4" />
@@ -155,15 +201,24 @@ function PokemonFilter({
           className="flex h-11 items-center gap-1.5 rounded-2xl border border-input bg-card/80 pr-4 pl-3 text-sm font-semibold transition-[background-color,scale] outline-none hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring active:scale-97"
         >
           <Plus className="size-4 text-primary" />
-          With a Pokémon
+          {t.filter}
         </button>
       )}
-      <PokemonPicker data={data} open={open} onOpenChange={setOpen} onPick={onChange} />
+      <PokemonPicker
+        data={data}
+        open={open}
+        onOpenChange={setOpen}
+        onPick={({ id }) => onChange(id)}
+        usedOnly
+        title={t.filterTitle}
+        description={t.filterHint}
+        empty={t.unused}
+      />
     </>
   );
 }
 
-function Teams({ data, view }: { data: ChampionsData; view: View }) {
+function Results({ data, view }: { data: ChampionsData; view: ResultsView }) {
   const species = useMemo(() => [...data.usage.keys()], [data]);
   const [selected, setSelected] = useUrlChoice<string>("with", species, "");
   const pokemon = data.byId.get(selected);
@@ -192,27 +247,31 @@ function Teams({ data, view }: { data: ChampionsData; view: View }) {
 }
 
 export function TeamsView() {
+  const t = useText(TEXT);
   const [view, setView] = useUrlChoice<View>("view", VIEWS, "teams");
   return (
     <ChampionsPage
-      title="Teams"
+      tabTitle={t.tabTitle}
+      title={t.title}
       description={(data) =>
         view === "teams"
-          ? `The best results of ${data.totals.tournaments} tournaments. Tap a team to see every set.`
-          : "Pokémon that win the most when they play together."
+          ? t.teamsNote(data.totals.tournaments)
+          : view === "mine"
+            ? t.mineNote
+            : t.coresNote
       }
       toolbar={
         <Segmented
-          label="View"
-          options={VIEW_OPTIONS}
+          label={t.view}
+          options={VIEWS.map((value) => ({ value, label: t.views[value] }))}
           value={view}
           onChange={setView}
-          className="mb-3 lg:max-w-md"
+          className="mb-3 lg:max-w-lg"
         />
       }
       skeleton={<TeamsSkeleton />}
     >
-      {(data) => <Teams data={data} view={view} />}
+      {(data) => (view === "mine" ? <MyTeams data={data} /> : <Results data={data} view={view} />)}
     </ChampionsPage>
   );
 }

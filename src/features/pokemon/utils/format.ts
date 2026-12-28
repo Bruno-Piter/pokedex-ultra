@@ -1,3 +1,6 @@
+import { getFormat } from "@/lib/i18n/format";
+import type { Language } from "@/lib/i18n/language";
+
 export const POKEMON_TYPES = [
   "normal",
   "fire",
@@ -126,13 +129,15 @@ export function titleCase(slug: string): string {
     .join(" ");
 }
 
-export function formatWeight(weight: number): string {
-  return `${(weight / 10).toFixed(1)} kg`;
+export function formatWeight(weight: number, language: Language): string {
+  return `${getFormat(language).decimal(weight / 10)} kg`;
 }
 
-export function formatHeight(height: number): string {
-  return `${(height / 10).toFixed(1)} m`;
+export function formatHeight(height: number, language: Language): string {
+  return `${getFormat(language).decimal(height / 10)} m`;
 }
+
+const GENDERLESS = { en: "Genderless", pt: "Sem gênero" };
 
 /** Female share in % (gender_rate is in eighths), or null when genderless. */
 export function getFemaleRatio(genderRate: number): number | null {
@@ -140,10 +145,11 @@ export function getFemaleRatio(genderRate: number): number | null {
   return (genderRate / 8) * 100;
 }
 
-export function formatGenderRate(genderRate: number): string {
+export function formatGenderRate(genderRate: number, language: Language): string {
   const female = getFemaleRatio(genderRate);
-  if (female === null) return "Genderless";
-  return `${(100 - female).toFixed(1).replace(/\.0$/, "")}% ♂ · ${female.toFixed(1).replace(/\.0$/, "")}% ♀`;
+  if (female === null) return GENDERLESS[language];
+  const { compact } = getFormat(language);
+  return `${compact(100 - female)}% ♂ · ${compact(female)}% ♀`;
 }
 
 /** Chance of catching with a Poké Ball at full HP (Gen 5+ approximation). */
@@ -152,20 +158,21 @@ export function getCatchChance(captureRate: number): number {
 }
 
 export const GENERATION_RANGES = [
-  { gen: 1, label: "Generation I", short: "I", region: "Kanto" },
-  { gen: 2, label: "Generation II", short: "II", region: "Johto" },
-  { gen: 3, label: "Generation III", short: "III", region: "Hoenn" },
-  { gen: 4, label: "Generation IV", short: "IV", region: "Sinnoh" },
-  { gen: 5, label: "Generation V", short: "V", region: "Unova" },
-  { gen: 6, label: "Generation VI", short: "VI", region: "Kalos" },
-  { gen: 7, label: "Generation VII", short: "VII", region: "Alola" },
-  { gen: 8, label: "Generation VIII", short: "VIII", region: "Galar" },
-  { gen: 9, label: "Generation IX", short: "IX", region: "Paldea" },
+  { gen: 1, short: "I", region: "Kanto" },
+  { gen: 2, short: "II", region: "Johto" },
+  { gen: 3, short: "III", region: "Hoenn" },
+  { gen: 4, short: "IV", region: "Sinnoh" },
+  { gen: 5, short: "V", region: "Unova" },
+  { gen: 6, short: "VI", region: "Kalos" },
+  { gen: 7, short: "VII", region: "Alola" },
+  { gen: 8, short: "VIII", region: "Galar" },
+  { gen: 9, short: "IX", region: "Paldea" },
 ] as const;
 
-export function getGenerationLabel(generation: number): string {
-  return (
-    GENERATION_RANGES.find((range) => range.gen === generation)?.label ??
-    `Generation ${generation}`
-  );
+const GENERATION = { en: "Generation", pt: "Geração" };
+
+/** "Generation IV" */
+export function getGenerationLabel(generation: number, language: Language): string {
+  const range = GENERATION_RANGES.find(({ gen }) => gen === generation);
+  return `${GENERATION[language]} ${range?.short ?? generation}`;
 }

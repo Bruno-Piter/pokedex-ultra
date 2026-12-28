@@ -1,5 +1,6 @@
 import { queryOptions } from "@tanstack/react-query";
 import { fetchCatalog } from "@/lib/data/catalog";
+import { fetchGameText } from "@/lib/data/game-text";
 import { fetchMovesIndex } from "@/lib/data/moves";
 import { fetchVoiceEntries } from "@/lib/data/voice";
 import {
@@ -10,13 +11,14 @@ import {
 
 /**
  * Query definitions shared by hooks, prefetching and `ensureQueryData`.
- * Static data (catalog, moves, voice) never goes stale; PokéAPI resources are
+ * Static data (catalog, moves, voice, translations) never goes stale; PokéAPI resources are
  * effectively immutable too, so nothing refetches in the background.
  */
 export const queryKeys = {
   catalog: ["data", "catalog"] as const,
   movesIndex: ["data", "moves"] as const,
   voice: ["data", "voice"] as const,
+  gameText: ["data", "pt"] as const,
   pokemon: (idOrName: string | number) =>
     ["pokeapi", "pokemon", String(idOrName).toLowerCase()] as const,
   species: (id: number) => ["pokeapi", "species", id] as const,
@@ -48,6 +50,16 @@ export function voiceQuery() {
   return queryOptions({
     queryKey: queryKeys.voice,
     queryFn: ({ signal }) => fetchVoiceEntries(signal),
+    staleTime: Infinity,
+    gcTime: Infinity,
+    structuralSharing: false,
+  });
+}
+
+export function gameTextQuery() {
+  return queryOptions({
+    queryKey: queryKeys.gameText,
+    queryFn: ({ signal }) => fetchGameText(signal),
     staleTime: Infinity,
     gcTime: Infinity,
     structuralSharing: false,

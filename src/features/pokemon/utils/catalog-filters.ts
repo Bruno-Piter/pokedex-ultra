@@ -12,6 +12,8 @@ export type FilterState = {
   generation: number | null;
   /** Alternate forms (Megas, regional forms…) are listed next to their species. */
   showForms: boolean;
+  /** Only the favorites. It has a button of its own, outside the panel. */
+  favorites: boolean;
   sort: SortField;
   /** Stats averaged when `sort` is "stats". */
   sortStats: StatFilterStat[];
@@ -25,6 +27,7 @@ export const DEFAULT_FILTERS: FilterState = {
   types: [],
   generation: null,
   showForms: true,
+  favorites: false,
   sort: "id",
   sortStats: [],
   direction: "asc",
@@ -35,7 +38,7 @@ export function isSortActive(filters: FilterState): boolean {
   return filters.sort !== "id" || filters.direction !== "asc";
 }
 
-/** Number of filters set in the panel (search is counted separately). */
+/** Number of filters set in the panel (search and favorites are apart from it). */
 export function countActiveFilters(filters: FilterState): number {
   return (
     filters.types.length +
@@ -47,7 +50,7 @@ export function countActiveFilters(filters: FilterState): number {
 }
 
 export function hasActiveFilters(filters: FilterState): boolean {
-  return countActiveFilters(filters) > 0 || filters.search.trim() !== "";
+  return countActiveFilters(filters) > 0 || filters.favorites || filters.search.trim() !== "";
 }
 
 /**
@@ -113,11 +116,18 @@ export function sortCatalog(list: CatalogPokemon[], filters: FilterState): Catal
   });
 }
 
-export function filterCatalog(list: CatalogPokemon[], filters: FilterState): CatalogPokemon[] {
+const NO_FAVORITES: ReadonlySet<number> = new Set();
+
+export function filterCatalog(
+  list: CatalogPokemon[],
+  filters: FilterState,
+  favorites: ReadonlySet<number> = NO_FAVORITES,
+): CatalogPokemon[] {
   const search = filters.search.trim();
   return list.filter(
     (pokemon) =>
-      (filters.showForms || pokemon.isDefault) &&
+      // A favorite form shows up even with the other forms hidden.
+      (filters.favorites ? favorites.has(pokemon.id) : filters.showForms || pokemon.isDefault) &&
       (!filters.generation || pokemon.generation === filters.generation) &&
       filters.types.every((type) => pokemon.types.includes(type)) &&
       filters.moves.every((move) => pokemon.moves.has(move)) &&
@@ -128,8 +138,9 @@ export function filterCatalog(list: CatalogPokemon[], filters: FilterState): Cat
 export function filterAndSortCatalog(
   list: CatalogPokemon[],
   filters: FilterState,
+  favorites?: ReadonlySet<number>,
 ): CatalogPokemon[] {
-  return sortCatalog(filterCatalog(list, filters), filters);
+  return sortCatalog(filterCatalog(list, filters, favorites), filters);
 }
 
 export function isStatHighlighted(stat: StatFilterStat, filters: FilterState): boolean {

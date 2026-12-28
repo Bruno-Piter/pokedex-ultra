@@ -1,5 +1,6 @@
 "use client";
 
+import { useGameText } from "@/features/pokemon/hooks/use-game-text";
 import type { ChampionsAbility, ChampionsData } from "@/lib/data/champions";
 import { DataPage } from "@/features/champions/components/data/data-page";
 import { PokemonAvatar } from "@/features/champions/components/pokemon-tile";
@@ -7,11 +8,33 @@ import { SortSelect } from "@/features/champions/components/sort-select";
 import { abilitiesView } from "@/features/champions/state/data-lists";
 import { openEntry } from "@/features/champions/state/entry-sheet";
 import { filterAbilities, type AbilitySort } from "@/features/champions/utils/data-lists";
+import { defineText } from "@/lib/i18n/language";
+import { useText } from "@/lib/i18n/use-language";
 
-const SORTS: { value: AbilitySort; label: string }[] = [
-  { value: "usage", label: "Most used" },
-  { value: "name", label: "Name" },
-];
+const TEXT = defineText({
+  en: {
+    page: {
+      tabTitle: "Champions Abilities",
+      heading: "Abilities in Pokémon Champions",
+      noun: "abilities",
+      search: "Search abilities",
+      empty: "No abilities found",
+    },
+    mostUsed: "Most used",
+    name: "Name",
+  },
+  pt: {
+    page: {
+      tabTitle: "Habilidades do Champions",
+      heading: "Habilidades no Pokémon Champions",
+      noun: "habilidades",
+      search: "Buscar habilidades",
+      empty: "Nenhuma habilidade encontrada",
+    },
+    mostUsed: "Mais usadas",
+    name: "Nome",
+  },
+});
 
 const SHOWN_USERS = 3;
 
@@ -27,6 +50,7 @@ function getUsers(ability: ChampionsAbility, data: ChampionsData) {
 }
 
 function AbilityRow({ ability, data }: { ability: ChampionsAbility; data: ChampionsData }) {
+  const translate = useGameText();
   return (
     <button
       type="button"
@@ -36,7 +60,7 @@ function AbilityRow({ ability, data }: { ability: ChampionsAbility; data: Champi
       <span className="min-w-0 flex-1">
         <span className="block truncate text-sm font-bold">{ability.name}</span>
         <span className="mt-0.5 line-clamp-2 text-xs leading-snug text-muted-foreground">
-          {ability.description}
+          {translate(ability.description)}
         </span>
       </span>
       <span className="flex shrink-0 -space-x-2.5">
@@ -53,17 +77,21 @@ function AbilityRow({ ability, data }: { ability: ChampionsAbility; data: Champi
 }
 
 export function AbilitiesView() {
+  const t = useText(TEXT);
   const filters = abilitiesView.use();
+  const sorts: { value: AbilitySort; label: string }[] = [
+    { value: "usage", label: t.mostUsed },
+    { value: "name", label: t.name },
+  ];
   return (
     <DataPage
-      title="Abilities"
-      noun="abilities"
+      text={t.page}
       search={filters.search}
       onSearch={(search) => abilitiesView.set({ search })}
       onReset={abilitiesView.reset}
       sort={
         <SortSelect
-          options={SORTS}
+          options={sorts}
           value={filters.sort}
           onChange={(sort) => abilitiesView.set({ sort })}
         />

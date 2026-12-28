@@ -12,8 +12,42 @@ import { ChampionsPage, SectionTitle } from "@/features/champions/components/cha
 import { PokemonTile } from "@/features/champions/components/pokemon-tile";
 import { tierColor } from "@/features/champions/components/tier-badge";
 import { TierRow } from "@/features/champions/components/tiers/tier-row";
-import { formatWinRate } from "@/features/champions/utils/format";
 import { getHiddenGems, groupByTier } from "@/features/champions/utils/tiers";
+import { defineText } from "@/lib/i18n/language";
+import { useFormat, useText } from "@/lib/i18n/use-language";
+
+const TEXT = defineText({
+  en: {
+    tabTitle: "Champions Tier List",
+    format: "Format",
+    descriptions: {
+      doubles: "Tournament win rate of the Pokémon on at least 6% of teams.",
+      megas: "Tournament win rate of the Mega Evolutions on at least 1% of teams.",
+      singles: "Most used in Ranked Singles, in order. The game doesn't share win rates.",
+    },
+    gems: "Rare but winning",
+    gemsNote: "On fewer than 6% of teams, with the best results of the rest.",
+    loading: "Loading tiers",
+    error: "Couldn't load the Singles ranking",
+    errorHint:
+      "It comes live from Pokémon Champions Battle Data. Check your connection and try again.",
+  },
+  pt: {
+    tabTitle: "Tier List do Champions",
+    format: "Formato",
+    descriptions: {
+      doubles: "Vitórias em torneios dos Pokémon presentes em pelo menos 6% dos times.",
+      megas: "Vitórias em torneios das Megaevoluções presentes em pelo menos 1% dos times.",
+      singles: "Os mais usados nas ranqueadas Singles, em ordem. O jogo não divulga as vitórias.",
+    },
+    gems: "Raros, mas vencem",
+    gemsNote: "Em menos de 6% dos times, com os melhores resultados entre os demais.",
+    loading: "Carregando tiers",
+    error: "Não foi possível carregar o ranking de Singles",
+    errorHint:
+      "Ele vem ao vivo do Pokémon Champions Battle Data. Confira sua conexão e tente de novo.",
+  },
+});
 
 type Format = "doubles" | "megas" | "singles";
 
@@ -24,12 +58,6 @@ const FORMAT_OPTIONS: { value: Format; label: string }[] = [
   { value: "singles", label: "Singles" },
 ];
 
-const DESCRIPTIONS: Record<Format, string> = {
-  doubles: "Tournament win rate of the Pokémon on at least 6% of teams.",
-  megas: "Tournament win rate of the Mega Evolutions on at least 1% of teams.",
-  singles: "Most used in Ranked Singles, in order. The game doesn't share win rates.",
-};
-
 /** Ladder positions grouped like tiers. */
 const LADDER_GROUPS = [
   { from: 1, to: 10, tier: "S" },
@@ -39,8 +67,9 @@ const LADDER_GROUPS = [
 ] as const;
 
 function TiersSkeleton() {
+  const t = useText(TEXT);
   return (
-    <div className="space-y-3" aria-busy aria-label="Loading tiers">
+    <div className="space-y-3" aria-busy aria-label={t.loading}>
       {[14, 14, 24, 32].map((height, index) => (
         <Skeleton
           key={index}
@@ -53,6 +82,8 @@ function TiersSkeleton() {
 }
 
 function WinRateTiers({ data, forms }: { data: ChampionsData; forms: "pokemon" | "megas" }) {
+  const t = useText(TEXT);
+  const format = useFormat();
   const groups = useMemo(() => groupByTier(data, forms), [data, forms]);
   const gems = useMemo(() => (forms === "pokemon" ? getHiddenGems(data) : []), [data, forms]);
   return (
@@ -66,21 +97,21 @@ function WinRateTiers({ data, forms }: { data: ChampionsData; forms: "pokemon" |
         >
           {entries.map(({ pokemon, winRate }) => (
             <li key={pokemon.id}>
-              <PokemonTile pokemon={pokemon} caption={formatWinRate(winRate)} className="h-full" />
+              <PokemonTile pokemon={pokemon} caption={format.winRate(winRate)} className="h-full" />
             </li>
           ))}
         </TierRow>
       ))}
       {gems.length > 0 ? (
         <section className="pt-5">
-          <SectionTitle>Rare but winning</SectionTitle>
+          <SectionTitle>{t.gems}</SectionTitle>
           <p className="-mt-2 mb-3 text-sm text-muted-foreground">
-            On fewer than 6% of teams, with the best results of the rest.
+            {t.gemsNote}
           </p>
           <ul className="grid grid-cols-4 gap-2 lg:grid-cols-8 lg:gap-3">
             {gems.map(({ pokemon, winRate }) => (
               <li key={pokemon.id}>
-                <PokemonTile pokemon={pokemon} caption={formatWinRate(winRate)} className="h-full" />
+                <PokemonTile pokemon={pokemon} caption={format.winRate(winRate)} className="h-full" />
               </li>
             ))}
           </ul>
@@ -91,13 +122,14 @@ function WinRateTiers({ data, forms }: { data: ChampionsData; forms: "pokemon" |
 }
 
 function SinglesLadder({ data }: { data: ChampionsData }) {
+  const t = useText(TEXT);
   const ladder = useQuery(ladderQuery("Singles"));
   if (ladder.isPending) return <TiersSkeleton />;
   if (ladder.isError) {
     return (
       <ErrorState
-        title="Couldn't load the Singles ranking"
-        message="It comes live from Pokémon Champions Battle Data. Check your connection and try again."
+        title={t.error}
+        message={t.errorHint}
         onRetry={() => void ladder.refetch()}
         retrying={ladder.isFetching}
       />
@@ -136,14 +168,16 @@ function SinglesLadder({ data }: { data: ChampionsData }) {
 }
 
 export function TierListView() {
+  const t = useText(TEXT);
   const [format, setFormat] = useUrlChoice<Format>("format", FORMATS, "doubles");
   return (
     <ChampionsPage
+      tabTitle={t.tabTitle}
       title="Tier List"
-      description={() => DESCRIPTIONS[format]}
+      description={() => t.descriptions[format]}
       toolbar={
         <Segmented
-          label="Format"
+          label={t.format}
           options={FORMAT_OPTIONS}
           value={format}
           onChange={setFormat}

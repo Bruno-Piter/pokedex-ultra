@@ -1,3 +1,4 @@
+import { DEFAULT_LANGUAGE, LANGUAGE_KEY, LANGUAGES } from "@/lib/i18n/language";
 import { DEFAULT_THEME, THEMES } from "@/lib/theme";
 
 /** Length of a Pokédex opening; same as --film in app/styles/dex.css. */
@@ -10,6 +11,8 @@ export const APP_AGENT = "PokedexUltraApp/";
 export const SOUND_KEY = "sound";
 
 type LaunchApi = {
+  /** Closes the current Pokédex over the app. A tap opens it again. */
+  close: () => void;
   /** Closes a Pokédex over the app, calls `onClosed` while it hides the screen, and opens it. */
   preview: (dex: string, onClosed: () => void) => void;
 };
@@ -29,12 +32,15 @@ type BootOptions = {
   openingMs: number;
   appAgent: string;
   soundKey: string;
+  languageKey: string;
+  /** `lang` attribute of each language other than the one pages are built in. */
+  translations: Record<string, string>;
 };
 
 /**
- * Runs in <head>, before anything is drawn: applies the saved theme and, in the
- * installed app, shows the closed Pokédex. It answers to a tap even if the rest
- * of the app is still loading.
+ * Runs in <head>, before anything is drawn: applies the saved theme and language
+ * and, in the installed app, shows the closed Pokédex. It answers to a tap even if
+ * the rest of the app is still loading.
  *
  * It reaches the page as text, so it can't use anything outside its own body.
  */
@@ -47,11 +53,13 @@ function boot(options: BootOptions) {
   let theme = options.fallback;
   let started = false;
   let muted = false;
+  let translation: string | undefined;
   try {
     const saved = localStorage.getItem("theme");
     if (saved && saved in options.themes) theme = saved;
     // A theme that no longer exists: next-themes would still apply it.
     else localStorage.removeItem("theme");
+    translation = options.translations[localStorage.getItem(options.languageKey) ?? ""];
     started = sessionStorage.getItem("launched") !== null;
     sessionStorage.setItem("launched", "1");
   } catch {
@@ -64,6 +72,12 @@ function boot(options: BootOptions) {
   scheme.content = `only ${options.themes[theme].scheme}`;
   document.head.prepend(scheme);
   window.PokedexUltraApp?.setDarkButtons(options.themes[theme].darkButtons);
+
+  if (translation) {
+    root.lang = translation;
+    // Hides the English markup until the app translates it (components/layout/language-sync.tsx).
+    root.dataset.translating = "";
+  }
 
   let sound: HTMLAudioElement | null = null;
 
@@ -94,16 +108,27 @@ function boot(options: BootOptions) {
     if (event.target instanceof Element && event.target.closest(".dex")) open();
   });
 
+  const close = (dex: string, onClosed: () => void) => {
+    if (root.dataset.launch) return;
+    showClosed(dex);
+    root.dataset.launch = "closing";
+    setTimeout(() => {
+      root.dataset.launch = "closed";
+      onClosed();
+    }, closingMs);
+  };
+
+  // Enter and Space open it too.
+  const focus = () =>
+    document.querySelector<HTMLElement>(".dex")?.focus({ preventScroll: true });
+
   window.pokedexLaunch = {
-    preview(dex, onClosed) {
-      showClosed(dex);
-      root.dataset.launch = "closing";
-      setTimeout(() => {
-        root.dataset.launch = "closed";
+    close: () => close(root.dataset.theme ?? theme, focus),
+    preview: (dex, onClosed) =>
+      close(dex, () => {
         onClosed();
         setTimeout(open, reduced ? 200 : 650);
-      }, closingMs);
-    },
+      }),
   };
 
   const installed =
@@ -113,10 +138,7 @@ function boot(options: BootOptions) {
   if (!installed || started) return;
 
   showClosed(theme);
-  // Enter and Space open it too.
-  document.addEventListener("DOMContentLoaded", () => {
-    document.querySelector<HTMLElement>(".dex")?.focus({ preventScroll: true });
-  });
+  document.addEventListener("DOMContentLoaded", focus);
 }
 
 const BOOT_OPTIONS: BootOptions = {
@@ -127,6 +149,12 @@ const BOOT_OPTIONS: BootOptions = {
   openingMs: OPENING_MS,
   appAgent: APP_AGENT,
   soundKey: SOUND_KEY,
+  languageKey: LANGUAGE_KEY,
+  translations: Object.fromEntries(
+    Object.entries(LANGUAGES)
+      .filter(([language]) => language !== DEFAULT_LANGUAGE)
+      .map(([language, { tag }]) => [language, tag]),
+  ),
 };
 
 export const LAUNCH_SCRIPT = `(${boot})(${JSON.stringify(BOOT_OPTIONS)})`;

@@ -13,21 +13,66 @@ import { ItemSprite } from "@/features/champions/components/item-sprite";
 import { PokemonTile } from "@/features/champions/components/pokemon-tile";
 import { UsageList, type UsageRow } from "@/features/champions/components/usage-list";
 import { openEntry } from "@/features/champions/state/entry-sheet";
-import { formatShare } from "@/features/champions/utils/format";
 import { getNature, MAX_STAT_POINTS } from "@/features/champions/utils/stats";
 import { describeNature } from "@/features/champions/utils/stats-labels";
 import { PanelSection } from "@/features/pokemon/components/detail/panel-section";
 import { TypeIcon } from "@/features/pokemon/components/type-icon";
 import { getTypeColor } from "@/features/pokemon/utils/format";
 import { STAT_ORDER, STAT_SHORT_LABELS } from "@/features/pokemon/utils/stats-calculator";
+import { defineText } from "@/lib/i18n/language";
+import { useFormat, useLanguage, useText } from "@/lib/i18n/use-language";
+
+const TEXT = defineText({
+  en: {
+    neutral: "No stat change",
+    moves: "Moves",
+    abilities: "Abilities",
+    items: "Items",
+    points: "Stat points",
+    natures: "Natures",
+    mates: "Common teammates",
+    loading: "Loading usage",
+    error: "Couldn't load the ranked data",
+    errorHint:
+      "It comes live from Pokémon Champions Battle Data. Check your connection and try again.",
+    notRanked: (format: string) => `Not ranked in ${format}`,
+    notRankedHint: (name: string, format: string) =>
+      `${name} is too rare in Ranked ${format} for the game to show its numbers.`,
+    tournaments: "Tournaments",
+    source: "Where the numbers come from",
+    tournamentNote: (count: string, name: string) =>
+      `Share of ${count} tournament teams with ${name}.`,
+    rankedNote: (format: string) => `Ranked ${format} in the game, updated daily.`,
+    notSeen: "Not seen in tournaments",
+    notSeenHint: (name: string) =>
+      `No tournament team has used ${name} this season. The ranked tabs may have numbers.`,
+  },
+  pt: {
+    neutral: "Não muda atributos",
+    moves: "Golpes",
+    abilities: "Habilidades",
+    items: "Itens",
+    points: "Pontos de atributo",
+    natures: "Naturezas",
+    mates: "Parceiros comuns",
+    loading: "Carregando uso",
+    error: "Não foi possível carregar os dados das ranqueadas",
+    errorHint:
+      "Eles vêm ao vivo do Pokémon Champions Battle Data. Confira sua conexão e tente de novo.",
+    notRanked: (format) => `Fora do ranking de ${format}`,
+    notRankedHint: (name, format) =>
+      `${name} é raro demais nas ranqueadas ${format} para o jogo mostrar os números.`,
+    tournaments: "Torneios",
+    source: "De onde vêm os números",
+    tournamentNote: (count, name) => `Parte dos ${count} times de torneio com ${name}.`,
+    rankedNote: (format) => `Ranqueadas ${format} do jogo, atualizadas todo dia.`,
+    notSeen: "Não apareceu em torneios",
+    notSeenHint: (name) =>
+      `Nenhum time de torneio usou ${name} nesta temporada. As abas das ranqueadas podem ter números.`,
+  },
+});
 
 type Source = "tournaments" | BattleFormat;
-
-const SOURCE_OPTIONS: { value: Source; label: string }[] = [
-  { value: "tournaments", label: "Tournaments" },
-  { value: "Doubles", label: "Doubles" },
-  { value: "Singles", label: "Singles" },
-];
 
 type Share = { id: string; share: number; name?: string };
 
@@ -41,6 +86,8 @@ type UsageData = {
 };
 
 function SpreadList({ spreads }: { spreads: readonly StatSpread[] }) {
+  const format = useFormat();
+  const labels = useText(STAT_SHORT_LABELS);
   return (
     <ul className="space-y-2">
       {spreads.slice(0, 6).map((spread, index) => (
@@ -57,7 +104,7 @@ function SpreadList({ spreads }: { spreads: readonly StatSpread[] }) {
                   }}
                 >
                   <span className="block text-[10px] font-medium opacity-80">
-                    {STAT_SHORT_LABELS[stat]}
+                    {labels[stat]}
                   </span>
                   <span
                     className={`mt-1 block font-heading text-sm font-bold tabular-nums ${points === 0 ? "opacity-60" : ""}`}
@@ -69,7 +116,7 @@ function SpreadList({ spreads }: { spreads: readonly StatSpread[] }) {
             })}
           </span>
           <span className="w-11 text-right font-heading text-sm font-bold tabular-nums">
-            {formatShare(spread.share)}
+            {format.share(spread.share)}
           </span>
         </li>
       ))}
@@ -78,6 +125,8 @@ function SpreadList({ spreads }: { spreads: readonly StatSpread[] }) {
 }
 
 function UsageGrid({ usage, data }: { usage: UsageData; data: ChampionsData }) {
+  const [language] = useLanguage();
+  const t = TEXT[language];
   const moves = usage.moves.map(({ id, name, share }): UsageRow => {
     const move = data.moves.get(id);
     return {
@@ -113,7 +162,7 @@ function UsageGrid({ usage, data }: { usage: UsageData; data: ChampionsData }) {
       key: id,
       share,
       label: getNature(id).name,
-      detail: describeNature(id) ?? "No stat change",
+      detail: describeNature(id, language) ?? t.neutral,
     }),
   );
   const mates = (usage.mates ?? []).flatMap(({ id }) => data.byId.get(id) ?? []);
@@ -121,28 +170,28 @@ function UsageGrid({ usage, data }: { usage: UsageData; data: ChampionsData }) {
   return (
     <div className="grid gap-4 xl:grid-cols-2">
       <div className="space-y-4">
-        <PanelSection title="Moves">
+        <PanelSection title={t.moves}>
           <UsageList rows={moves} initial={8} />
         </PanelSection>
-        <PanelSection title="Abilities">
+        <PanelSection title={t.abilities}>
           <UsageList rows={abilities} />
         </PanelSection>
       </div>
       <div className="space-y-4">
-        <PanelSection title="Items">
+        <PanelSection title={t.items}>
           <UsageList rows={items} />
         </PanelSection>
         {usage.spreads ? (
-          <PanelSection title="Stat points">
+          <PanelSection title={t.points}>
             <SpreadList spreads={usage.spreads} />
           </PanelSection>
         ) : null}
-        <PanelSection title="Natures">
+        <PanelSection title={t.natures}>
           <UsageList rows={natures} initial={4} />
         </PanelSection>
       </div>
       {mates.length > 0 ? (
-        <PanelSection title="Common teammates" className="xl:col-span-2">
+        <PanelSection title={t.mates} className="xl:col-span-2">
           <div className="grid grid-cols-5 gap-2 max-sm:grid-cols-4">
             {mates.slice(0, 10).map((mate) => (
               <PokemonTile key={mate.id} pokemon={mate} className="max-sm:nth-[n+9]:hidden" />
@@ -155,8 +204,9 @@ function UsageGrid({ usage, data }: { usage: UsageData; data: ChampionsData }) {
 }
 
 function UsageSkeleton() {
+  const t = useText(TEXT);
   return (
-    <div className="grid gap-4 xl:grid-cols-2" aria-busy aria-label="Loading usage">
+    <div className="grid gap-4 xl:grid-cols-2" aria-busy aria-label={t.loading}>
       <Skeleton className="h-96 rounded-3xl" />
       <Skeleton className="h-80 rounded-3xl" />
     </div>
@@ -172,13 +222,14 @@ function RankedUsage({
   pokemon: ChampionsPokemon;
   format: BattleFormat;
 }) {
+  const t = useText(TEXT);
   const query = useQuery(rankedUsageQuery(pokemon.species, format));
   if (query.isPending) return <UsageSkeleton />;
   if (query.isError) {
     return (
       <ErrorState
-        title="Couldn't load the ranked data"
-        message="It comes live from Pokémon Champions Battle Data. Check your connection and try again."
+        title={t.error}
+        message={t.errorHint}
         onRetry={() => void query.refetch()}
         retrying={query.isFetching}
       />
@@ -187,8 +238,8 @@ function RankedUsage({
   if (!query.data) {
     return (
       <EmptyState
-        title={`Not ranked in ${format}`}
-        description={`${pokemon.name} is too rare in Ranked ${format} for the game to show its numbers.`}
+        title={t.notRanked(format)}
+        description={t.notRankedHint(pokemon.name, format)}
       />
     );
   }
@@ -197,22 +248,32 @@ function RankedUsage({
 
 /** Most common moves, items, abilities, natures and stat points. */
 export function UsagePanel({ data, pokemon }: { data: ChampionsData; pokemon: ChampionsPokemon }) {
+  const t = useText(TEXT);
+  const format = useFormat();
   const [source, setSource] = useState<Source>("tournaments");
+  const sources: { value: Source; label: string }[] = [
+    { value: "tournaments", label: t.tournaments },
+    { value: "Doubles", label: "Doubles" },
+    { value: "Singles", label: "Singles" },
+  ];
   const usage = data.usage.get(pokemon.species);
 
   return (
     <div className="space-y-4">
       <div>
         <Segmented
-          label="Where the numbers come from"
-          options={SOURCE_OPTIONS}
+          label={t.source}
+          options={sources}
           value={source}
           onChange={setSource}
         />
         <p className="mt-2 px-1 text-xs text-pretty text-muted-foreground">
           {source === "tournaments"
-            ? `Share of ${(usage?.count ?? 0).toLocaleString("en-US")} tournament teams with ${data.byId.get(pokemon.species)?.name ?? pokemon.name}.`
-            : `Ranked ${source} in the game, updated daily.`}
+            ? t.tournamentNote(
+                format.number(usage?.count ?? 0),
+                data.byId.get(pokemon.species)?.name ?? pokemon.name,
+              )
+            : t.rankedNote(source)}
         </p>
       </div>
       {source !== "tournaments" ? (
@@ -221,8 +282,8 @@ export function UsagePanel({ data, pokemon }: { data: ChampionsData; pokemon: Ch
         <UsageGrid usage={usage} data={data} />
       ) : (
         <EmptyState
-          title="Not seen in tournaments"
-          description={`No tournament team has used ${pokemon.name} this season. The ranked tabs may have numbers.`}
+          title={t.notSeen}
+          description={t.notSeenHint(pokemon.name)}
         />
       )}
     </div>

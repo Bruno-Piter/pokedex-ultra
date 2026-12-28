@@ -5,8 +5,15 @@ import { X } from "lucide-react";
 import { useTheme } from "next-themes";
 import { useEffect, type ReactNode } from "react";
 import { useCloseOnBack } from "@/hooks/use-close-on-back";
+import { defineText } from "@/lib/i18n/language";
+import { useText } from "@/lib/i18n/use-language";
 import { getTheme } from "@/lib/theme";
 import { cn } from "@/lib/utils";
+
+const TEXT = defineText({
+  en: { close: "Close" },
+  pt: { close: "Fechar" },
+});
 
 /** Closes the sheet it is rendered in. */
 export const SheetClose = Drawer.Close;
@@ -37,6 +44,7 @@ export function Sheet({
   children,
   className,
 }: SheetProps) {
+  const t = useText(TEXT);
   useCloseOnBack(open, () => onOpenChange(false));
 
   // Android app: the phone's buttons are now over the sheet, not over the bottom of the device.
@@ -82,7 +90,7 @@ export function Sheet({
               </div>
               <Drawer.Close
                 className="flex size-10 shrink-0 items-center justify-center rounded-full bg-muted text-muted-foreground transition-colors outline-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring"
-                aria-label="Close"
+                aria-label={t.close}
               >
                 <X className="size-5" />
               </Drawer.Close>

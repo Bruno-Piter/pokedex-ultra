@@ -3,7 +3,22 @@
 import { AnimatePresence, motion } from "framer-motion";
 import { Search, X } from "lucide-react";
 import { useEffect, useRef, useSyncExternalStore } from "react";
+import { defineText } from "@/lib/i18n/language";
+import { useText } from "@/lib/i18n/use-language";
 import { cn } from "@/lib/utils";
+
+const TEXT = defineText({
+  en: {
+    placeholder: "Search by name or number…",
+    label: "Search Pokémon",
+    clear: "Clear search",
+  },
+  pt: {
+    placeholder: "Buscar por nome ou número…",
+    label: "Buscar Pokémon",
+    clear: "Limpar busca",
+  },
+});
 
 type DexSearchProps = {
   value: string;
@@ -27,10 +42,11 @@ function useIsMac() {
 export function DexSearch({
   value,
   onChange,
-  placeholder = "Search by name or number…",
-  label = "Search Pokémon",
+  placeholder,
+  label,
   className,
 }: DexSearchProps) {
+  const t = useText(TEXT);
   const inputRef = useRef<HTMLInputElement>(null);
   const isMac = useIsMac();
 
@@ -61,8 +77,8 @@ export function DexSearch({
           }
           if (event.key === "Enter") event.currentTarget.blur();
         }}
-        placeholder={placeholder}
-        aria-label={label}
+        placeholder={placeholder ?? t.placeholder}
+        aria-label={label ?? t.label}
         autoComplete="off"
         autoCorrect="off"
         autoCapitalize="none"
@@ -87,7 +103,7 @@ export function DexSearch({
                 inputRef.current?.focus();
               }}
               className="flex size-7 items-center justify-center rounded-full text-muted-foreground hover:bg-muted hover:text-foreground"
-              aria-label="Clear search"
+              aria-label={t.clear}
             >
               <X className="size-4" />
             </motion.button>

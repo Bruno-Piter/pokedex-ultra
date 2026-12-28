@@ -4,7 +4,14 @@ import { AnimatePresence, motion } from "framer-motion";
 import { RotateCcw, SlidersHorizontal } from "lucide-react";
 import { resetCatalogFilters } from "@/features/pokemon/state/catalog-view-store";
 import { countActiveFilters, type FilterState } from "@/features/pokemon/utils/catalog-filters";
-import { FilterPanel } from "@/features/pokemon/components/filters/filter-panel";
+import { FILTER_SUMMARY, FilterPanel } from "@/features/pokemon/components/filters/filter-panel";
+import { defineText } from "@/lib/i18n/language";
+import { useText } from "@/lib/i18n/use-language";
+
+const TEXT = defineText({
+  en: { title: "Filters", reset: "Reset" },
+  pt: { title: "Filtros", reset: "Limpar" },
+});
 
 type FilterSidebarProps = {
   filters: FilterState;
@@ -13,6 +20,8 @@ type FilterSidebarProps = {
 
 /** Desktop filters: sticky column next to the list. */
 export function FilterSidebar({ filters, moveNames }: FilterSidebarProps) {
+  const t = useText(TEXT);
+  const summary = useText(FILTER_SUMMARY);
   const active = countActiveFilters(filters);
 
   return (
@@ -23,10 +32,8 @@ export function FilterSidebar({ filters, moveNames }: FilterSidebarProps) {
             <SlidersHorizontal className="size-4" />
           </span>
           <div className="leading-tight">
-            <h2 className="text-sm font-semibold">Filters</h2>
-            <p className="text-[11px] text-muted-foreground">
-              {active === 0 ? "Showing everything" : `${active} active`}
-            </p>
+            <h2 className="text-sm font-semibold">{t.title}</h2>
+            <p className="text-[11px] text-muted-foreground">{summary(active)}</p>
           </div>
         </div>
         <AnimatePresence>
@@ -41,7 +48,7 @@ export function FilterSidebar({ filters, moveNames }: FilterSidebarProps) {
               className="flex h-8 items-center gap-1.5 rounded-lg px-2.5 text-xs font-semibold text-destructive transition-colors hover:bg-destructive/10"
             >
               <RotateCcw className="size-3.5" />
-              Reset
+              {t.reset}
             </motion.button>
           ) : null}
         </AnimatePresence>

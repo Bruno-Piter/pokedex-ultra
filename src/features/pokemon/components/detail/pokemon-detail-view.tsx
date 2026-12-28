@@ -1,14 +1,17 @@
 "use client";
 
 import { useQueryClient } from "@tanstack/react-query";
-import { ArrowLeft } from "lucide-react";
 import { useEffect, ViewTransition } from "react";
 import { EmptyState } from "@/components/feedback/empty-state";
 import { ErrorState } from "@/components/feedback/error-state";
+import { BackButton } from "@/components/layout/back-button";
 import { DetailLayout } from "@/components/layout/detail-layout";
 import { Header } from "@/components/layout/header";
-import { Button } from "@/components/ui/button";
+import { SPECIAL_LABELS } from "@/features/pokemon/components/catalog/pokemon-card";
+import { usePortugueseEntry } from "@/features/pokemon/hooks/use-game-text";
 import { useBackNavigation } from "@/hooks/use-back-navigation";
+import { defineText } from "@/lib/i18n/language";
+import { usePageTitle, useText } from "@/lib/i18n/use-language";
 import { isNotFoundError } from "@/lib/pokeapi/errors";
 import { InChampions } from "@/features/champions/components/in-champions";
 import { movesIndexQuery } from "@/features/pokemon/api/queries";
@@ -26,6 +29,23 @@ import { StatsPanel } from "@/features/pokemon/components/detail/stats-panel";
 import { HeroChip, PokemonHero } from "@/features/pokemon/components/pokemon-hero";
 import { getPokemonTypeColors } from "@/features/pokemon/utils/format";
 
+const TEXT = defineText({
+  en: {
+    notFound: "Pokémon not found",
+    notFoundHint: (name: string) => `There's no Pokémon called “${name}”.`,
+    error: "Couldn't load this Pokémon",
+    browse: "Browse Pokédex",
+    details: "Pokémon details",
+  },
+  pt: {
+    notFound: "Pokémon não encontrado",
+    notFoundHint: (name) => `Não existe um Pokémon chamado “${name}”.`,
+    error: "Não foi possível carregar este Pokémon",
+    browse: "Navegar pela Pokédex",
+    details: "Detalhes do Pokémon",
+  },
+});
+
 const DIRECTIONAL = {
   "nav-forward": "nav-forward",
   "nav-back": "nav-back",
@@ -33,7 +53,11 @@ const DIRECTIONAL = {
 };
 
 export function PokemonDetailView({ idParam }: { idParam: string }) {
+  const t = useText(TEXT);
+  const specialLabels = useText(SPECIAL_LABELS);
+  const formLabels = useText(FORM_KIND_LABELS);
   const { catalog, entry, pokemon, species, summary } = usePokemonDetail(idParam);
+  const portuguese = usePortugueseEntry(summary?.speciesId);
   const [tab, setTab] = useDetailTab();
   const neighbors = useDexNavigation(catalog.data, summary?.speciesId ?? 0, tab);
   const queryClient = useQueryClient();
@@ -45,21 +69,7 @@ export function PokemonDetailView({ idParam }: { idParam: string }) {
     return () => clearTimeout(timer);
   }, [queryClient]);
 
-  const displayName = summary?.displayName;
-  useEffect(() => {
-    if (displayName) document.title = `${displayName} · Pokédex Ultra`;
-  }, [displayName]);
-
-  const backButton = (
-    <Button
-      variant="ghost"
-      onClick={goBack}
-      className="group h-10 gap-1.5 rounded-xl px-2.5 text-sm font-semibold text-muted-foreground hover:text-foreground"
-    >
-      <ArrowLeft className="size-4 transition-transform group-hover:-translate-x-0.5" />
-      Back
-    </Button>
-  );
+  usePageTitle(summary?.displayName);
 
   if (!summary) {
     const notFound =
@@ -78,13 +88,13 @@ export function PokemonDetailView({ idParam }: { idParam: string }) {
         <main className="mx-auto max-w-xl px-safe pt-10 pb-dock">
           {notFound ? (
             <EmptyState
-              title="Pokémon not found"
-              description={`There's no Pokémon called “${decodeURIComponent(idParam)}”.`}
-              action={backButton}
+              title={t.notFound}
+              description={t.notFoundHint(decodeURIComponent(idParam))}
+              action={<BackButton onClick={goBack} />}
             />
           ) : (
             <ErrorState
-              title="Couldn't load this Pokémon"
+              title={t.error}
               onRetry={() => {
                 void pokemon.refetch();
                 if (catalog.isError) void catalog.refetch();
@@ -108,8 +118,8 @@ export function PokemonDetailView({ idParam }: { idParam: string }) {
           colors={getPokemonTypeColors(summary.types)}
           toolbar={
             <>
-              {backButton}
-              <NeighborLinks {...neighbors} label="Browse Pokédex" />
+              <BackButton onClick={goBack} />
+              <NeighborLinks {...neighbors} label={t.browse} />
             </>
           }
           hero={
@@ -119,14 +129,14 @@ export function PokemonDetailView({ idParam }: { idParam: string }) {
               species={summary.speciesId}
               types={summary.types}
               sprites={summary.sprites}
-              subtitle={species.data?.genus ?? "\u00a0"}
+              subtitle={portuguese?.kind ?? species.data?.genus ?? "\u00a0"}
               navigation={neighbors}
               badges={
                 <>
-                  {summary.form ? <HeroChip>{FORM_KIND_LABELS[summary.form.kind]}</HeroChip> : null}
+                  {summary.form ? <HeroChip>{formLabels[summary.form.kind]}</HeroChip> : null}
                   {summary.legendary || summary.mythical ? (
                     <HeroChip className="bg-amber-300 text-amber-950">
-                      {summary.mythical ? "Mythical" : "Legendary"}
+                      {summary.mythical ? specialLabels.mythical : specialLabels.legendary}
                     </HeroChip>
                   ) : null}
                 </>
@@ -142,7 +152,7 @@ export function PokemonDetailView({ idParam }: { idParam: string }) {
           tabs={DETAIL_TABS}
           tab={tab}
           onTabChange={setTab}
-          tabsLabel="Pokémon details"
+          tabsLabel={t.details}
         >
           {tab === "overview" ? (
             <OverviewPanel summary={summary} species={species} abilities={catalog.data?.abilities} />

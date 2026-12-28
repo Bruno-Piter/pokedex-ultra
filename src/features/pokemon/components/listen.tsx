@@ -6,10 +6,25 @@ import { Square, Volume2 } from "lucide-react";
 import { useTheme } from "next-themes";
 import { useEffect, useMemo, useRef } from "react";
 import { voiceQuery } from "@/features/pokemon/api/queries";
+import { defineText } from "@/lib/i18n/language";
+import { useText } from "@/lib/i18n/use-language";
 import { cn } from "@/lib/utils";
 import { timeWords } from "@/lib/voice/captions";
 import { getVoiceLevel, speak, stopVoice, useVoice } from "@/lib/voice/player";
 import { recordingUrl } from "@/lib/voice/recordings";
+
+const TEXT = defineText({
+  en: {
+    listen: (name: string) => `Listen to ${name}'s entry in Portuguese`,
+    stop: "Stop reading",
+    failed: "Couldn't play this entry. Check your connection and try again.",
+  },
+  pt: {
+    listen: (name) => `Ouvir a descrição de ${name}`,
+    stop: "Parar a leitura",
+    failed: "Não foi possível tocar a descrição. Confira sua conexão e tente de novo.",
+  },
+});
 
 type ListenButtonProps = {
   /** National dex number: forms share the entry of their species. */
@@ -20,6 +35,7 @@ type ListenButtonProps = {
 
 /** Lens that reads the entry aloud, in Portuguese. */
 export function ListenButton({ species, name, className }: ListenButtonProps) {
+  const t = useText(TEXT);
   const ref = useRef<HTMLButtonElement>(null);
   const queryClient = useQueryClient();
   const { theme } = useTheme();
@@ -56,7 +72,7 @@ export function ListenButton({ species, name, className }: ListenButtonProps) {
   };
 
   const Icon = active ? Square : Volume2;
-  const label = active ? "Stop reading" : `Listen to ${name}'s entry in Portuguese`;
+  const label = active ? t.stop : t.listen(name);
   return (
     <button
       ref={ref}
@@ -77,6 +93,7 @@ export function ListenButton({ species, name, className }: ListenButtonProps) {
 
 /** What is being read, with each word lighting up as it is said. */
 export function VoiceCaption({ species }: { species: number }) {
+  const t = useText(TEXT);
   const ref = useRef<HTMLDivElement>(null);
   const { status, species: current, delay, duration } = useVoice();
   const text = useQuery(voiceQuery()).data?.[species]?.[0];
@@ -102,7 +119,7 @@ export function VoiceCaption({ species }: { species: number }) {
         >
           <div className="mx-auto mt-4 max-w-md rounded-2xl bg-black/50 px-4 py-3 text-left text-[15px] leading-relaxed font-medium text-white">
             {status === "failed" ? (
-              <p role="status">Couldn&apos;t play this entry. Check your connection and try again.</p>
+              <p role="status">{t.failed}</p>
             ) : (
               <p lang="pt-BR">
                 {words.map(({ word, at }, index) => (

@@ -6,7 +6,14 @@ import { useRouter } from "next/navigation";
 import { useCallback, useEffect } from "react";
 import { PokemonArtwork } from "@/features/pokemon/components/pokemon-artwork";
 import { formatDexNumber } from "@/features/pokemon/utils/format";
+import { defineText } from "@/lib/i18n/language";
+import { useText } from "@/lib/i18n/use-language";
 import { cn } from "@/lib/utils";
+
+const TEXT = defineText({
+  en: { prev: "Previous", next: "Next" },
+  pt: { prev: "Anterior", next: "Próximo" },
+});
 
 export type Neighbor = {
   href: string;
@@ -68,6 +75,7 @@ export function useNeighborNavigation(prev: Neighbor | null, next: Neighbor | nu
 }
 
 function NeighborLink({ neighbor, direction }: { neighbor: Neighbor | null; direction: "prev" | "next" }) {
+  const t = useText(TEXT);
   const Icon = direction === "prev" ? ChevronLeft : ChevronRight;
   if (!neighbor) return <span className="w-44" aria-hidden />;
 
@@ -80,7 +88,7 @@ function NeighborLink({ neighbor, direction }: { neighbor: Neighbor | null; dire
         "group flex h-12 w-44 items-center gap-2 rounded-2xl border border-border bg-card/70 px-2 text-left transition-[background-color,transform] outline-none hover:bg-card focus-visible:ring-3 focus-visible:ring-ring active:scale-95",
         direction === "next" && "flex-row-reverse text-right",
       )}
-      aria-label={`${direction === "prev" ? "Previous" : "Next"}: ${neighbor.name}`}
+      aria-label={`${t[direction]}: ${neighbor.name}`}
     >
       <Icon
         className={cn(

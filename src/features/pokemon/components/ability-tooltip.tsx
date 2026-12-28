@@ -1,9 +1,17 @@
 "use client";
 
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+import { useGameText } from "@/features/pokemon/hooks/use-game-text";
 import type { AbilityInfo } from "@/lib/data/catalog";
 import { titleCase } from "@/features/pokemon/utils/format";
+import { defineText } from "@/lib/i18n/language";
+import { useText } from "@/lib/i18n/use-language";
 import { cn } from "@/lib/utils";
+
+const TEXT = defineText({
+  en: { hidden: "Hidden ability", noDescription: "No description available." },
+  pt: { hidden: "Habilidade oculta", noDescription: "Sem descrição disponível." },
+});
 
 type AbilityTooltipProps = {
   name: string;
@@ -14,6 +22,8 @@ type AbilityTooltipProps = {
 
 /** Ability name with its description on hover/focus (desktop list). */
 export function AbilityTooltip({ name, hidden, info, className }: AbilityTooltipProps) {
+  const t = useText(TEXT);
+  const translate = useGameText();
   const label = info?.name ?? titleCase(name);
 
   return (
@@ -35,9 +45,9 @@ export function AbilityTooltip({ name, hidden, info, className }: AbilityTooltip
       >
         <p className="font-semibold">
           {label}
-          {hidden ? <span className="ml-1.5 text-[10px] uppercase opacity-70">Hidden ability</span> : null}
+          {hidden ? <span className="ml-1.5 text-[10px] uppercase opacity-70">{t.hidden}</span> : null}
         </p>
-        <p className="mt-1 opacity-90">{info?.effect ?? "No description available."}</p>
+        <p className="mt-1 opacity-90">{translate(info?.effect) ?? t.noDescription}</p>
       </TooltipContent>
     </Tooltip>
   );

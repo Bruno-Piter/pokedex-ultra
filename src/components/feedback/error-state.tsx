@@ -4,7 +4,30 @@ import { motion } from "framer-motion";
 import { RefreshCw, WifiOff, TriangleAlert } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useOnlineStatus } from "@/hooks/use-online-status";
+import { defineText } from "@/lib/i18n/language";
+import { useText } from "@/lib/i18n/use-language";
 import { cn } from "@/lib/utils";
+
+const TEXT = defineText({
+  en: {
+    title: "Something went wrong",
+    message: "We couldn't load this data. Check your connection and try again.",
+    offlineTitle: "You're offline",
+    offlineMessage:
+      "This hasn't been saved for offline use yet. It will load once you're back online.",
+    retry: "Try again",
+    retrying: "Retrying…",
+  },
+  pt: {
+    title: "Algo deu errado",
+    message: "Não foi possível carregar estes dados. Confira sua conexão e tente de novo.",
+    offlineTitle: "Você está sem conexão",
+    offlineMessage:
+      "Isto ainda não foi salvo para uso sem internet. Vai carregar quando a conexão voltar.",
+    retry: "Tentar de novo",
+    retrying: "Tentando…",
+  },
+});
 
 type ErrorStateProps = {
   title?: string;
@@ -16,13 +39,14 @@ type ErrorStateProps = {
 };
 
 export function ErrorState({
-  title = "Something went wrong",
-  message = "We couldn't load this data. Check your connection and try again.",
+  title,
+  message,
   onRetry,
   retrying = false,
   compact = false,
   className,
 }: ErrorStateProps) {
+  const t = useText(TEXT);
   const online = useOnlineStatus();
   const Icon = online ? TriangleAlert : WifiOff;
 
@@ -41,17 +65,15 @@ export function ErrorState({
         <Icon className="size-5" />
       </span>
       <div className="space-y-1">
-        <p className="font-semibold">{online ? title : "You're offline"}</p>
+        <p className="font-semibold">{online ? (title ?? t.title) : t.offlineTitle}</p>
         <p className="max-w-sm text-sm text-muted-foreground">
-          {online
-            ? message
-            : "This hasn't been saved for offline use yet. It will load once you're back online."}
+          {online ? (message ?? t.message) : t.offlineMessage}
         </p>
       </div>
       {onRetry ? (
         <Button variant="outline" onClick={onRetry} disabled={retrying} className="mt-1 h-9 gap-2 rounded-xl px-4">
           <RefreshCw className={cn("size-4", retrying && "animate-spin")} />
-          {retrying ? "Retrying…" : "Try again"}
+          {retrying ? t.retrying : t.retry}
         </Button>
       ) : null}
     </motion.div>

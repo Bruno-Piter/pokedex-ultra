@@ -85,8 +85,8 @@ const pokedexCache: RuntimeCaching[] = [
       cacheName: "pokedex-data",
       plugins: [
         new CacheableResponsePlugin({ statuses: [200] }),
-        // Two versions of the six files; older ones leave as deploys add new URLs.
-        new ExpirationPlugin({ maxEntries: 12, purgeOnQuotaError: true }),
+        // Two versions of the seven files; older ones leave as deploys add new URLs.
+        new ExpirationPlugin({ maxEntries: 14, purgeOnQuotaError: true }),
       ],
     }),
   },

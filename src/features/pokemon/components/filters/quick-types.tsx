@@ -4,7 +4,15 @@ import { motion } from "framer-motion";
 import { TypeIcon } from "@/features/pokemon/components/type-icon";
 import { MAX_TYPE_FILTERS } from "@/features/pokemon/utils/catalog-filters";
 import { getTypeColor, POKEMON_TYPES } from "@/features/pokemon/utils/format";
+import { TYPE_NAMES } from "@/features/pokemon/utils/type-names";
+import { defineText } from "@/lib/i18n/language";
+import { useText } from "@/lib/i18n/use-language";
 import { cn } from "@/lib/utils";
+
+const TEXT = defineText({
+  en: { label: "Filter by type" },
+  pt: { label: "Filtrar por tipo" },
+});
 
 type QuickTypesProps = {
   value: readonly string[];
@@ -21,6 +29,8 @@ export function QuickTypes({
   max = MAX_TYPE_FILTERS,
   className,
 }: QuickTypesProps) {
+  const t = useText(TEXT);
+  const typeNames = useText(TYPE_NAMES);
   const toggle = (type: string) =>
     onChange(
       value.includes(type) ? value.filter((entry) => entry !== type) : [...value, type].slice(-max),
@@ -29,7 +39,7 @@ export function QuickTypes({
   return (
     <div
       role="group"
-      aria-label="Filter by type"
+      aria-label={t.label}
       className={cn(
         // Bleeds into the page padding, with the first symbol still on the page's left edge.
         "no-scrollbar mask-x-fade -mx-(--page-x) flex gap-2 overflow-x-auto px-[calc(var(--page-x)-2px)] py-1.5",
@@ -48,8 +58,8 @@ export function QuickTypes({
             transition={{ type: "spring", stiffness: 480, damping: 26 }}
             onClick={() => toggle(type)}
             aria-pressed={active}
-            aria-label={type}
-            title={type}
+            aria-label={typeNames[type]}
+            title={typeNames[type]}
             className="flex w-11 shrink-0 flex-col items-center gap-1 rounded-2xl outline-none focus-visible:ring-3 focus-visible:ring-ring"
           >
             <span
@@ -67,11 +77,11 @@ export function QuickTypes({
             </span>
             <span
               className={cn(
-                "text-[10px] leading-none font-medium capitalize",
+                "text-[10px] leading-none font-medium",
                 active ? "text-foreground" : "text-muted-foreground",
               )}
             >
-              {type}
+              {typeNames[type]}
             </span>
           </motion.button>
         );

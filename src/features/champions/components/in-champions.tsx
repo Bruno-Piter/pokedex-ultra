@@ -5,15 +5,31 @@ import Link from "next/link";
 import { Skeleton } from "@/components/ui/skeleton";
 import { TierBadge } from "@/features/champions/components/tier-badge";
 import { useChampions } from "@/features/champions/hooks/use-champions";
-import { formatShare } from "@/features/champions/utils/format";
 import { getPerformance } from "@/features/champions/utils/performance";
+import { defineText } from "@/lib/i18n/language";
+import { useFormat, useText } from "@/lib/i18n/use-language";
 import rosterIds from "../../../../data/champions/roster.json";
+
+const TEXT = defineText({
+  en: {
+    title: "In Pokémon Champions",
+    usage: (share: string) => `On ${share} of tournament teams`,
+    fallback: "Stats, moves and matchups",
+  },
+  pt: {
+    title: "No Pokémon Champions",
+    usage: (share) => `Em ${share} dos times de torneio`,
+    fallback: "Atributos, golpes e vantagens de tipo",
+  },
+});
 
 /** Tells who is in the game before the data loads, so the page doesn't jump. */
 const ROSTER: ReadonlySet<number> = new Set(rosterIds);
 
 /** Shortcut from a Pokédex page to the same Pokémon in Champions. */
 export function InChampions({ pokemonId, slug }: { pokemonId: number; slug: string }) {
+  const t = useText(TEXT);
+  const format = useFormat();
   const { data, isError } = useChampions();
   const pokemon = data?.byPokemonId.get(pokemonId);
   if (data ? !pokemon : !ROSTER.has(pokemonId)) return null;
@@ -29,12 +45,12 @@ export function InChampions({ pokemonId, slug }: { pokemonId: number; slug: stri
         <Trophy className="size-4.5" strokeWidth={2.25} />
       </span>
       <span className="min-w-0 flex-1">
-        <span className="block text-sm leading-tight font-bold">In Pokémon Champions</span>
+        <span className="block text-sm leading-tight font-bold">{t.title}</span>
         <span className="mt-0.5 flex h-4 items-center text-xs text-muted-foreground">
           {performance ? (
-            `On ${formatShare(performance.usage)} of tournament teams`
+            t.usage(format.share(performance.usage))
           ) : data || isError ? (
-            "Stats, moves and matchups"
+            t.fallback
           ) : (
             <Skeleton className="h-3 w-36" />
           )}

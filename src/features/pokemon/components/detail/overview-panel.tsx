@@ -3,6 +3,7 @@
 import type { UseQueryResult } from "@tanstack/react-query";
 import { motion } from "framer-motion";
 import { Quote } from "lucide-react";
+import { useGameText, usePortugueseEntry } from "@/features/pokemon/hooks/use-game-text";
 import type { AbilityInfo } from "@/lib/data/catalog";
 import { ErrorState } from "@/components/feedback/error-state";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -16,11 +17,111 @@ import {
   getGenerationLabel,
   titleCase,
 } from "@/features/pokemon/utils/format";
+import { defineText } from "@/lib/i18n/language";
+import { useFormat, useLanguage, useText } from "@/lib/i18n/use-language";
+
+const TEXT = defineText({
+  en: {
+    genderless: "Genderless",
+    gender: "Gender ratio",
+    catchRate: "Catch rate",
+    withBall: (chance: string) => `~${chance}% with a Poké Ball`,
+    friendship: "Base friendship",
+    eggGroups: "Egg groups",
+    eggGroupNames: { "no-eggs": "Undiscovered" } as Record<string, string>,
+    steps: (steps: string) => `~${steps} steps to hatch`,
+    growthRate: "Growth rate",
+    origin: "Origin",
+    unknownHabitat: "Unknown habitat",
+    /** Growth rates, habitats and colors that don't read well as they come. */
+    names: {} as Record<string, string>,
+    entry: "Pokédex entry",
+    noEntry: "No Pokédex entry available.",
+    entryError: "Couldn't load the Pokédex entry",
+    abilities: "Abilities",
+    hidden: "Hidden",
+    noDescription: "No description available.",
+    loading: "Loading…",
+    profile: "Profile",
+    profileError: "Couldn't load profile data",
+    defenses: "Type defenses",
+    defensesHint: (name: string) => `How effective each type is against ${name}.`,
+  },
+  pt: {
+    genderless: "Sem gênero",
+    gender: "Proporção de gênero",
+    catchRate: "Taxa de captura",
+    withBall: (chance) => `~${chance}% com uma Poké Ball`,
+    friendship: "Amizade inicial",
+    eggGroups: "Grupos de ovos",
+    eggGroupNames: {
+      monster: "Monstro",
+      water1: "Água 1",
+      water2: "Água 2",
+      water3: "Água 3",
+      bug: "Inseto",
+      flying: "Voador",
+      ground: "Campo",
+      fairy: "Fada",
+      plant: "Planta",
+      humanshape: "Humanoide",
+      mineral: "Mineral",
+      indeterminate: "Amorfo",
+      ditto: "Ditto",
+      dragon: "Dragão",
+      "no-eggs": "Desconhecido",
+    },
+    steps: (steps) => `~${steps} passos para chocar`,
+    growthRate: "Ritmo de crescimento",
+    origin: "Origem",
+    unknownHabitat: "Habitat desconhecido",
+    names: {
+      slow: "Lento",
+      medium: "Médio",
+      fast: "Rápido",
+      "medium-slow": "Médio-lento",
+      "slow-then-very-fast": "Lento, depois muito rápido",
+      "fast-then-very-slow": "Rápido, depois muito lento",
+      cave: "Caverna",
+      forest: "Floresta",
+      grassland: "Campo",
+      mountain: "Montanha",
+      rare: "Raro",
+      "rough-terrain": "Terreno acidentado",
+      sea: "Mar",
+      urban: "Cidade",
+      "waters-edge": "Beira d'água",
+      black: "Preto",
+      blue: "Azul",
+      brown: "Marrom",
+      gray: "Cinza",
+      green: "Verde",
+      pink: "Rosa",
+      purple: "Roxo",
+      red: "Vermelho",
+      white: "Branco",
+      yellow: "Amarelo",
+    },
+    entry: "Descrição da Pokédex",
+    noEntry: "Nenhuma descrição disponível.",
+    entryError: "Não foi possível carregar a descrição",
+    abilities: "Habilidades",
+    hidden: "Oculta",
+    noDescription: "Sem descrição disponível.",
+    loading: "Carregando…",
+    profile: "Perfil",
+    profileError: "Não foi possível carregar o perfil",
+    defenses: "Defesa por tipo",
+    defensesHint: (name) => `Quanto cada tipo afeta ${name}.`,
+  },
+});
 
 function GenderBar({ genderRate }: { genderRate: number }) {
+  const t = useText(TEXT);
+  const { compact } = useFormat();
   const female = getFemaleRatio(genderRate);
   if (female === null) {
-    return <p className="text-sm font-semibold">Genderless</p>;
+    return <p className="text-sm font-semibold">{t.genderless}</p>;
   }
   const male = 100 - female;
   return (
@@ -40,8 +141,8 @@ function GenderBar({ genderRate }: { genderRate: number }) {
         />
       </div>
       <div className="flex justify-between text-xs font-semibold tabular-nums">
-        <span className="text-sky-700 dark:text-sky-300">♂ {male.toFixed(1).replace(/\.0$/, "")}%</span>
-        <span className="text-pink-700 dark:text-pink-300">♀ {female.toFixed(1).replace(/\.0$/, "")}%</span>
+        <span className="text-sky-700 dark:text-sky-300">♂ {compact(male)}%</span>
+        <span className="text-pink-700 dark:text-pink-300">♀ {compact(female)}%</span>
       </div>
     </div>
   );
@@ -75,54 +176,56 @@ function InfoTile({ label, children }: { label: string; children: React.ReactNod
 }
 
 function ProfileGrid({ species }: { species: SpeciesDetail }) {
+  const [language] = useLanguage();
+  const t = TEXT[language];
+  const { decimal, number } = useFormat();
+  const nameOf = (slug: string) => t.names[slug] ?? titleCase(slug);
   const catchChance = getCatchChance(species.captureRate);
   const hatchSteps =
     species.hatchCounter != null ? (species.hatchCounter + 1) * 255 : null;
 
   return (
     <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
-      <InfoTile label="Gender ratio">
+      <InfoTile label={t.gender}>
         <GenderBar genderRate={species.genderRate} />
       </InfoTile>
-      <InfoTile label="Catch rate">
+      <InfoTile label={t.catchRate}>
         <Meter
           value={species.captureRate}
           max={255}
-          label={`${species.captureRate} · ~${catchChance.toFixed(1)}% with a Poké Ball`}
+          label={`${species.captureRate} · ${t.withBall(decimal(catchChance))}`}
         />
       </InfoTile>
-      <InfoTile label="Base friendship">
+      <InfoTile label={t.friendship}>
         {species.baseHappiness != null ? (
           <Meter value={species.baseHappiness} max={255} label={String(species.baseHappiness)} />
         ) : (
           <p className="text-sm font-semibold">—</p>
         )}
       </InfoTile>
-      <InfoTile label="Egg groups">
+      <InfoTile label={t.eggGroups}>
         <p className="text-sm font-semibold">
           {species.eggGroups.length
-            ? species.eggGroups
-                .map((group) => (group === "no-eggs" ? "Undiscovered" : titleCase(group)))
-                .join(" · ")
+            ? species.eggGroups.map((group) => t.eggGroupNames[group] ?? titleCase(group)).join(" · ")
             : "—"}
         </p>
         {hatchSteps ? (
           <p className="mt-0.5 text-xs text-muted-foreground">
-            ~{hatchSteps.toLocaleString("en-US")} steps to hatch
+            {t.steps(number(hatchSteps))}
           </p>
         ) : null}
       </InfoTile>
-      <InfoTile label="Growth rate">
+      <InfoTile label={t.growthRate}>
         <p className="text-sm font-semibold">
-          {species.growthRate ? titleCase(species.growthRate) : "—"}
+          {species.growthRate ? nameOf(species.growthRate) : "—"}
         </p>
       </InfoTile>
-      <InfoTile label="Origin">
-        <p className="text-sm font-semibold">{getGenerationLabel(species.generation)}</p>
+      <InfoTile label={t.origin}>
+        <p className="text-sm font-semibold">{getGenerationLabel(species.generation, language)}</p>
         <p className="mt-0.5 text-xs text-muted-foreground">
-          {[species.habitat && titleCase(species.habitat), species.color && titleCase(species.color)]
+          {[species.habitat && nameOf(species.habitat), species.color && nameOf(species.color)]
             .filter(Boolean)
-            .join(" · ") || "Unknown habitat"}
+            .join(" · ") || t.unknownHabitat}
         </p>
       </InfoTile>
     </div>
@@ -136,20 +239,23 @@ type OverviewPanelProps = {
 };
 
 export function OverviewPanel({ summary, species, abilities }: OverviewPanelProps) {
+  const t = useText(TEXT);
+  const translate = useGameText();
+  const portuguese = usePortugueseEntry(summary.speciesId);
   return (
     <div className="space-y-4">
-      <PanelSection title="Pokédex entry">
-        {species.data ? (
+      <PanelSection title={t.entry}>
+        {portuguese || species.data ? (
           <div className="flex gap-3">
             <Quote className="mt-1 size-5 shrink-0 fill-primary/25 text-primary" />
             <p className="text-base leading-relaxed text-pretty">
-              {species.data.flavorText ?? "No Pokédex entry available."}
+              {portuguese?.text ?? species.data?.flavorText ?? t.noEntry}
             </p>
           </div>
         ) : species.isError ? (
           <ErrorState
             compact
-            title="Couldn't load the Pokédex entry"
+            title={t.entryError}
             onRetry={() => void species.refetch()}
             retrying={species.isFetching}
           />
@@ -162,7 +268,7 @@ export function OverviewPanel({ summary, species, abilities }: OverviewPanelProp
         )}
       </PanelSection>
 
-      <PanelSection title="Abilities">
+      <PanelSection title={t.abilities}>
         <ul className="grid gap-2.5">
           {summary.abilities.map((ability, index) => {
             const info = abilities?.get(ability.name);
@@ -178,12 +284,12 @@ export function OverviewPanel({ summary, species, abilities }: OverviewPanelProp
                   {info?.name ?? titleCase(ability.name)}
                   {ability.hidden ? (
                     <span className="rounded-full bg-primary px-2 py-0.5 font-sans text-[10px] font-bold text-primary-foreground">
-                      Hidden
+                      {t.hidden}
                     </span>
                   ) : null}
                 </p>
                 <p className="mt-1 text-sm text-muted-foreground">
-                  {info?.effect ?? (abilities ? "No description available." : "Loading…")}
+                  {translate(info?.effect) ?? (abilities ? t.noDescription : t.loading)}
                 </p>
               </motion.li>
             );
@@ -191,13 +297,13 @@ export function OverviewPanel({ summary, species, abilities }: OverviewPanelProp
         </ul>
       </PanelSection>
 
-      <PanelSection title="Profile">
+      <PanelSection title={t.profile}>
         {species.data ? (
           <ProfileGrid species={species.data} />
         ) : species.isError ? (
           <ErrorState
             compact
-            title="Couldn't load profile data"
+            title={t.profileError}
             onRetry={() => void species.refetch()}
             retrying={species.isFetching}
           />
@@ -210,7 +316,7 @@ export function OverviewPanel({ summary, species, abilities }: OverviewPanelProp
         )}
       </PanelSection>
 
-      <PanelSection title="Type defenses" description={`How effective each type is against ${summary.displayName}.`}>
+      <PanelSection title={t.defenses} description={t.defensesHint(summary.displayName)}>
         <TypeDefenses types={summary.types} />
       </PanelSection>
     </div>

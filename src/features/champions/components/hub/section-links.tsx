@@ -2,27 +2,32 @@ import { Backpack, CloudLightning, Medal, Shapes, Sparkles, Swords, UsersRound }
 import Link from "next/link";
 import type { ComponentType } from "react";
 import { PokeballIcon } from "@/components/brand/pokeball";
+import type { Localized } from "@/lib/i18n/language";
+import { useLanguage } from "@/lib/i18n/use-language";
 
 const SECTIONS: {
   href: string;
-  label: string;
+  label: Localized<string>;
   icon: ComponentType<{ className?: string }>;
   color: string;
 }[] = [
-  { href: "/champions/pokemon", label: "Pokémon", icon: PokeballIcon, color: "#f0384f" },
-  { href: "/champions/tier-list", label: "Tier List", icon: Medal, color: "#d98a00" },
-  { href: "/champions/teams", label: "Teams", icon: UsersRound, color: "#1f86f2" },
-  { href: "/champions/moves", label: "Moves", icon: Swords, color: "#e8590c" },
-  { href: "/champions/items", label: "Items", icon: Backpack, color: "#0c9a62" },
-  { href: "/champions/abilities", label: "Abilities", icon: Sparkles, color: "#8250f0" },
-  { href: "/champions/effects", label: "Effects", icon: CloudLightning, color: "#0b91a8" },
-  { href: "/champions/types", label: "Types", icon: Shapes, color: "#d6339c" },
+  { href: "/champions/pokemon", label: { en: "Pokémon", pt: "Pokémon" }, icon: PokeballIcon, color: "#f0384f" },
+  { href: "/champions/tier-list", label: { en: "Tier List", pt: "Tier List" }, icon: Medal, color: "#d98a00" },
+  { href: "/champions/teams", label: { en: "Teams", pt: "Times" }, icon: UsersRound, color: "#1f86f2" },
+  { href: "/champions/moves", label: { en: "Moves", pt: "Golpes" }, icon: Swords, color: "#e8590c" },
+  { href: "/champions/items", label: { en: "Items", pt: "Itens" }, icon: Backpack, color: "#0c9a62" },
+  { href: "/champions/abilities", label: { en: "Abilities", pt: "Habilidades" }, icon: Sparkles, color: "#8250f0" },
+  { href: "/champions/effects", label: { en: "Effects", pt: "Efeitos" }, icon: CloudLightning, color: "#0b91a8" },
+  { href: "/champions/types", label: { en: "Types", pt: "Tipos" }, icon: Shapes, color: "#d6339c" },
 ];
+
+const NAV_LABEL = { en: "Champions sections", pt: "Seções do Champions" };
 
 /** Shortcuts to every Champions screen. */
 export function SectionLinks() {
+  const [language] = useLanguage();
   return (
-    <nav aria-label="Champions sections">
+    <nav aria-label={NAV_LABEL[language]}>
       <ul className="grid grid-cols-4 gap-x-2 gap-y-3.5 lg:grid-cols-8">
         {SECTIONS.map(({ href, label, icon: Icon, color }) => (
           <li key={href}>
@@ -41,7 +46,7 @@ export function SectionLinks() {
               >
                 <Icon className="size-6 lg:size-7" />
               </span>
-              {label}
+              {label[language]}
             </Link>
           </li>
         ))}

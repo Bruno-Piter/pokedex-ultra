@@ -3,22 +3,29 @@
 import { ArrowLeft } from "lucide-react";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, type ReactNode } from "react";
-import { BrandMark, DexLights } from "@/components/brand/brand-mark";
-import { AppearanceMenu } from "@/components/layout/appearance-menu";
+import { DexLights, LensButton } from "@/components/brand/brand-mark";
 import { NavLink } from "@/components/layout/nav-link";
 import { NAV_ITEMS } from "@/components/layout/navigation";
+import { SettingsMenu } from "@/components/layout/settings-menu";
 import { SlidingMarker } from "@/components/ui/sliding-marker";
 import { useScrolledPast } from "@/hooks/use-window-scroll";
+import { defineText } from "@/lib/i18n/language";
+import { useLanguage, useText } from "@/lib/i18n/use-language";
 import { cn } from "@/lib/utils";
 
 type HeaderProps = {
   /** Search field: beside the links on desktop, on its own row on phones. */
   search?: ReactNode;
-  /** Extra buttons shown before the appearance menu. */
+  /** Extra buttons shown before the settings. */
   actions?: ReactNode;
   /** Detail pages on phones: a back button instead of the name; the title shows up once the hero scrolls away. */
   page?: { title: string; onBack: () => void };
 };
+
+const TEXT = defineText({
+  en: { main: "Main", back: "Back", home: "Pokédex Ultra — home" },
+  pt: { main: "Principal", back: "Voltar", home: "Pokédex Ultra: início" },
+});
 
 /** Scroll distance (px) after which a detail page's hero is mostly gone. */
 const HERO_SCROLL = 300;
@@ -41,8 +48,9 @@ function useHeaderHeightVar(ref: React.RefObject<HTMLElement | null>) {
 
 function DesktopNav() {
   const pathname = usePathname();
+  const [language] = useLanguage();
   return (
-    <nav aria-label="Main" className="hidden lg:block">
+    <nav aria-label={TEXT[language].main} className="hidden lg:block">
       <ul className="flex items-center gap-0.5">
         {NAV_ITEMS.map((item) => {
           const active = item.isActive(pathname);
@@ -61,7 +69,7 @@ function DesktopNav() {
                     className="rounded-xl bg-accent ring-1 ring-border ring-inset"
                   />
                 ) : null}
-                <span className="relative">{item.label}</span>
+                <span className="relative">{item.label[language]}</span>
               </NavLink>
             </li>
           );
@@ -72,6 +80,7 @@ function DesktopNav() {
 }
 
 export function Header({ search, actions, page }: HeaderProps) {
+  const t = useText(TEXT);
   const ref = useRef<HTMLElement>(null);
   const pastHero = useScrolledPast(HERO_SCROLL);
   useHeaderHeightVar(ref);
@@ -87,7 +96,7 @@ export function Header({ search, actions, page }: HeaderProps) {
           <button
             type="button"
             onClick={page.onBack}
-            aria-label="Back"
+            aria-label={t.back}
             className="flex size-10 shrink-0 items-center justify-center rounded-full bg-muted text-foreground outline-none focus-visible:ring-3 focus-visible:ring-ring active:scale-90"
           >
             <ArrowLeft className="size-5" />
@@ -103,7 +112,7 @@ export function Header({ search, actions, page }: HeaderProps) {
           </p>
           <span className="flex min-w-10 items-center gap-2">
             <DexLights />
-            <BrandMark />
+            <LensButton />
           </span>
         </div>
       ) : null}
@@ -114,17 +123,17 @@ export function Header({ search, actions, page }: HeaderProps) {
           page && "max-lg:hidden",
         )}
       >
-        <NavLink
-          item={NAV_ITEMS[0]}
-          className="brand-link group shrink-0 rounded-xl pr-1 outline-none focus-visible:ring-3 focus-visible:ring-ring"
-          aria-label="Pokédex Ultra — home"
-        >
-          <BrandMark className="transition-transform duration-500 ease-[var(--ease-spring)] group-hover:rotate-[-18deg] group-hover:scale-110 group-active:scale-90" />
-          <span className="brand-name font-heading text-[1.05rem] font-extrabold tracking-tight sm:text-lg">
+        <div className="brand shrink-0 pr-1">
+          <LensButton />
+          <NavLink
+            item={NAV_ITEMS[0]}
+            className="brand-name rounded-md font-heading text-[1.05rem] font-extrabold tracking-tight outline-none focus-visible:ring-3 focus-visible:ring-ring sm:text-lg"
+            aria-label={t.home}
+          >
             Pokédex <span className="text-(--shell-accent)">Ultra</span>
-          </span>
+          </NavLink>
           <DexLights />
-        </NavLink>
+        </div>
 
         <DesktopNav />
 
@@ -135,7 +144,7 @@ export function Header({ search, actions, page }: HeaderProps) {
 
         <div className="shell-actions flex shrink-0 items-center gap-1">
           {search ? <div className="hidden lg:contents">{actions}</div> : actions}
-          <AppearanceMenu />
+          <SettingsMenu />
         </div>
       </div>
 

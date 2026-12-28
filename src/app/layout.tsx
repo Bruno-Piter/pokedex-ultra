@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Archivo, Geist, Geist_Mono } from "next/font/google";
 import { AppDock } from "@/components/layout/app-dock";
 import { DexShell } from "@/components/layout/dex-shell";
+import { LanguageSync } from "@/components/layout/language-sync";
 import { NavigationTracker } from "@/components/layout/navigation-tracker";
 import { OfflineBanner } from "@/components/layout/offline-banner";
 import { LaunchSplash } from "@/components/launch/launch-splash";
@@ -88,6 +89,7 @@ export default function RootLayout({
                   <AppDock />
                   <OfflineBanner />
                   <NavigationTracker />
+                  <LanguageSync />
                 </TooltipProvider>
               </MotionProvider>
             </QueryProvider>

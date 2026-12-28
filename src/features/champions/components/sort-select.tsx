@@ -8,6 +8,13 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { defineText } from "@/lib/i18n/language";
+import { useText } from "@/lib/i18n/use-language";
+
+const TEXT = defineText({
+  en: { sort: "Sort by", reverse: "Reverse order" },
+  pt: { sort: "Ordenar por", reverse: "Inverter a ordem" },
+});
 
 type SortSelectProps<T extends string> = {
   options: { value: T; label: string }[];
@@ -26,6 +33,7 @@ export function SortSelect<T extends string>({
   reversed = false,
   onReverse,
 }: SortSelectProps<T>) {
+  const t = useText(TEXT);
   const Icon = reversed ? ArrowUpNarrowWide : ArrowDownWideNarrow;
   return (
     <div className="flex items-center gap-1.5">
@@ -37,8 +45,8 @@ export function SortSelect<T extends string>({
         items={options}
       >
         <SelectTrigger
-          aria-label="Sort by"
-          className="h-10 min-w-32 rounded-xl bg-card/80 px-3 font-semibold data-[size=default]:h-10"
+          aria-label={t.sort}
+          className="h-10 min-w-24 rounded-xl bg-card/80 px-3 font-semibold sm:min-w-32 data-[size=default]:h-10"
         >
           <SelectValue />
         </SelectTrigger>
@@ -55,8 +63,8 @@ export function SortSelect<T extends string>({
           type="button"
           onClick={() => onReverse(!reversed)}
           aria-pressed={reversed}
-          aria-label="Reverse order"
-          title="Reverse order"
+          aria-label={t.reverse}
+          title={t.reverse}
           className="flex size-10 items-center justify-center rounded-xl border border-input bg-card/80 text-primary transition-[background-color,scale] outline-none hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring active:scale-92"
         >
           <Icon className="size-4.5" />

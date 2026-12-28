@@ -4,20 +4,24 @@ import { Backpack, CloudLightning, Shapes, Sparkles, Swords } from "lucide-react
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { TAB_BAR_CLASS, tabClass, TabPill } from "@/components/ui/tab-bar";
+import { useLanguage } from "@/lib/i18n/use-language";
 
 const SECTIONS = [
-  { href: "/champions/moves", label: "Moves", icon: Swords },
-  { href: "/champions/items", label: "Items", icon: Backpack },
-  { href: "/champions/abilities", label: "Abilities", icon: Sparkles },
-  { href: "/champions/effects", label: "Effects", icon: CloudLightning },
-  { href: "/champions/types", label: "Types", icon: Shapes },
+  { href: "/champions/moves", label: { en: "Moves", pt: "Golpes" }, icon: Swords },
+  { href: "/champions/items", label: { en: "Items", pt: "Itens" }, icon: Backpack },
+  { href: "/champions/abilities", label: { en: "Abilities", pt: "Habilidades" }, icon: Sparkles },
+  { href: "/champions/effects", label: { en: "Effects", pt: "Efeitos" }, icon: CloudLightning },
+  { href: "/champions/types", label: { en: "Types", pt: "Tipos" }, icon: Shapes },
 ];
+
+const NAV_LABEL = { en: "Champions data", pt: "Dados do Champions" };
 
 /** Switches between the reference lists; Back leaves them all at once. */
 export function DataNav() {
   const pathname = usePathname();
+  const [language] = useLanguage();
   return (
-    <nav aria-label="Champions data" className="mb-3 lg:max-w-3xl">
+    <nav aria-label={NAV_LABEL[language]} className="mb-3 lg:max-w-3xl">
       <ul className={TAB_BAR_CLASS}>
         {SECTIONS.map(({ href, label, icon: Icon }) => {
           const active = pathname === href;
@@ -31,7 +35,7 @@ export function DataNav() {
               >
                 {active ? <TabPill bar="champions-data" /> : null}
                 <Icon className="relative size-4" />
-                <span className="relative">{label}</span>
+                <span className="relative">{label[language]}</span>
               </Link>
             </li>
           );

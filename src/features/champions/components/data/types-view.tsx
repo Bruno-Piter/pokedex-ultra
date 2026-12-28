@@ -3,13 +3,15 @@
 import { motion } from "framer-motion";
 import { CircleSlash, Swords, TrendingDown } from "lucide-react";
 import { useMemo } from "react";
+import { joinTypeNames, TYPE_NAMES } from "@/features/pokemon/utils/type-names";
 import type { ChampionsData } from "@/lib/data/champions";
+import { defineText } from "@/lib/i18n/language";
+import { useFormat, useLanguage, useText } from "@/lib/i18n/use-language";
 import { createViewStore } from "@/lib/view-store";
 import { ChampionsPage } from "@/features/champions/components/champions-page";
 import { DataNav } from "@/features/champions/components/data/data-nav";
 import { TypeChart } from "@/features/champions/components/data/type-chart";
 import { PokemonTile } from "@/features/champions/components/pokemon-tile";
-import { formatShare } from "@/features/champions/utils/format";
 import { getPerformance } from "@/features/champions/utils/performance";
 import { DEFAULT_LIST_FILTERS, filterChampions } from "@/features/champions/utils/pokemon-list";
 import { PanelSection } from "@/features/pokemon/components/detail/panel-section";
@@ -18,11 +20,55 @@ import { TypeIcon } from "@/features/pokemon/components/type-icon";
 import {
   getTypeColor,
   POKEMON_TYPES,
-  titleCase,
   type PokemonTypeName,
 } from "@/features/pokemon/utils/format";
 import { groupTypeCoverage } from "@/features/pokemon/utils/type-effectiveness";
 import { cn } from "@/lib/utils";
+
+const TEXT = defineText({
+  en: {
+    tabTitle: "Champions Types",
+    heading: "Type matchups in Pokémon Champions",
+    types: "Types",
+    strong: "Strong against",
+    noStrong: "Not super effective on any type.",
+    weak: "Weak against",
+    noWeak: "No type resists it.",
+    none: "No effect on",
+    best: "The best of the two types against each target.",
+    nobody: "No Pokémon in Champions has both types.",
+    pick: "Pick one or two types",
+    moves: (types: string) => `${types} moves`,
+    movesNote: "Damage they deal to each type.",
+    pokemon: (types: string) => `${types} Pokémon`,
+    pokemonNote: "Damage they take from each type.",
+    mostUsed: (types: string) => `Most used ${types} Pokémon`,
+    mostUsedNote: "Share of tournament teams this season.",
+    chart: "Full type chart",
+    chartNote: "Attacking types on the left, defending types on top.",
+  },
+  pt: {
+    tabTitle: "Tipos do Champions",
+    heading: "Vantagens de tipo no Pokémon Champions",
+    types: "Tipos",
+    strong: "Forte contra",
+    noStrong: "Não é supereficaz contra nenhum tipo.",
+    weak: "Fraco contra",
+    noWeak: "Nenhum tipo resiste.",
+    none: "Não afeta",
+    best: "O melhor dos dois tipos contra cada alvo.",
+    nobody: "Nenhum Pokémon do Champions tem os dois tipos.",
+    pick: "Escolha um ou dois tipos",
+    moves: (types) => `Golpes do tipo ${types}`,
+    movesNote: "Dano que causam em cada tipo.",
+    pokemon: (types) => `Pokémon do tipo ${types}`,
+    pokemonNote: "Dano que sofrem de cada tipo.",
+    mostUsed: (types) => `Pokémon do tipo ${types} mais usados`,
+    mostUsedNote: "Parte dos times de torneio desta temporada.",
+    chart: "Tabela completa de tipos",
+    chartNote: "Tipos de ataque à esquerda, tipos de defesa no topo.",
+  },
+});
 
 const MAX_TYPES = 2;
 const SHOWN_POKEMON = 8;
@@ -31,6 +77,8 @@ const SHOWN_POKEMON = 8;
 const typesView = createViewStore({ types: ["fire"] as PokemonTypeName[] });
 
 function TypePicker({ value }: { value: readonly PokemonTypeName[] }) {
+  const t = useText(TEXT);
+  const names = useText(TYPE_NAMES);
   const toggle = (type: PokemonTypeName) => {
     const next = value.includes(type)
       ? value.filter((entry) => entry !== type)
@@ -40,7 +88,7 @@ function TypePicker({ value }: { value: readonly PokemonTypeName[] }) {
   return (
     <div
       role="group"
-      aria-label="Types"
+      aria-label={t.types}
       className="grid grid-cols-6 gap-x-1 gap-y-2.5 lg:grid-cols-9 xl:grid-cols-[repeat(18,minmax(0,1fr))]"
     >
       {POKEMON_TYPES.map((type) => {
@@ -69,11 +117,11 @@ function TypePicker({ value }: { value: readonly PokemonTypeName[] }) {
             </span>
             <span
               className={cn(
-                "text-[11px] leading-none capitalize",
+                "text-[10px] leading-none tracking-tight sm:text-[11px] sm:tracking-normal",
                 active ? "font-bold" : "text-muted-foreground",
               )}
             >
-              {type}
+              {names[type]}
             </span>
           </motion.button>
         );
@@ -83,27 +131,28 @@ function TypePicker({ value }: { value: readonly PokemonTypeName[] }) {
 }
 
 function Attacking({ types }: { types: readonly PokemonTypeName[] }) {
+  const t = useText(TEXT);
   const { strong, weak, none } = groupTypeCoverage(types);
   return (
     <div className="space-y-4">
       <MatchupGroup
         icon={<Swords className="size-3.5" />}
-        title="Strong against"
+        title={t.strong}
         entries={strong}
-        empty="Not super effective on any type."
+        empty={t.noStrong}
         tone="text-success"
       />
       <MatchupGroup
         icon={<TrendingDown className="size-3.5" />}
-        title="Weak against"
+        title={t.weak}
         entries={weak}
-        empty="No type resists it."
+        empty={t.noWeak}
         tone="text-destructive"
       />
       {none.length > 0 ? (
         <MatchupGroup
           icon={<CircleSlash className="size-3.5" />}
-          title="No effect on"
+          title={t.none}
           entries={none}
           empty=""
           tone="text-muted-foreground"
@@ -111,7 +160,7 @@ function Attacking({ types }: { types: readonly PokemonTypeName[] }) {
       ) : null}
       {types.length > 1 ? (
         <p className="text-[11px] text-muted-foreground">
-          The best of the two types against each target.
+          {t.best}
         </p>
       ) : null}
     </div>
@@ -119,12 +168,14 @@ function Attacking({ types }: { types: readonly PokemonTypeName[] }) {
 }
 
 function BestPokemon({ data, types }: { data: ChampionsData; types: PokemonTypeName[] }) {
+  const t = useText(TEXT);
+  const format = useFormat();
   const pokemon = useMemo(
     () => filterChampions(data, { ...DEFAULT_LIST_FILTERS, types }).slice(0, SHOWN_POKEMON),
     [data, types],
   );
   if (pokemon.length === 0) {
-    return <p className="text-sm text-muted-foreground">No Pokémon in Champions has both types.</p>;
+    return <p className="text-sm text-muted-foreground">{t.nobody}</p>;
   }
   return (
     <ul className="grid grid-cols-4 gap-2 lg:grid-cols-8 lg:gap-3">
@@ -134,7 +185,7 @@ function BestPokemon({ data, types }: { data: ChampionsData; types: PokemonTypeN
           <li key={entry.id}>
             <PokemonTile
               pokemon={entry}
-              caption={usage ? formatShare(usage) : "—"}
+              caption={usage ? format.share(usage) : "—"}
               className="h-full"
             />
           </li>
@@ -146,38 +197,41 @@ function BestPokemon({ data, types }: { data: ChampionsData; types: PokemonTypeN
 
 export function TypesView() {
   const { types } = typesView.use();
-  const label = types.map(titleCase).join(" and ");
+  const [language] = useLanguage();
+  const t = TEXT[language];
+  const label = joinTypeNames(types, language);
   return (
     <ChampionsPage
+      tabTitle={t.tabTitle}
       toolbar={
         <>
-          <h1 className="sr-only">Type matchups in Pokémon Champions</h1>
+          <h1 className="sr-only">{t.heading}</h1>
           <DataNav />
         </>
       }
     >
       {(data) => (
         <div className="space-y-4">
-          <PanelSection title="Pick one or two types">
+          <PanelSection title={t.pick}>
             <TypePicker value={types} />
           </PanelSection>
           <div className="grid gap-4 lg:grid-cols-2">
-            <PanelSection title={`${label} moves`} description="Damage they deal to each type.">
+            <PanelSection title={t.moves(label)} description={t.movesNote}>
               <Attacking key={label} types={types} />
             </PanelSection>
-            <PanelSection title={`${label} Pokémon`} description="Damage they take from each type.">
+            <PanelSection title={t.pokemon(label)} description={t.pokemonNote}>
               <TypeDefenses key={label} types={types} />
             </PanelSection>
           </div>
           <PanelSection
-            title={`Most used ${label} Pokémon`}
-            description="Share of tournament teams this season."
+            title={t.mostUsed(label)}
+            description={t.mostUsedNote}
           >
             <BestPokemon data={data} types={types} />
           </PanelSection>
           <PanelSection
-            title="Full type chart"
-            description="Attacking types on the left, defending types on top."
+            title={t.chart}
+            description={t.chartNote}
           >
             <TypeChart highlight={types} />
           </PanelSection>

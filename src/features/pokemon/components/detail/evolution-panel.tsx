@@ -5,6 +5,7 @@ import { motion } from "framer-motion";
 import { ArrowDown, ArrowRight } from "lucide-react";
 import Link from "next/link";
 import { useMemo } from "react";
+import { TYPE_NAMES } from "@/features/pokemon/utils/type-names";
 import type { Catalog, FormKind } from "@/lib/data/catalog";
 import { EmptyState } from "@/components/feedback/empty-state";
 import { ErrorState } from "@/components/feedback/error-state";
@@ -21,15 +22,58 @@ import {
   type EvolutionNode,
 } from "@/features/pokemon/utils/evolution-chain";
 import { formatDexNumber, getPokemonTypeColors } from "@/features/pokemon/utils/format";
+import { defineText } from "@/lib/i18n/language";
+import { useLanguage, useText } from "@/lib/i18n/use-language";
 import { cn } from "@/lib/utils";
 
-const FORM_GROUP_TITLES: Record<FormKind, string> = {
-  mega: "Mega Evolutions",
-  gmax: "Gigantamax",
-  primal: "Primal Reversion",
-  regional: "Regional forms",
-  other: "Other forms",
-};
+const TEXT = defineText({
+  en: {
+    groups: {
+      mega: "Mega Evolutions",
+      gmax: "Gigantamax",
+      primal: "Primal Reversion",
+      regional: "Regional forms",
+      other: "Other forms",
+    },
+    and: "and",
+    or: "or",
+    baby: "Baby",
+    viewing: "Viewing",
+    evolves: "Evolves",
+    from: (form: string) => `from ${form}`,
+    olderGames: "Older games",
+    error: "Couldn't load the evolution chain",
+    noEvolution: (name: string) => `${name} does not evolve`,
+    chain: "Evolution chain",
+    chainHint: "Tap a Pokémon to open it.",
+    forms: "Forms",
+    formsHint: "Mega Evolutions, Gigantamax and other variants.",
+  },
+  pt: {
+    groups: {
+      mega: "Megaevoluções",
+      gmax: "Gigantamax",
+      primal: "Reversão Primal",
+      regional: "Formas regionais",
+      other: "Outras formas",
+    },
+    and: "e",
+    or: "ou",
+    baby: "Bebê",
+    viewing: "Aberto",
+    evolves: "Evolui",
+    from: (form) => `de ${form}`,
+    olderGames: "Jogos antigos",
+    error: "Não foi possível carregar a linha evolutiva",
+    noEvolution: (name) => `${name} não evolui`,
+    chain: "Linha evolutiva",
+    chainHint: "Toque em um Pokémon para abrir.",
+    forms: "Formas",
+    formsHint: "Megaevoluções, Gigantamax e outras variações.",
+  },
+});
+
+const FORM_GROUPS: FormKind[] = ["mega", "gmax", "primal", "regional", "other"];
 
 function EvolutionCard({
   node,
@@ -42,6 +86,8 @@ function EvolutionCard({
   current: boolean;
   index: number;
 }) {
+  const t = useText(TEXT);
+  const typeNames = useText(TYPE_NAMES);
   const entry = catalog.byId.get(node.pokemonId);
   const [t1, t2] = getPokemonTypeColors(entry?.types ?? ["normal"]);
 
@@ -82,15 +128,15 @@ function EvolutionCard({
             {entry.types.map((type) => (
               <TypeIcon key={type} type={type} className="size-5 rounded-full ring-[1.5px] ring-white/85" />
             ))}
-            <span className="sr-only">{entry.types.join(" and ")}</span>
+            <span className="sr-only">{entry.types.map((type) => typeNames[type]).join(` ${t.and} `)}</span>
           </span>
         ) : null}
         {node.isBaby ? (
-          <span className="mt-1 text-[10px] font-bold text-white/85">Baby</span>
+          <span className="mt-1 text-[10px] font-bold text-white/85">{t.baby}</span>
         ) : null}
         {current ? (
           <span className="absolute -top-2.5 left-1/2 -translate-x-1/2 rounded-full bg-primary px-2.5 py-0.5 text-[10px] font-bold text-primary-foreground shadow-md">
-            Viewing
+            {t.viewing}
           </span>
         ) : null}
       </Link>
@@ -99,7 +145,8 @@ function EvolutionCard({
 }
 
 function Connector({ node, vertical }: { node: EvolutionNode; vertical: boolean }) {
-  const label = node.conditions.join(" or ") || "Evolves";
+  const t = useText(TEXT);
+  const label = node.conditions.join(` ${t.or} `) || t.evolves;
   return (
     <div
       className={cn(
@@ -112,11 +159,11 @@ function Connector({ node, vertical }: { node: EvolutionNode; vertical: boolean 
         {label}
       </span>
       {node.fromForm ? (
-        <span className="text-[10px] text-muted-foreground">from {node.fromForm}</span>
+        <span className="text-[10px] text-muted-foreground">{t.from(node.fromForm)}</span>
       ) : null}
       {node.alternatives.length > 0 ? (
         <span className="max-w-[12rem] text-[10px] leading-snug text-muted-foreground">
-          Older games: {node.alternatives.slice(0, 2).join("; ")}
+          {t.olderGames}: {node.alternatives.slice(0, 2).join("; ")}
         </span>
       ) : null}
       {vertical ? null : <ArrowRight className="hidden size-4 text-muted-foreground md:block" />}
@@ -187,6 +234,7 @@ function Branch({
 }
 
 function FormGroups({ forms, catalog, currentId }: { forms: EvolutionForm[]; catalog: Catalog; currentId: number }) {
+  const t = useText(TEXT);
   const groups = forms.reduce<Partial<Record<FormKind, EvolutionForm[]>>>((acc, form) => {
     (acc[form.kind] ??= []).push(form);
     return acc;
@@ -194,13 +242,13 @@ function FormGroups({ forms, catalog, currentId }: { forms: EvolutionForm[]; cat
 
   return (
     <div className="space-y-5">
-      {(Object.keys(FORM_GROUP_TITLES) as FormKind[]).map((kind) => {
+      {FORM_GROUPS.map((kind) => {
         const items = groups[kind];
         if (!items?.length) return null;
         return (
           <div key={kind} className="space-y-2.5">
             <p className="text-[13px] font-bold text-muted-foreground">
-              {FORM_GROUP_TITLES[kind]} <span className="opacity-70">({items.length})</span>
+              {t.groups[kind]} <span className="opacity-70">({items.length})</span>
             </p>
             <div className="flex flex-wrap justify-center gap-3 sm:justify-start">
               {items.map((form, index) => (
@@ -241,6 +289,8 @@ type EvolutionPanelProps = {
 };
 
 export function EvolutionPanel({ currentId, displayName, catalog, species }: EvolutionPanelProps) {
+  const [language] = useLanguage();
+  const t = TEXT[language];
   const chainId = species.data?.evolutionChainId;
   const chain = useEvolutionChain(chainId);
   const movesIndex = useMovesIndex();
@@ -249,15 +299,16 @@ export function EvolutionPanel({ currentId, displayName, catalog, species }: Evo
     if (!chain.data || !catalog.data) return null;
     const moves = movesIndex.data?.moves;
     return buildEvolutionTree(chain.data.chain, catalog.data, {
+      language,
       move: moves ? (slug) => moves.get(slug)?.label ?? slug : undefined,
     });
-  }, [chain.data, catalog.data, movesIndex.data]);
+  }, [chain.data, catalog.data, movesIndex.data, language]);
 
   const failed = species.isError || chain.isError || catalog.isError;
   if (failed) {
     return (
       <ErrorState
-        title="Couldn't load the evolution chain"
+        title={t.error}
         onRetry={() => {
           if (species.isError) void species.refetch();
           if (chain.isError) void chain.refetch();
@@ -269,12 +320,12 @@ export function EvolutionPanel({ currentId, displayName, catalog, species }: Evo
   }
 
   if (species.data && chainId === null) {
-    return <EmptyState title={`${displayName} does not evolve`} />;
+    return <EmptyState title={t.noEvolution(displayName)} />;
   }
 
   if (!tree || !catalog.data) {
     return (
-      <PanelSection title="Evolution chain">
+      <PanelSection title={t.chain}>
         <EvolutionSkeleton />
       </PanelSection>
     );
@@ -283,8 +334,8 @@ export function EvolutionPanel({ currentId, displayName, catalog, species }: Evo
   return (
     <div className="space-y-4">
       <PanelSection
-        title="Evolution chain"
-        description={tree.nodeCount === 1 ? `${displayName} does not evolve.` : "Tap a Pokémon to open it."}
+        title={t.chain}
+        description={tree.nodeCount === 1 ? `${t.noEvolution(displayName)}.` : t.chainHint}
       >
         <div className="flex justify-center overflow-x-auto pb-2 md:justify-start">
           <div className="w-full md:mx-auto md:w-auto">
@@ -300,7 +351,7 @@ export function EvolutionPanel({ currentId, displayName, catalog, species }: Evo
       </PanelSection>
 
       {tree.forms.length > 0 ? (
-        <PanelSection title="Forms" description="Mega Evolutions, Gigantamax and other variants.">
+        <PanelSection title={t.forms} description={t.formsHint}>
           <FormGroups forms={tree.forms} catalog={catalog.data} currentId={currentId} />
         </PanelSection>
       ) : null}

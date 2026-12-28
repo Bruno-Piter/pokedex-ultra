@@ -1,32 +1,43 @@
+"use client";
+
 import { CircleDashed, Sword, WandSparkles, type LucideIcon } from "lucide-react";
 import type { DamageClass } from "@/lib/data/moves";
+import { defineText } from "@/lib/i18n/language";
+import { useText } from "@/lib/i18n/use-language";
+import { DAMAGE_CLASS_LABELS } from "@/features/pokemon/utils/move-groups";
 import { cn } from "@/lib/utils";
 
 /** Look of each move category; colors are theme variables (themes.css). */
-export const DAMAGE_CLASS: Record<DamageClass, { label: string; color: string; Icon: LucideIcon }> = {
-  physical: { label: "Physical", color: "var(--move-physical)", Icon: Sword },
-  special: { label: "Special", color: "var(--move-special)", Icon: WandSparkles },
-  status: { label: "Status", color: "var(--move-status)", Icon: CircleDashed },
+export const DAMAGE_CLASS: Record<DamageClass, { color: string; Icon: LucideIcon }> = {
+  physical: { color: "var(--move-physical)", Icon: Sword },
+  special: { color: "var(--move-special)", Icon: WandSparkles },
+  status: { color: "var(--move-status)", Icon: CircleDashed },
 };
+
+const TEXT = defineText({ en: { all: "All" }, pt: { all: "Todos" } });
 
 export type CategoryFilter = "all" | DamageClass;
 
 /** Options for a `Segmented` move category filter. */
-export const CATEGORY_OPTIONS: { value: CategoryFilter; label: React.ReactNode }[] = [
-  { value: "all", label: "All" },
-  ...(["physical", "special", "status"] as const).map((value) => {
-    const { label, Icon } = DAMAGE_CLASS[value];
-    return {
-      value,
-      label: (
-        <>
-          <Icon className="size-3 max-[380px]:hidden" />
-          {label}
-        </>
-      ),
-    };
-  }),
-];
+export function useCategoryOptions(): { value: CategoryFilter; label: React.ReactNode }[] {
+  const t = useText(TEXT);
+  const labels = useText(DAMAGE_CLASS_LABELS);
+  return [
+    { value: "all", label: t.all },
+    ...(["physical", "special", "status"] as const).map((value) => {
+      const { Icon } = DAMAGE_CLASS[value];
+      return {
+        value,
+        label: (
+          <>
+            <Icon className="size-3 max-[380px]:hidden" />
+            {labels[value]}
+          </>
+        ),
+      };
+    }),
+  ];
+}
 
 export function DamageClassTag({
   damageClass,
@@ -37,7 +48,8 @@ export function DamageClassTag({
   compact?: boolean;
   className?: string;
 }) {
-  const { label, color, Icon } = DAMAGE_CLASS[damageClass];
+  const { color, Icon } = DAMAGE_CLASS[damageClass];
+  const label = useText(DAMAGE_CLASS_LABELS)[damageClass];
   return (
     <span
       className={cn(

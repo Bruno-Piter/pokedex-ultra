@@ -6,21 +6,52 @@ import { MoveRow } from "@/features/champions/components/move-row";
 import { SortSelect } from "@/features/champions/components/sort-select";
 import { movesView } from "@/features/champions/state/data-lists";
 import { filterMoves, type MoveSort } from "@/features/champions/utils/data-lists";
-import { CATEGORY_OPTIONS } from "@/features/pokemon/components/damage-class";
+import { useCategoryOptions } from "@/features/pokemon/components/damage-class";
 import { QuickTypes } from "@/features/pokemon/components/filters/quick-types";
+import { defineText } from "@/lib/i18n/language";
+import { useText } from "@/lib/i18n/use-language";
 
-const SORTS: { value: MoveSort; label: string }[] = [
-  { value: "usage", label: "Most used" },
-  { value: "power", label: "Power" },
-  { value: "name", label: "Name" },
-];
+const TEXT = defineText({
+  en: {
+    page: {
+      tabTitle: "Champions Moves",
+      heading: "Moves in Pokémon Champions",
+      noun: "moves",
+      search: "Search moves",
+      empty: "No moves found",
+    },
+    category: "Category",
+    mostUsed: "Most used",
+    power: "Power",
+    name: "Name",
+  },
+  pt: {
+    page: {
+      tabTitle: "Golpes do Champions",
+      heading: "Golpes no Pokémon Champions",
+      noun: "golpes",
+      search: "Buscar golpes",
+      empty: "Nenhum golpe encontrado",
+    },
+    category: "Categoria",
+    mostUsed: "Mais usados",
+    power: "Poder",
+    name: "Nome",
+  },
+});
 
 export function MovesView() {
+  const t = useText(TEXT);
+  const categories = useCategoryOptions();
   const filters = movesView.use();
+  const sorts: { value: MoveSort; label: string }[] = [
+    { value: "usage", label: t.mostUsed },
+    { value: "power", label: t.power },
+    { value: "name", label: t.name },
+  ];
   return (
     <DataPage
-      title="Moves"
-      noun="moves"
+      text={t.page}
       search={filters.search}
       onSearch={(search) => movesView.set({ search })}
       onReset={movesView.reset}
@@ -32,8 +63,8 @@ export function MovesView() {
             max={1}
           />
           <Segmented
-            label="Category"
-            options={CATEGORY_OPTIONS}
+            label={t.category}
+            options={categories}
             value={filters.category}
             onChange={(category) => movesView.set({ category })}
             className="lg:max-w-md"
@@ -42,7 +73,7 @@ export function MovesView() {
       }
       sort={
         <SortSelect
-          options={SORTS}
+          options={sorts}
           value={filters.sort}
           onChange={(sort) => movesView.set({ sort })}
         />

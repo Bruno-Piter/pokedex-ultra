@@ -1,7 +1,13 @@
 import type { EvolutionDetail } from "@/features/pokemon/types";
 import { titleCase } from "@/features/pokemon/utils/format";
+import { TYPE_NAMES } from "@/features/pokemon/utils/type-names";
+import { getFormat } from "@/lib/i18n/format";
+import { defineText, type Language } from "@/lib/i18n/language";
 
-export type NameResolvers = {
+/** How an evolution is written: names of what it takes, and the language. */
+export type EvolutionLabels = {
+  /** English when missing. */
+  language?: Language;
   /** Move slug → official name ("dragon-cheer" → "Dragon Cheer"). */
   move?: (slug: string) => string;
   /** Pokémon/species slug → display name. */
@@ -17,53 +23,139 @@ const ITEM_NAMES: Record<string, string> = {
   "malicious-armor": "Malicious Armor",
 };
 
-const TRIGGER_LABELS: Record<string, string> = {
-  shed: "Level up with an empty party slot",
-  spin: "Spin around holding a Sweet",
-  "tower-of-darkness": "Train in the Tower of Darkness",
-  "tower-of-waters": "Train in the Tower of Waters",
-  "three-critical-hits": "Land 3 critical hits in one battle",
-  "take-damage": "Lose HP, then pass under the stone arch",
-  "recoil-damage": "Take recoil damage",
-  "three-defeated-bisharp": "Defeat 3 Bisharp leaders",
-  "gimmighoul-coins": "Collect 999 Gimmighoul Coins",
-  other: "Special condition",
-};
+const TEXT = defineText({
+  en: {
+    triggers: {
+      shed: "Level up with an empty party slot",
+      spin: "Spin around holding a Sweet",
+      "tower-of-darkness": "Train in the Tower of Darkness",
+      "tower-of-waters": "Train in the Tower of Waters",
+      "three-critical-hits": "Land 3 critical hits in one battle",
+      "take-damage": "Lose HP, then pass under the stone arch",
+      "recoil-damage": "Take recoil damage",
+      "three-defeated-bisharp": "Defeat 3 Bisharp leaders",
+      "gimmighoul-coins": "Collect 999 Gimmighoul Coins",
+      other: "Special condition",
+    } as Record<string, string>,
+    times: { day: "Daytime" } as Record<string, string>,
+    level: "Lv.",
+    levelUp: "Level up",
+    use: (name: string) => `Use ${name}`,
+    anItem: "an item",
+    aMove: "a move",
+    trade: "Trade",
+    tradeFor: (pokemon: string) => `Trade for ${pokemon}`,
+    useInStyle: (move: string, style: string) => `Use ${move} in ${style} Style`,
+    styleMove: (style: string) => `${style} Style move`,
+    takeRecoil: (damage: number) => `Take ${damage}+ recoil damage`,
+    loseHp: (damage: number) => `Lose ${damage}+ HP, then pass under the stone arch`,
+    holding: (item: string) => `Holding ${item}`,
+    withItem: (item: string) => `With ${item}`,
+    knows: (move: string) => `Knows ${move}`,
+    knowsType: (type: string) => `Knows a ${type} move`,
+    friendship: "High Friendship",
+    affection: "High Affection",
+    beauty: "High Beauty",
+    female: "Female",
+    male: "Male",
+    specialRock: "Near a special rock",
+    at: (place: string) => `At ${place}`,
+    raining: "While raining",
+    inParty: (pokemon: string) => `With ${pokemon} in party`,
+    typeInParty: (type: string) => `With a ${type}-type in party`,
+    attack: "Attack",
+    defense: "Defense",
+    upsideDown: "Hold the console upside down",
+    walk: (steps: string) => `Walk ${steps} steps`,
+    unionCircle: "In a Union Circle",
+    inRegion: (region: string) => `In ${region}`,
+  },
+  pt: {
+    triggers: {
+      shed: "Subir de nível com uma vaga na equipe",
+      spin: "Girar segurando um Sweet",
+      "tower-of-darkness": "Treinar na Tower of Darkness",
+      "tower-of-waters": "Treinar na Tower of Waters",
+      "three-critical-hits": "Dar 3 acertos críticos em uma batalha",
+      "take-damage": "Perder HP e passar sob o arco de pedra",
+      "recoil-damage": "Sofrer dano de recuo",
+      "three-defeated-bisharp": "Derrotar 3 Bisharp líderes",
+      "gimmighoul-coins": "Juntar 999 Gimmighoul Coins",
+      other: "Condição especial",
+    },
+    times: {
+      day: "De dia",
+      night: "À noite",
+      dusk: "Ao entardecer",
+      "full-moon": "Na lua cheia",
+    },
+    level: "Nv.",
+    levelUp: "Subir de nível",
+    use: (name) => `Usar ${name}`,
+    anItem: "um item",
+    aMove: "um golpe",
+    trade: "Troca",
+    tradeFor: (pokemon) => `Troca por ${pokemon}`,
+    useInStyle: (move, style) => `Usar ${move} em ${style} Style`,
+    styleMove: (style) => `Golpe em ${style} Style`,
+    takeRecoil: (damage) => `Sofrer ${damage}+ de dano de recuo`,
+    loseHp: (damage) => `Perder ${damage}+ de HP e passar sob o arco de pedra`,
+    holding: (item) => `Segurando ${item}`,
+    withItem: (item) => `Com ${item}`,
+    knows: (move) => `Sabendo ${move}`,
+    knowsType: (type) => `Sabendo um golpe do tipo ${type}`,
+    friendship: "Amizade alta",
+    affection: "Afeição alta",
+    beauty: "Beleza alta",
+    female: "Fêmea",
+    male: "Macho",
+    specialRock: "Perto de uma pedra especial",
+    at: (place) => `Em ${place}`,
+    raining: "Na chuva",
+    inParty: (pokemon) => `Com ${pokemon} na equipe`,
+    typeInParty: (type) => `Com um tipo ${type} na equipe`,
+    attack: "Ataque",
+    defense: "Defesa",
+    upsideDown: "Com o console de cabeça para baixo",
+    walk: (steps) => `Andar ${steps} passos`,
+    unionCircle: "Em um Union Circle",
+    inRegion: (region) => `Em ${region}`,
+  },
+});
 
 function itemName(slug: string): string {
   return ITEM_NAMES[slug] ?? titleCase(slug);
 }
 
-function timeOfDay(value: string): string {
-  return value === "day" ? "Daytime" : titleCase(value);
-}
-
 /** One evolution method as a compact label, e.g. "Level up · High Friendship · Night". */
 export function formatEvolutionDetail(
   detail: EvolutionDetail,
-  names: NameResolvers = {},
+  labels: EvolutionLabels = {},
 ): string {
-  const move = (slug: string) => names.move?.(slug) ?? titleCase(slug);
-  const pokemon = (slug: string) => names.pokemon?.(slug) ?? titleCase(slug);
+  const { language = "en" } = labels;
+  const t = TEXT[language];
+  const move = (slug: string) => labels.move?.(slug) ?? titleCase(slug);
+  const pokemon = (slug: string) => labels.pokemon?.(slug) ?? titleCase(slug);
+  const type = (slug: string) => TYPE_NAMES[language][slug] ?? titleCase(slug);
   const trigger = detail.trigger?.name ?? "level-up";
   const parts: string[] = [];
 
   switch (trigger) {
     case "level-up":
-      parts.push(detail.min_level ? `Lv. ${detail.min_level}` : "Level up");
+      parts.push(detail.min_level ? `${t.level} ${detail.min_level}` : t.levelUp);
       break;
     case "use-item":
-      parts.push(detail.item ? `Use ${itemName(detail.item.name)}` : "Use an item");
+      parts.push(t.use(detail.item ? itemName(detail.item.name) : t.anItem));
       break;
     case "trade":
       parts.push(
-        detail.trade_species ? `Trade for ${pokemon(detail.trade_species.name)}` : "Trade",
+        detail.trade_species ? t.tradeFor(pokemon(detail.trade_species.name)) : t.trade,
       );
       break;
     case "use-move": {
-      const name = detail.used_move ? move(detail.used_move.name) : "a move";
+      const name = detail.used_move ? move(detail.used_move.name) : t.aMove;
       parts.push(
-        detail.min_move_count ? `Use ${name} ${detail.min_move_count}×` : `Use ${name}`,
+        detail.min_move_count ? `${t.use(name)} ${detail.min_move_count}×` : t.use(name),
       );
       break;
     }
@@ -72,7 +164,7 @@ export function formatEvolutionDetail(
       const style = trigger === "agile-style-move" ? "Agile" : "Strong";
       const slug = detail.used_move?.name ?? detail.known_move?.name;
       const count = detail.min_move_count ? ` ${detail.min_move_count}×` : "";
-      parts.push(slug ? `Use ${move(slug)} in ${style} Style${count}` : `${style} Style move`);
+      parts.push(slug ? `${t.useInStyle(move(slug), style)}${count}` : t.styleMove(style));
       break;
     }
     case "recoil-damage":
@@ -80,42 +172,42 @@ export function formatEvolutionDetail(
       parts.push(
         detail.min_damage_taken
           ? trigger === "recoil-damage"
-            ? `Take ${detail.min_damage_taken}+ recoil damage`
-            : `Lose ${detail.min_damage_taken}+ HP, then pass under the stone arch`
-          : TRIGGER_LABELS[trigger],
+            ? t.takeRecoil(detail.min_damage_taken)
+            : t.loseHp(detail.min_damage_taken)
+          : t.triggers[trigger],
       );
       break;
     default:
-      parts.push(TRIGGER_LABELS[trigger] ?? titleCase(trigger));
+      parts.push(t.triggers[trigger] ?? titleCase(trigger));
   }
 
-  if (trigger !== "level-up" && detail.min_level) parts.push(`Lv. ${detail.min_level}+`);
-  if (detail.held_item) parts.push(`Holding ${itemName(detail.held_item.name)}`);
-  if (detail.item && trigger !== "use-item") parts.push(`With ${itemName(detail.item.name)}`);
+  if (trigger !== "level-up" && detail.min_level) parts.push(`${t.level} ${detail.min_level}+`);
+  if (detail.held_item) parts.push(t.holding(itemName(detail.held_item.name)));
+  if (detail.item && trigger !== "use-item") parts.push(t.withItem(itemName(detail.item.name)));
   if (detail.known_move && !trigger.endsWith("style-move")) {
-    parts.push(`Knows ${move(detail.known_move.name)}`);
+    parts.push(t.knows(move(detail.known_move.name)));
   }
   if (detail.known_move_type) {
-    parts.push(`Knows a ${titleCase(detail.known_move_type.name)} move`);
+    parts.push(t.knowsType(type(detail.known_move_type.name)));
   }
-  if (detail.min_happiness) parts.push("High Friendship");
-  if (detail.min_affection) parts.push("High Affection");
-  if (detail.min_beauty) parts.push("High Beauty");
-  if (detail.time_of_day) parts.push(timeOfDay(detail.time_of_day));
-  if (detail.gender === 1) parts.push("Female");
-  if (detail.gender === 2) parts.push("Male");
-  if (detail.near_special_rock) parts.push("Near a special rock");
-  else if (detail.location) parts.push(`At ${titleCase(detail.location.name)}`);
-  if (detail.needs_overworld_rain) parts.push("While raining");
-  if (detail.party_species) parts.push(`With ${pokemon(detail.party_species.name)} in party`);
-  if (detail.party_type) parts.push(`With a ${titleCase(detail.party_type.name)}-type in party`);
-  if (detail.relative_physical_stats === 1) parts.push("Attack > Defense");
-  if (detail.relative_physical_stats === -1) parts.push("Attack < Defense");
-  if (detail.relative_physical_stats === 0) parts.push("Attack = Defense");
-  if (detail.turn_upside_down) parts.push("Hold the console upside down");
-  if (detail.min_steps) parts.push(`Walk ${detail.min_steps.toLocaleString("en-US")} steps`);
-  if (detail.needs_multiplayer) parts.push("In a Union Circle");
-  if (detail.region) parts.push(`In ${titleCase(detail.region.name)}`);
+  if (detail.min_happiness) parts.push(t.friendship);
+  if (detail.min_affection) parts.push(t.affection);
+  if (detail.min_beauty) parts.push(t.beauty);
+  if (detail.time_of_day) parts.push(t.times[detail.time_of_day] ?? titleCase(detail.time_of_day));
+  if (detail.gender === 1) parts.push(t.female);
+  if (detail.gender === 2) parts.push(t.male);
+  if (detail.near_special_rock) parts.push(t.specialRock);
+  else if (detail.location) parts.push(t.at(titleCase(detail.location.name)));
+  if (detail.needs_overworld_rain) parts.push(t.raining);
+  if (detail.party_species) parts.push(t.inParty(pokemon(detail.party_species.name)));
+  if (detail.party_type) parts.push(t.typeInParty(type(detail.party_type.name)));
+  if (detail.relative_physical_stats === 1) parts.push(`${t.attack} > ${t.defense}`);
+  if (detail.relative_physical_stats === -1) parts.push(`${t.attack} < ${t.defense}`);
+  if (detail.relative_physical_stats === 0) parts.push(`${t.attack} = ${t.defense}`);
+  if (detail.turn_upside_down) parts.push(t.upsideDown);
+  if (detail.min_steps) parts.push(t.walk(getFormat(language).number(detail.min_steps)));
+  if (detail.needs_multiplayer) parts.push(t.unionCircle);
+  if (detail.region) parts.push(t.inRegion(titleCase(detail.region.name)));
 
   return parts.join(" · ");
 }
@@ -134,13 +226,13 @@ export type EvolutionConditions = {
 export function formatEvolutionConditions(
   current: EvolutionDetail[],
   others: EvolutionDetail[] = [],
-  names: NameResolvers = {},
+  labels: EvolutionLabels = {},
 ): EvolutionConditions {
-  const labels = unique(current.map((detail) => formatEvolutionDetail(detail, names)));
+  const methods = unique(current.map((detail) => formatEvolutionDetail(detail, labels)));
   const alternatives = unique(
-    others.map((detail) => formatEvolutionDetail(detail, names)),
-  ).filter((label) => !labels.includes(label));
-  return { labels, alternatives };
+    others.map((detail) => formatEvolutionDetail(detail, labels)),
+  ).filter((label) => !methods.includes(label));
+  return { labels: methods, alternatives };
 }
 
 /** Details describing the current method (falls back to all of them). */
@@ -149,7 +241,7 @@ export function getCurrentEvolutionDetails(details: EvolutionDetail[]): Evolutio
   return flagged.length > 0 ? flagged : details;
 }
 
-export function getEvolutionLabel(details: EvolutionDetail[], names?: NameResolvers): string {
+export function getEvolutionLabel(details: EvolutionDetail[], labels?: EvolutionLabels): string {
   const current = getCurrentEvolutionDetails(details);
-  return current.length > 0 ? formatEvolutionDetail(current[0], names) : "";
+  return current.length > 0 ? formatEvolutionDetail(current[0], labels) : "";
 }

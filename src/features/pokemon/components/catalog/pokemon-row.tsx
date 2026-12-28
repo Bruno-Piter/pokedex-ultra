@@ -1,9 +1,14 @@
 "use client";
 
 import { memo, ViewTransition, type CSSProperties } from "react";
+import { FavoriteMark } from "@/features/pokemon/components/favorite";
 import type { AbilityInfo, CatalogPokemon, FormKind } from "@/lib/data/catalog";
 import type { StatFilterStat } from "@/features/pokemon/types";
-import { getHighlightedStat, PendingGlow } from "@/features/pokemon/components/catalog/pokemon-card";
+import {
+  PendingGlow,
+  SPECIAL_LABELS,
+  useHighlightedStat,
+} from "@/features/pokemon/components/catalog/pokemon-card";
 import { AbilityTooltip } from "@/features/pokemon/components/ability-tooltip";
 import { PokemonArtwork } from "@/features/pokemon/components/pokemon-artwork";
 import { PokemonLink } from "@/features/pokemon/components/pokemon-link";
@@ -14,15 +19,26 @@ import {
   getStatValueColor,
   LIST_STAT_COLUMNS,
 } from "@/features/pokemon/utils/stats-calculator";
+import { defineText } from "@/lib/i18n/language";
+import { useText } from "@/lib/i18n/use-language";
 import { cn } from "@/lib/utils";
 
-export const FORM_KIND_LABELS: Record<FormKind, string> = {
-  mega: "Mega Evolution",
-  gmax: "Gigantamax",
-  primal: "Primal",
-  regional: "Regional form",
-  other: "Alternate form",
-};
+export const FORM_KIND_LABELS = defineText<Record<FormKind, string>>({
+  en: {
+    mega: "Mega Evolution",
+    gmax: "Gigantamax",
+    primal: "Primal",
+    regional: "Regional form",
+    other: "Alternate form",
+  },
+  pt: {
+    mega: "Megaevolução",
+    gmax: "Gigantamax",
+    primal: "Primal",
+    regional: "Forma regional",
+    other: "Forma alternativa",
+  },
+});
 
 /** Phones have no stat columns: show BST, or the stat(s) being sorted by. */
 function MobileMetric({
@@ -32,7 +48,7 @@ function MobileMetric({
   pokemon: CatalogPokemon;
   highlightedStats: readonly StatFilterStat[];
 }) {
-  const { label, value, isTotal } = getHighlightedStat(pokemon, highlightedStats);
+  const { label, value, isTotal } = useHighlightedStat(pokemon, highlightedStats);
   return (
     <div className="flex w-9 flex-col items-center leading-none md:hidden">
       <span className="text-[10px] font-semibold text-muted-foreground">{label}</span>
@@ -60,6 +76,8 @@ export const PokemonRow = memo(function PokemonRow({
   highlightedStats,
   enterDelay,
 }: PokemonRowProps) {
+  const formLabels = useText(FORM_KIND_LABELS);
+  const specialLabels = useText(SPECIAL_LABELS);
   const [t1, t2] = getPokemonTypeColors(pokemon.types);
 
   return (
@@ -99,19 +117,20 @@ export const PokemonRow = memo(function PokemonRow({
         </ViewTransition>
 
         <div className="min-w-0">
-          <p className="font-heading text-[11px] leading-none font-semibold text-muted-foreground tabular-nums">
+          <p className="flex items-center gap-1.5 font-heading text-[11px] leading-none font-semibold text-muted-foreground tabular-nums">
             {formatDexNumber(pokemon.speciesId)}
+            <FavoriteMark id={pokemon.id} className="size-3 text-[#f43f5e]" />
           </p>
           <h3 className="mt-1 truncate font-heading text-[15px] leading-tight font-bold md:text-base">
             {pokemon.displayName}
           </h3>
           {pokemon.form ? (
             <p className="mt-0.5 truncate text-[11px] font-medium text-muted-foreground">
-              {FORM_KIND_LABELS[pokemon.form.kind]}
+              {formLabels[pokemon.form.kind]}
             </p>
           ) : pokemon.legendary || pokemon.mythical ? (
             <p className="mt-0.5 text-[11px] font-semibold text-amber-700 dark:text-amber-300">
-              {pokemon.mythical ? "Mythical" : "Legendary"}
+              {pokemon.mythical ? specialLabels.mythical : specialLabels.legendary}
             </p>
           ) : null}
         </div>

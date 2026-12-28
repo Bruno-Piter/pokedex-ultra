@@ -1,8 +1,11 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { GENERATION_RANGES } from "@/features/pokemon/utils/format";
+import { GENERATION_RANGES, getGenerationLabel } from "@/features/pokemon/utils/format";
+import { useLanguage } from "@/lib/i18n/use-language";
 import { cn } from "@/lib/utils";
+
+const SHORT = { en: "Gen", pt: "Ger." };
 
 type GenerationFilterProps = {
   value: number | null;
@@ -10,6 +13,7 @@ type GenerationFilterProps = {
 };
 
 export function GenerationFilter({ value, onChange }: GenerationFilterProps) {
+  const [language] = useLanguage();
   return (
     <div className="grid grid-cols-3 gap-1.5">
       {GENERATION_RANGES.map((range) => {
@@ -21,7 +25,7 @@ export function GenerationFilter({ value, onChange }: GenerationFilterProps) {
             whileTap={{ scale: 0.92 }}
             onClick={() => onChange(active ? null : range.gen)}
             aria-pressed={active}
-            title={range.label}
+            title={getGenerationLabel(range.gen, language)}
             className={cn(
               "flex h-12 flex-col items-center justify-center rounded-xl border text-xs transition-colors",
               active
@@ -29,7 +33,7 @@ export function GenerationFilter({ value, onChange }: GenerationFilterProps) {
                 : "border-border/70 bg-background/40 hover:border-border hover:bg-muted/60",
             )}
           >
-            <span className="font-bold">Gen {range.short}</span>
+            <span className="font-bold">{SHORT[language]} {range.short}</span>
             <span
               className={cn(
                 "text-[10px]",

@@ -2,8 +2,30 @@ import type { ChampionsData, ChampionsPokemon } from "@/lib/data/champions";
 import type { StatFilterStat } from "@/features/pokemon/types";
 import { matchesSearch } from "@/features/pokemon/utils/catalog-filters";
 import { STAT_LABELS, STAT_ORDER, STAT_SHORT_LABELS } from "@/features/pokemon/utils/stats-calculator";
-import { formatShare, formatWinRate } from "@/features/champions/utils/format";
 import { getPerformance } from "@/features/champions/utils/performance";
+import { getFormat } from "@/lib/i18n/format";
+import { defineText, type Language } from "@/lib/i18n/language";
+
+const TEXT = defineText({
+  en: {
+    usage: "Usage",
+    winRate: "Win rate",
+    bst: "Stat total",
+    number: "Number",
+    name: "Name",
+    win: "Win",
+    use: "Use",
+  },
+  pt: {
+    usage: "Uso",
+    winRate: "Vitórias",
+    bst: "Total",
+    number: "Número",
+    name: "Nome",
+    win: "Vit.",
+    use: "Uso",
+  },
+});
 
 export type ListSort = "usage" | "winRate" | "number" | "name" | StatFilterStat;
 export type FormFilter = "all" | "pokemon" | "megas";
@@ -26,18 +48,22 @@ export const DEFAULT_LIST_FILTERS: ListFilters = {
   reversed: false,
 };
 
-export const LIST_SORTS: { value: ListSort; label: string }[] = [
-  { value: "usage", label: "Usage" },
-  { value: "winRate", label: "Win rate" },
-  { value: "speed", label: "Speed" },
-  ...STAT_ORDER.filter((stat) => stat !== "speed").map((stat) => ({
-    value: stat,
-    label: STAT_LABELS[stat],
-  })),
-  { value: "bst", label: "Stat total" },
-  { value: "number", label: "Number" },
-  { value: "name", label: "Name" },
-];
+export function getListSorts(language: Language): { value: ListSort; label: string }[] {
+  const text = TEXT[language];
+  const stats = STAT_LABELS[language];
+  return [
+    { value: "usage", label: text.usage },
+    { value: "winRate", label: text.winRate },
+    { value: "speed", label: stats.speed },
+    ...STAT_ORDER.filter((stat) => stat !== "speed").map((stat) => ({
+      value: stat,
+      label: stats[stat],
+    })),
+    { value: "bst", label: text.bst },
+    { value: "number", label: text.number },
+    { value: "name", label: text.name },
+  ];
+}
 
 /** A win rate from fewer matches than this says little, so it's listed last. */
 const MIN_RANKED_MATCHES = 50;
@@ -85,13 +111,16 @@ export function getListMetric(
   data: ChampionsData,
   pokemon: ChampionsPokemon,
   sort: ListSort,
+  language: Language,
 ): { label: string; value: string } | null {
   if (sort !== "usage" && sort !== "winRate" && sort !== "number" && sort !== "name") {
-    return { label: STAT_SHORT_LABELS[sort], value: String(getStat(pokemon, sort)) };
+    return { label: STAT_SHORT_LABELS[language][sort], value: String(getStat(pokemon, sort)) };
   }
   const performance = getPerformance(data, pokemon);
   if (!performance) return null;
+  const text = TEXT[language];
+  const format = getFormat(language);
   return sort === "winRate"
-    ? { label: "Win", value: formatWinRate(performance.winRate) }
-    : { label: "Use", value: formatShare(performance.usage) };
+    ? { label: text.win, value: format.winRate(performance.winRate) }
+    : { label: text.use, value: format.share(performance.usage) };
 }

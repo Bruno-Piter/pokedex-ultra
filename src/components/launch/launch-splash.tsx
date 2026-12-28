@@ -13,13 +13,15 @@ import { UltraCover } from "@/components/launch/ultra-cover";
 export function LaunchSplash() {
   return (
     <div className="launch">
-      <button type="button" className="dex" aria-label="Open the Pokédex">
+      <button type="button" className="dex">
         <KantoCover />
         <SinnohCover />
         <RotomCover />
         <UltraCover />
-        <span className="dex-hint" aria-hidden>
-          Tap to open
+        {/* Before JavaScript only CSS can choose the language (<html lang>). */}
+        <span className="dex-hint">
+          <span lang="en">Tap to open</span>
+          <span lang="pt-BR">Toque para abrir</span>
         </span>
       </button>
     </div>

@@ -3,20 +3,49 @@
 import { ChevronRight } from "lucide-react";
 import Link from "next/link";
 import { PokeballMark } from "@/components/brand/pokeball";
+import { useGameText } from "@/features/pokemon/hooks/use-game-text";
 import type { ChampionsData, ChampionsPokemon } from "@/lib/data/champions";
 import { BuildCard } from "@/features/champions/components/build-card";
 import { LevelStats } from "@/features/champions/components/detail/level-stats";
 import { openEntry } from "@/features/champions/state/entry-sheet";
-import { formatShare } from "@/features/champions/utils/format";
 import { getBuilds } from "@/features/champions/utils/form-builds";
 import { MAX_STAT_POINTS, TOTAL_STAT_POINTS } from "@/features/champions/utils/stats";
 import { PanelSection } from "@/features/pokemon/components/detail/panel-section";
 import { TypeDefenses } from "@/features/pokemon/components/detail/type-defenses";
 import { StatBars } from "@/features/pokemon/components/stat-bars";
+import { defineText } from "@/lib/i18n/language";
+import { useFormat, useText } from "@/lib/i18n/use-language";
+
+const TEXT = defineText({
+  en: {
+    build: "Most popular build",
+    baseStats: "Base stats",
+    battleStats: "Stats in battle",
+    battleStatsNote: (each: number, total: number) =>
+      `Everyone fights at level 50. Each stat takes up to ${each} stat points, ${total} in total.`,
+    abilities: (count: number) => (count > 1 ? "Abilities" : "Ability"),
+    matchups: "Type matchups",
+    pokedex: "Open in the Pokédex",
+    pokedexNote: "Evolutions, profile and moves from every game",
+  },
+  pt: {
+    build: "Build mais popular",
+    baseStats: "Atributos base",
+    battleStats: "Atributos em batalha",
+    battleStatsNote: (each, total) =>
+      `Todos lutam no nível 50. Cada atributo recebe até ${each} pontos, ${total} no total.`,
+    abilities: (count) => (count > 1 ? "Habilidades" : "Habilidade"),
+    matchups: "Vantagens de tipo",
+    pokedex: "Abrir na Pokédex",
+    pokedexNote: "Evoluções, perfil e golpes de todos os jogos",
+  },
+});
 
 type PanelProps = { data: ChampionsData; pokemon: ChampionsPokemon };
 
 function Abilities({ data, pokemon }: PanelProps) {
+  const format = useFormat();
+  const translate = useGameText();
   // Usage counts the ability a Pokémon enters with, so megas have none.
   const usage = pokemon.kind === "mega" ? undefined : data.usage.get(pokemon.species);
   const shares = new Map(usage?.abilities.map(({ id, share }) => [id, share]));
@@ -39,12 +68,12 @@ function Abilities({ data, pokemon }: PanelProps) {
                 <span className="text-sm font-bold">{ability.name}</span>
                 {share ? (
                   <span className="font-heading text-xs font-bold text-primary tabular-nums">
-                    {formatShare(share)}
+                    {format.share(share)}
                   </span>
                 ) : null}
               </span>
               <span className="mt-1 block text-[13px] leading-snug text-pretty text-muted-foreground">
-                {ability.description}
+                {translate(ability.description)}
               </span>
             </button>
           </li>
@@ -55,6 +84,7 @@ function Abilities({ data, pokemon }: PanelProps) {
 }
 
 export function OverviewPanel({ data, pokemon }: PanelProps) {
+  const t = useText(TEXT);
   const [build] = getBuilds(data, pokemon).toSorted((a, b) => b.count - a.count);
 
   return (
@@ -62,28 +92,28 @@ export function OverviewPanel({ data, pokemon }: PanelProps) {
       {build ? (
         <section>
           <h2 className="mb-2.5 px-1 font-heading text-base font-bold sm:text-lg">
-            Most popular build
+            {t.build}
           </h2>
           <BuildCard build={build} data={data} />
         </section>
       ) : null}
 
-      <PanelSection title="Base stats">
+      <PanelSection title={t.baseStats}>
         <StatBars stats={pokemon.stats} bst={pokemon.bst} />
       </PanelSection>
 
       <PanelSection
-        title="Stats in battle"
-        description={`Everyone fights at level 50. Each stat takes up to ${MAX_STAT_POINTS} stat points, ${TOTAL_STAT_POINTS} in total.`}
+        title={t.battleStats}
+        description={t.battleStatsNote(MAX_STAT_POINTS, TOTAL_STAT_POINTS)}
       >
         <LevelStats stats={pokemon.stats} />
       </PanelSection>
 
-      <PanelSection title={pokemon.abilities.length > 1 ? "Abilities" : "Ability"}>
+      <PanelSection title={t.abilities(pokemon.abilities.length)}>
         <Abilities data={data} pokemon={pokemon} />
       </PanelSection>
 
-      <PanelSection title="Type matchups">
+      <PanelSection title={t.matchups}>
         <TypeDefenses types={pokemon.types} />
       </PanelSection>
 
@@ -94,9 +124,9 @@ export function OverviewPanel({ data, pokemon }: PanelProps) {
       >
         <PokeballMark className="size-10 shrink-0" />
         <span className="min-w-0 flex-1">
-          <span className="block text-sm font-bold">Open in the Pokédex</span>
+          <span className="block text-sm font-bold">{t.pokedex}</span>
           <span className="block text-xs text-muted-foreground">
-            Evolutions, profile and moves from every game
+            {t.pokedexNote}
           </span>
         </span>
         <ChevronRight className="size-5 text-muted-foreground" />

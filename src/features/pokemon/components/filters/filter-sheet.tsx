@@ -5,7 +5,24 @@ import { AnimatedNumber } from "@/components/ui/animated-number";
 import { Sheet, SheetClose } from "@/components/ui/sheet";
 import { resetCatalogFilters } from "@/features/pokemon/state/catalog-view-store";
 import { countActiveFilters, type FilterState } from "@/features/pokemon/utils/catalog-filters";
-import { FilterPanel } from "@/features/pokemon/components/filters/filter-panel";
+import { FILTER_SUMMARY, FilterPanel } from "@/features/pokemon/components/filters/filter-panel";
+import { defineText } from "@/lib/i18n/language";
+import { useText } from "@/lib/i18n/use-language";
+
+const TEXT = defineText({
+  en: {
+    title: "Filters",
+    reset: "Reset",
+    show: "Show",
+    results: (count: number) => (count === 1 ? "result" : "results"),
+  },
+  pt: {
+    title: "Filtros",
+    reset: "Limpar",
+    show: "Mostrar",
+    results: (count) => (count === 1 ? "resultado" : "resultados"),
+  },
+});
 
 type FilterSheetProps = {
   open: boolean;
@@ -23,14 +40,16 @@ export function FilterSheet({
   moveNames,
   resultCount,
 }: FilterSheetProps) {
+  const t = useText(TEXT);
+  const summary = useText(FILTER_SUMMARY);
   const active = countActiveFilters(filters);
 
   return (
     <Sheet
       open={open}
       onOpenChange={onOpenChange}
-      title="Filters"
-      description={active === 0 ? "Showing everything" : `${active} active`}
+      title={t.title}
+      description={summary(active)}
       footer={
         <>
           <button
@@ -40,12 +59,12 @@ export function FilterSheet({
             className="flex h-12 items-center gap-2 rounded-2xl border border-border px-4 text-sm font-semibold transition-colors hover:bg-muted disabled:opacity-40"
           >
             <RotateCcw className="size-4" />
-            Reset
+            {t.reset}
           </button>
           <SheetClose className="flex h-12 flex-1 items-center justify-center rounded-2xl bg-primary text-sm font-bold text-primary-foreground shadow-lg shadow-primary/30 transition-transform active:scale-[0.98]">
             <span>
-              Show <AnimatedNumber value={resultCount} className="tabular-nums" />{" "}
-              {resultCount === 1 ? "result" : "results"}
+              {t.show} <AnimatedNumber value={resultCount} className="tabular-nums" />{" "}
+              {t.results(resultCount)}
             </span>
           </SheetClose>
         </>

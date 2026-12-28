@@ -75,6 +75,17 @@
   .font-heading {
     font-stretch: 116%;
   }
+  /* Pages are built in English: they stay hidden until the saved language is in
+     place (lib/launch.ts, components/layout/language-sync.tsx), but not for long
+     if something goes wrong. */
+  html[data-translating] body > :not(.launch) {
+    animation: translating 4s step-end;
+  }
+  @keyframes translating {
+    from {
+      visibility: hidden;
+    }
+  }
   ::selection {
     background: color-mix(in oklab, var(--primary) 35%, transparent);
   }
@@ -118,7 +129,7 @@
   }
   /* The on-screen keyboard leaves no room for the dock. */
   @media (pointer: coarse) {
-    html:has(input:not([type="checkbox"], [type="radio"]):focus) .app-dock {
+    html:has(input:not([type="checkbox"], [type="radio"], [type="range"]):focus) .app-dock {
       transform: translateY(110%);
     }
   }

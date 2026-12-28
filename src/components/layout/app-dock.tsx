@@ -5,14 +5,18 @@ import { usePathname } from "next/navigation";
 import { NavLink } from "@/components/layout/nav-link";
 import { NAV_ITEMS } from "@/components/layout/navigation";
 import { SlidingMarker } from "@/components/ui/sliding-marker";
+import { useLanguage } from "@/lib/i18n/use-language";
+
+const LABEL = { en: "Main", pt: "Principal" };
 
 /** Bottom navigation for phones and tablets; the header links replace it on desktop. */
 export function AppDock() {
   const pathname = usePathname();
+  const [language] = useLanguage();
 
   return (
     <nav
-      aria-label="Main"
+      aria-label={LABEL[language]}
       style={{ viewTransitionName: "app-dock" }}
       className="app-dock fixed inset-x-0 bottom-0 z-60 lg:hidden"
     >
@@ -36,7 +40,7 @@ export function AppDock() {
                 >
                   <Icon className="size-[1.3rem]" />
                 </motion.span>
-                <span className="relative">{item.shortLabel ?? item.label}</span>
+                <span className="relative">{(item.shortLabel ?? item.label)[language]}</span>
               </NavLink>
             </li>
           );

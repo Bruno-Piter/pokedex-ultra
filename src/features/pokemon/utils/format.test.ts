@@ -1,4 +1,4 @@
-﻿import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "vitest";
 import {
   formatDexNumber,
   formatGenderRate,
@@ -27,17 +27,19 @@ describe("titleCase", () => {
 
 describe("units", () => {
   it("formats height and weight from decimetres/hectograms", () => {
-    expect(formatHeight(17)).toBe("1.7 m");
-    expect(formatWeight(905)).toBe("90.5 kg");
+    expect(formatHeight(17, "en")).toBe("1.7 m");
+    expect(formatWeight(905, "en")).toBe("90.5 kg");
+    expect(formatWeight(905, "pt")).toBe("90,5 kg");
   });
 });
 
 describe("gender", () => {
   it("handles genderless and ratios", () => {
     expect(getFemaleRatio(-1)).toBeNull();
-    expect(formatGenderRate(-1)).toBe("Genderless");
+    expect(formatGenderRate(-1, "en")).toBe("Genderless");
     expect(getFemaleRatio(1)).toBe(12.5);
-    expect(formatGenderRate(4)).toBe("50% ♂ · 50% ♀");
+    expect(formatGenderRate(4, "en")).toBe("50% ♂ · 50% ♀");
+    expect(formatGenderRate(1, "pt")).toBe("87,5% ♂ · 12,5% ♀");
   });
 });
 

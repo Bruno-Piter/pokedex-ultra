@@ -4,9 +4,17 @@ import { AnimatePresence, motion } from "framer-motion";
 import { Wifi, WifiOff } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { useOnlineStatus } from "@/hooks/use-online-status";
+import { defineText } from "@/lib/i18n/language";
+import { useText } from "@/lib/i18n/use-language";
+
+const TEXT = defineText({
+  en: { online: "Back online", offline: "You're offline · showing saved data" },
+  pt: { online: "Conexão de volta", offline: "Sem conexão · mostrando dados salvos" },
+});
 
 /** Small pill shown while offline, and briefly when the connection returns. */
 export function OfflineBanner() {
+  const t = useText(TEXT);
   const online = useOnlineStatus();
   const wasOffline = useRef(false);
   const [showBackOnline, setShowBackOnline] = useState(false);
@@ -47,12 +55,12 @@ export function OfflineBanner() {
             {online ? (
               <>
                 <Wifi className="size-4 text-success" />
-                Back online
+                {t.online}
               </>
             ) : (
               <>
                 <WifiOff className="size-4 text-brand" />
-                You&apos;re offline · showing saved data
+                {t.offline}
               </>
             )}
           </motion.div>

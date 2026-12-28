@@ -122,7 +122,7 @@
 }
 
 /* The lights sit above the name, beside the lens. */
-.brand-link {
+.brand {
   display: grid;
   grid-template: "lens lights" auto "lens name" auto / auto auto;
   align-content: center;
@@ -140,7 +140,7 @@
   align-self: start;
   line-height: 1;
 }
-.brand-link .dex-lights {
+.brand .dex-lights {
   grid-area: lights;
   align-self: end;
   margin: 0 0 0.1rem;

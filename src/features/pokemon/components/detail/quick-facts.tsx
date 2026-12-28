@@ -1,7 +1,16 @@
+"use client";
+
 import { Ruler, Sigma, Sparkle, Weight, type LucideIcon } from "lucide-react";
 import type { ReactNode } from "react";
 import type { PokemonSummary } from "@/features/pokemon/hooks/use-pokemon-detail";
 import { formatHeight, formatWeight } from "@/features/pokemon/utils/format";
+import { defineText } from "@/lib/i18n/language";
+import { useLanguage } from "@/lib/i18n/use-language";
+
+const TEXT = defineText({
+  en: { height: "Height", weight: "Weight", total: "BST", exp: "Base EXP" },
+  pt: { height: "Altura", weight: "Peso", total: "Total", exp: "EXP base" },
+});
 
 /** Small tile with a label and one value, for the row below the hero. */
 export function Fact({
@@ -27,14 +36,16 @@ export function Fact({
 }
 
 export function QuickFacts({ summary }: { summary: PokemonSummary }) {
+  const [language] = useLanguage();
+  const t = TEXT[language];
   return (
     <div className="grid grid-cols-4 gap-2 max-[379px]:gap-1.5">
-      <Fact icon={Ruler} label="Height" value={formatHeight(summary.height)} />
-      <Fact icon={Weight} label="Weight" value={formatWeight(summary.weight)} />
-      <Fact icon={Sigma} label="BST" value={String(summary.bst)} />
+      <Fact icon={Ruler} label={t.height} value={formatHeight(summary.height, language)} />
+      <Fact icon={Weight} label={t.weight} value={formatWeight(summary.weight, language)} />
+      <Fact icon={Sigma} label={t.total} value={String(summary.bst)} />
       <Fact
         icon={Sparkle}
-        label="Base EXP"
+        label={t.exp}
         value={summary.baseExperience != null ? String(summary.baseExperience) : "—"}
       />
     </div>

@@ -1,4 +1,13 @@
-import { cn } from "@/lib/utils";
+"use client";
+
+import { defineText } from "@/lib/i18n/language";
+import { useText } from "@/lib/i18n/use-language";
+import { stopVoice } from "@/lib/voice/player";
+
+const TEXT = defineText({
+  en: { close: "Close the Pokédex" },
+  pt: { close: "Fechar a Pokédex" },
+});
 
 /** Eyes and mouth of the Rotom Dex, which blinks from time to time. */
 function RotomFace() {
@@ -18,15 +27,26 @@ function RotomFace() {
 }
 
 /**
- * Lens of the current Pokédex, at the top of the app. CSS draws it by theme
- * (styles/dex.css and styles/shell.css), so it never flickers while the page loads.
+ * Lens of the current Pokédex, at the top of the app: pressing it closes the
+ * device. CSS draws it by theme (styles/dex.css and styles/shell.css), so it
+ * never flickers while the page loads.
  */
-export function BrandMark({ className }: { className?: string }) {
+export function LensButton() {
+  const t = useText(TEXT);
   return (
-    <span className={cn("brand-mark relative block shrink-0", className)}>
+    <button
+      type="button"
+      onClick={() => {
+        stopVoice();
+        window.pokedexLaunch.close();
+      }}
+      aria-label={t.close}
+      title={t.close}
+      className="brand-mark relative block shrink-0 rounded-full transition-transform duration-500 ease-[var(--ease-spring)] outline-none hover:scale-110 hover:rotate-[-18deg] focus-visible:ring-3 focus-visible:ring-ring active:scale-90"
+    >
       <span aria-hidden className="lens brand-lens" />
       <RotomFace />
-    </span>
+    </button>
   );
 }
 

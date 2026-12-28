@@ -4,6 +4,7 @@ import type {
   StatName,
   StatRange,
 } from "@/features/pokemon/types";
+import { defineText } from "@/lib/i18n/language";
 
 export const STAT_ORDER: StatName[] = [
   "hp",
@@ -14,24 +15,45 @@ export const STAT_ORDER: StatName[] = [
   "speed",
 ];
 
-export const STAT_LABELS: Record<StatName, string> = {
-  hp: "HP",
-  attack: "Attack",
-  defense: "Defense",
-  "special-attack": "Sp. Atk",
-  "special-defense": "Sp. Def",
-  speed: "Speed",
-};
+export const STAT_LABELS = defineText<Record<StatName, string>>({
+  en: {
+    hp: "HP",
+    attack: "Attack",
+    defense: "Defense",
+    "special-attack": "Sp. Atk",
+    "special-defense": "Sp. Def",
+    speed: "Speed",
+  },
+  pt: {
+    hp: "HP",
+    attack: "Ataque",
+    defense: "Defesa",
+    "special-attack": "Atq. Esp.",
+    "special-defense": "Def. Esp.",
+    speed: "Velocidade",
+  },
+});
 
-export const STAT_SHORT_LABELS: Record<StatFilterStat, string> = {
-  hp: "HP",
-  attack: "Atk",
-  defense: "Def",
-  "special-attack": "SpA",
-  "special-defense": "SpD",
-  speed: "Spe",
-  bst: "BST",
-};
+export const STAT_SHORT_LABELS = defineText<Record<StatFilterStat, string>>({
+  en: {
+    hp: "HP",
+    attack: "Atk",
+    defense: "Def",
+    "special-attack": "SpA",
+    "special-defense": "SpD",
+    speed: "Spe",
+    bst: "BST",
+  },
+  pt: {
+    hp: "HP",
+    attack: "Atq",
+    defense: "Def",
+    "special-attack": "AtE",
+    "special-defense": "DfE",
+    speed: "Vel",
+    bst: "Total",
+  },
+});
 
 export const LIST_STAT_COLUMNS: StatFilterStat[] = [...STAT_ORDER, "bst"];
 

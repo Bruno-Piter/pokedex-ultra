@@ -2,10 +2,27 @@ import { Trophy } from "lucide-react";
 import type { CSSProperties } from "react";
 import type { ChampionsData, PokemonUsage } from "@/lib/data/champions";
 import { ChampionsLink } from "@/features/champions/components/champions-link";
-import { formatDate, formatShare } from "@/features/champions/utils/format";
 import type { Highlight } from "@/features/champions/utils/highlights";
 import { PokemonArtwork } from "@/features/pokemon/components/pokemon-artwork";
+import { defineText } from "@/lib/i18n/language";
+import { useFormat, useText } from "@/lib/i18n/use-language";
 import { cn } from "@/lib/utils";
+
+const TEXT = defineText({
+  en: {
+    place: (place: number, name: string, share: string) =>
+      `Number ${place}: ${name}, on ${share} of teams`,
+    intro: "The most used Pokémon in",
+    teams: (count: string) => `${count} teams`,
+    source: (tournaments: string, start: string) => `from ${tournaments} tournaments since ${start}.`,
+  },
+  pt: {
+    place: (place, name, share) => `Número ${place}: ${name}, em ${share} dos times`,
+    intro: "Os Pokémon mais usados em",
+    teams: (count) => `${count} times`,
+    source: (tournaments, start) => `de ${tournaments} torneios desde ${start}`,
+  },
+});
 
 /** Left to right: second, first and third place. */
 const STEPS = [
@@ -15,6 +32,8 @@ const STEPS = [
 ];
 
 function Podium({ entries }: { entries: Highlight<PokemonUsage>[] }) {
+  const t = useText(TEXT);
+  const format = useFormat();
   return (
     <ol className="mx-auto grid w-full max-w-md grid-cols-3 items-end gap-1.5 lg:max-w-xl lg:gap-2.5">
       {STEPS.map(({ place, medal, step, art, delay }) => {
@@ -25,7 +44,7 @@ function Podium({ entries }: { entries: Highlight<PokemonUsage>[] }) {
           <li key={place} className="min-w-0">
             <ChampionsLink
               pokemon={pokemon}
-              aria-label={`Number ${place}: ${pokemon.name}, on ${formatShare(stats.usage)} of teams`}
+              aria-label={t.place(place, pokemon.name, format.share(stats.usage))}
               className="group relative flex flex-col items-center rounded-t-2xl outline-none focus-visible:ring-3 focus-visible:ring-white"
               style={{ "--medal": medal } as CSSProperties}
             >
@@ -58,7 +77,7 @@ function Podium({ entries }: { entries: Highlight<PokemonUsage>[] }) {
                   className="mt-1 font-heading text-lg leading-none font-black tabular-nums lg:text-2xl"
                   style={{ color: medal }}
                 >
-                  {formatShare(stats.usage)}
+                  {format.share(stats.usage)}
                 </span>
               </span>
             </ChampionsLink>
@@ -77,6 +96,8 @@ export function ArenaBanner({
   data: ChampionsData;
   podium: Highlight<PokemonUsage>[];
 }) {
+  const t = useText(TEXT);
+  const format = useFormat();
   const { regulation, totals } = data;
   return (
     <section className="arena relative isolate overflow-hidden rounded-4xl px-4 pt-5 sm:px-6 lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] lg:items-end lg:gap-8 lg:rounded-4xl lg:px-12 lg:pt-10">
@@ -90,9 +111,9 @@ export function ArenaBanner({
           Pokémon <span className="text-gradient-gold block pb-1">Champions</span>
         </h1>
         <p className="mx-auto mt-1.5 max-w-sm text-sm text-pretty text-white/85 lg:mx-0 lg:mt-3 lg:text-base">
-          The most used Pokémon in{" "}
-          <strong className="font-bold text-white">{totals.teams.toLocaleString("en-US")} teams</strong>{" "}
-          from {totals.tournaments} tournaments since {formatDate(regulation.start)}.
+          {t.intro}{" "}
+          <strong className="font-bold text-white">{t.teams(format.number(totals.teams))}</strong>{" "}
+          {t.source(format.number(totals.tournaments), format.date(regulation.start))}
         </p>
       </div>
       <div className="mt-1 lg:mt-0">

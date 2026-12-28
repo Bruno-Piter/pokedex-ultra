@@ -9,6 +9,7 @@ import {
 import type { PokemonMove } from "@/features/pokemon/types";
 import { titleCase } from "@/features/pokemon/utils/format";
 import type { GameOption } from "@/features/pokemon/utils/version-group";
+import { defineText } from "@/lib/i18n/language";
 
 export type LearnMethodGroup =
   | "level-up"
@@ -31,28 +32,54 @@ const METHOD_GROUPS: Record<string, LearnMethodGroup> = {
   "form-change": "form-change",
 };
 
-export const MOVE_SECTIONS: {
-  id: LearnMethodGroup;
-  title: string;
-  description?: string;
-}[] = [
-  { id: "level-up", title: "Level up" },
-  {
-    id: "reminder",
-    title: "Move Reminder",
-    description: "Only learnable through the Move Reminder.",
-  },
-  { id: "machine", title: "TM / HM / TR" },
-  { id: "egg", title: "Egg moves" },
-  { id: "tutor", title: "Move Tutor" },
-  {
-    id: "train",
-    title: "Trainable moves",
-    description: "Moves this Pokémon can be trained to use in Pokémon Champions.",
-  },
-  { id: "form-change", title: "Form change" },
-  { id: "other", title: "Other" },
+/** In the order they are shown. */
+const SECTION_ORDER: LearnMethodGroup[] = [
+  "level-up",
+  "reminder",
+  "machine",
+  "egg",
+  "tutor",
+  "train",
+  "form-change",
+  "other",
 ];
+
+export const MOVE_SECTIONS = defineText<
+  Record<LearnMethodGroup, { title: string; description?: string }>
+>({
+  en: {
+    "level-up": { title: "Level up" },
+    reminder: {
+      title: "Move Reminder",
+      description: "Only learnable through the Move Reminder.",
+    },
+    machine: { title: "TM / HM / TR" },
+    egg: { title: "Egg moves" },
+    tutor: { title: "Move Tutor" },
+    train: {
+      title: "Trainable moves",
+      description: "Moves this Pokémon can be trained to use in Pokémon Champions.",
+    },
+    "form-change": { title: "Form change" },
+    other: { title: "Other" },
+  },
+  pt: {
+    "level-up": { title: "Subindo de nível" },
+    reminder: {
+      title: "Move Reminder",
+      description: "Só se aprende com o Move Reminder.",
+    },
+    machine: { title: "TM / HM / TR" },
+    egg: { title: "Golpes de ovo" },
+    tutor: { title: "Move Tutor" },
+    train: {
+      title: "Golpes treináveis",
+      description: "Golpes que este Pokémon pode ser treinado para usar no Pokémon Champions.",
+    },
+    "form-change": { title: "Mudança de forma" },
+    other: { title: "Outros" },
+  },
+});
 
 export type LearnedMove = {
   key: string;
@@ -71,8 +98,6 @@ export type LearnedMove = {
 
 export type MoveSection = {
   id: LearnMethodGroup;
-  title: string;
-  description?: string;
   moves: LearnedMove[];
 };
 
@@ -91,12 +116,14 @@ export function getMachineLabel(info: MoveInfo, game: GameOption): string | null
 
 /**
  * Every (move, method, level) the Pokémon has in the selected game. A move can
- * appear in several sections, e.g. learned by level-up and by TM.
+ * appear in several sections, e.g. learned by level-up and by TM. `translate`
+ * puts the effects in the language of the app.
  */
 export function collectLearnedMoves(
   moves: readonly PokemonMove[],
   game: GameOption,
   index: MovesIndex,
+  translate: (text: string | null) => string | null = (text) => text,
 ): LearnedMove[] {
   const members = new Set(game.members);
   const learned = new Map<string, LearnedMove>();
@@ -122,7 +149,7 @@ export function collectLearnedMoves(
         info,
         stats,
         damageClass: info?.damageClass ?? "status",
-        effect: info ? formatMoveEffect(info.effect, stats?.effectChance ?? null) : null,
+        effect: info ? formatMoveEffect(translate(info.effect), stats?.effectChance ?? null) : null,
       });
     }
   }
@@ -151,9 +178,9 @@ function compareMoves(section: LearnMethodGroup) {
 }
 
 export function groupLearnedMoves(moves: readonly LearnedMove[]): MoveSection[] {
-  return MOVE_SECTIONS.map((section) => ({
-    ...section,
-    moves: moves.filter((move) => move.method === section.id).sort(compareMoves(section.id)),
+  return SECTION_ORDER.map((id) => ({
+    id,
+    moves: moves.filter((move) => move.method === id).sort(compareMoves(id)),
   })).filter((section) => section.moves.length > 0);
 }
 
@@ -161,13 +188,10 @@ export function formatLearnLevel(level: number): string {
   return level <= 0 ? "Evo." : String(level);
 }
 
-export function formatDamageClass(damageClass: DamageClass): string {
-  return damageClass === "physical"
-    ? "Physical"
-    : damageClass === "special"
-      ? "Special"
-      : "Status";
-}
+export const DAMAGE_CLASS_LABELS = defineText<Record<DamageClass, string>>({
+  en: { physical: "Physical", special: "Special", status: "Status" },
+  pt: { physical: "Físico", special: "Especial", status: "Status" },
+});
 
 export function formatMoveValue(value: number | null, suffix = ""): string {
   return value === null ? "—" : `${value}${suffix}`;

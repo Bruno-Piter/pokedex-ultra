@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { Sheet } from "@/components/ui/sheet";
+import { useGameText } from "@/features/pokemon/hooks/use-game-text";
 import type {
   ChampionsAbility,
   ChampionsData,
@@ -14,10 +15,42 @@ import { ItemSprite } from "@/features/champions/components/item-sprite";
 import { PokemonTile } from "@/features/champions/components/pokemon-tile";
 import { closeEntry, useEntrySheet } from "@/features/champions/state/entry-sheet";
 import { MOVE_FLAG_LABELS, MOVE_TARGET_LABELS } from "@/features/champions/utils/move-labels";
-import { formatShare } from "@/features/champions/utils/format";
 import { DamageClassTag } from "@/features/pokemon/components/damage-class";
 import { TypeBadge } from "@/features/pokemon/components/type-badge";
 import { TypeIcon } from "@/features/pokemon/components/type-icon";
+import { defineText } from "@/lib/i18n/language";
+import { useFormat, useText } from "@/lib/i18n/use-language";
+
+const TEXT = defineText({
+  en: {
+    showAll: (count: number) => `Show all ${count}`,
+    notSeen: "Not seen in tournaments this season.",
+    usedBy: "Used by",
+    usedByNote: "Share of each Pokémon's tournament teams that bring it.",
+    power: "Power",
+    accuracy: "Accuracy",
+    priority: "Priority",
+    learners: "Can learn it",
+    mega: "Mega Evolution",
+    holders: "Pokémon with this ability",
+    heldItem: "Held item",
+    ability: "Ability",
+  },
+  pt: {
+    showAll: (count) => `Mostrar todos (${count})`,
+    notSeen: "Não apareceu em torneios nesta temporada.",
+    usedBy: "Quem usa",
+    usedByNote: "Parte dos times de torneio de cada Pokémon que leva isto.",
+    power: "Poder",
+    accuracy: "Precisão",
+    priority: "Prioridade",
+    learners: "Quem pode aprender",
+    mega: "Megaevolução",
+    holders: "Pokémon com esta habilidade",
+    heldItem: "Item segurado",
+    ability: "Habilidade",
+  },
+});
 
 const FIRST_TILES = 8;
 
@@ -39,6 +72,7 @@ function TileGrid({
 }: {
   entries: { pokemon: ChampionsPokemon; caption?: string }[];
 }) {
+  const t = useText(TEXT);
   const [showAll, setShowAll] = useState(false);
   const visible = showAll ? entries : entries.slice(0, FIRST_TILES);
   return (
@@ -54,7 +88,7 @@ function TileGrid({
           onClick={() => setShowAll(true)}
           className="mt-2 h-9 w-full rounded-xl text-xs font-bold text-primary transition-colors hover:bg-primary/10"
         >
-          Show all {entries.length}
+          {t.showAll(entries.length)}
         </button>
       ) : null}
     </>
@@ -68,6 +102,7 @@ function closeOnLink(event: React.MouseEvent) {
 
 /** Pokémon that use the entry the most, with how often each one brings it. */
 function useTopUsers(data: ChampionsData, usage: EntryUsage | undefined) {
+  const format = useFormat();
   return useMemo(
     () =>
       (usage?.users ?? [])
@@ -76,22 +111,23 @@ function useTopUsers(data: ChampionsData, usage: EntryUsage | undefined) {
           const teams = data.usage.get(id)?.count;
           return pokemon && teams ? [{ pokemon, share: count / teams }] : [];
         })
-        .map(({ pokemon, share }) => ({ pokemon, caption: formatShare(share) })),
-    [data, usage],
+        .map(({ pokemon, share }) => ({ pokemon, caption: format.share(share) })),
+    [data, usage, format],
   );
 }
 
 function Users({ data, usage }: { data: ChampionsData; usage: EntryUsage | undefined }) {
+  const t = useText(TEXT);
   const users = useTopUsers(data, usage);
   if (users.length === 0) {
-    return <p className="text-sm text-muted-foreground">Not seen in tournaments this season.</p>;
+    return <p className="text-sm text-muted-foreground">{t.notSeen}</p>;
   }
   return (
     <section>
-      <Heading>Used by</Heading>
+      <Heading>{t.usedBy}</Heading>
       <TileGrid entries={users} />
       <p className="mt-2 text-[11px] text-muted-foreground">
-        Share of each Pokémon&apos;s tournament teams that bring it.
+        {t.usedByNote}
       </p>
     </section>
   );
@@ -107,6 +143,10 @@ function Stat({ label, value }: { label: string; value: string }) {
 }
 
 function MoveDetails({ move, data }: { move: ChampionsMove; data: ChampionsData }) {
+  const t = useText(TEXT);
+  const targets = useText(MOVE_TARGET_LABELS);
+  const flagLabels = useText(MOVE_FLAG_LABELS);
+  const translate = useGameText();
   const learners = useMemo(
     () =>
       data.list
@@ -115,23 +155,23 @@ function MoveDetails({ move, data }: { move: ChampionsMove; data: ChampionsData 
         .map((pokemon) => ({ pokemon })),
     [data, move.id],
   );
-  const flags = move.flags.flatMap((flag) => MOVE_FLAG_LABELS[flag] ?? []);
+  const flags = move.flags.flatMap((flag) => flagLabels[flag] ?? []);
 
   return (
     <div className="space-y-6">
       <div className="space-y-3">
         <div className="grid grid-cols-4 gap-2">
-          <Stat label="Power" value={move.power ? String(move.power) : "—"} />
-          <Stat label="Accuracy" value={move.accuracy ? `${move.accuracy}%` : "—"} />
+          <Stat label={t.power} value={move.power ? String(move.power) : "—"} />
+          <Stat label={t.accuracy} value={move.accuracy ? `${move.accuracy}%` : "—"} />
           <Stat label="PP" value={String(move.pp)} />
           <Stat
-            label="Priority"
+            label={t.priority}
             value={move.priority > 0 ? `+${move.priority}` : String(move.priority)}
           />
         </div>
-        <p className="text-[15px] leading-relaxed text-pretty">{move.description}</p>
+        <p className="text-[15px] leading-relaxed text-pretty">{translate(move.description)}</p>
         <div className="flex flex-wrap gap-1.5 text-xs font-medium">
-          {[MOVE_TARGET_LABELS[move.target], ...flags].filter(Boolean).map((label) => (
+          {[targets[move.target], ...flags].filter(Boolean).map((label) => (
             <span key={label} className="rounded-full bg-muted px-2.5 py-1">
               {label}
             </span>
@@ -140,7 +180,7 @@ function MoveDetails({ move, data }: { move: ChampionsMove; data: ChampionsData 
       </div>
       <Users data={data} usage={data.moveUsage.get(move.id)} />
       <section>
-        <Heading count={learners.length}>Can learn it</Heading>
+        <Heading count={learners.length}>{t.learners}</Heading>
         <TileGrid entries={learners} />
       </section>
     </div>
@@ -148,13 +188,15 @@ function MoveDetails({ move, data }: { move: ChampionsMove; data: ChampionsData 
 }
 
 function ItemDetails({ item, data }: { item: ChampionsItem; data: ChampionsData }) {
+  const t = useText(TEXT);
+  const translate = useGameText();
   const megas = Object.values(item.megaStone ?? {}).flatMap((id) => data.byId.get(id) ?? []);
   return (
     <div className="space-y-6">
-      <p className="text-[15px] leading-relaxed text-pretty">{item.description}</p>
+      <p className="text-[15px] leading-relaxed text-pretty">{translate(item.description)}</p>
       {megas.length > 0 ? (
         <section>
-          <Heading>Mega Evolution</Heading>
+          <Heading>{t.mega}</Heading>
           <TileGrid entries={megas.map((pokemon) => ({ pokemon }))} />
         </section>
       ) : null}
@@ -164,6 +206,8 @@ function ItemDetails({ item, data }: { item: ChampionsItem; data: ChampionsData 
 }
 
 function AbilityDetails({ ability, data }: { ability: ChampionsAbility; data: ChampionsData }) {
+  const t = useText(TEXT);
+  const translate = useGameText();
   const holders = useMemo(
     () =>
       data.list
@@ -173,10 +217,10 @@ function AbilityDetails({ ability, data }: { ability: ChampionsAbility; data: Ch
   );
   return (
     <div className="space-y-6">
-      <p className="text-[15px] leading-relaxed text-pretty">{ability.description}</p>
+      <p className="text-[15px] leading-relaxed text-pretty">{translate(ability.description)}</p>
       <Users data={data} usage={data.abilityUsage.get(ability.id)} />
       <section>
-        <Heading count={holders.length}>Pokémon with this ability</Heading>
+        <Heading count={holders.length}>{t.holders}</Heading>
         <TileGrid entries={holders} />
       </section>
     </div>
@@ -185,6 +229,7 @@ function AbilityDetails({ ability, data }: { ability: ChampionsAbility; data: Ch
 
 /** Bottom sheet opened from any move, item or ability on the Champions screens. */
 export function EntrySheet({ data }: { data: ChampionsData }) {
+  const t = useText(TEXT);
   const { open, entry } = useEntrySheet();
   // Leaving the page by other means (back gesture, dock) also closes it.
   useEffect(() => closeEntry, []);
@@ -217,9 +262,9 @@ export function EntrySheet({ data }: { data: ChampionsData }) {
             <DamageClassTag damageClass={move.category} />
           </span>
         ) : item ? (
-          item.megaStone ? "Mega Stone" : "Held item"
+          item.megaStone ? "Mega Stone" : t.heldItem
         ) : (
-          "Ability"
+          t.ability
         )
       }
     >
