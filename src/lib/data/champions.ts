@@ -1,5 +1,6 @@
 import type { StatName } from "@/features/pokemon/types";
 import { CATALOG_STAT_ORDER, searchText } from "@/lib/data/catalog";
+import type { MoveEffects } from "@/lib/data/details";
 import type { GameNames } from "@/lib/data/game-text";
 import type { DamageClass } from "@/lib/data/moves";
 import currentVersion from "../../../data/champions/version.json";
@@ -99,6 +100,15 @@ export type MetaFile = {
   items: Record<string, { count: number; users: CountList }>;
   abilities: Record<string, { count: number; users: CountList }>;
   cores: { pairs: Core[]; trios: Core[] };
+  /** Missing in copies of the data from before December 2026. */
+  matchups?: {
+    games: number;
+    ids: string[];
+    /** One for each id. */
+    records: [wins: number, games: number][];
+    /** `first` and `second` are indexes of `ids`; the wins are the first one's. */
+    pairs: [first: number, second: number, wins: number, games: number][];
+  };
 };
 
 export type TeamsFile = {
@@ -138,6 +148,8 @@ export type ChampionsMove = {
   target: string;
   flags: string[];
   description: string;
+  /** Missing in copies of the data from before December 2026. */
+  effects?: MoveEffects;
   search: string;
 };
 
@@ -231,6 +243,17 @@ export type MegaUsage = WinRecord & {
 
 export type Core = { members: string[]; count: number; wins: number; matches: number };
 
+export type GameRecord = { wins: number; games: number };
+
+/** Tournament games by the Pokémon and Mega Evolutions on each side. */
+export type Matchups = {
+  games: number;
+  /** Teams with a Pokémon against teams without it. */
+  records: ReadonlyMap<string, GameRecord>;
+  /** For each Pokémon, how teams with each of the others did against it. */
+  against: ReadonlyMap<string, ReadonlyMap<string, GameRecord>>;
+};
+
 /** How many teams use a move, item or ability, and which Pokémon do. */
 export type EntryUsage = { count: number; users: Ranked[] };
 
@@ -254,6 +277,7 @@ export type ChampionsData = {
   itemUsage: ReadonlyMap<string, EntryUsage>;
   abilityUsage: ReadonlyMap<string, EntryUsage>;
   cores: { pairs: (Core & WinRecord)[]; trios: (Core & WinRecord)[] };
+  matchups: Matchups;
 };
 
 export type TeamSet = {
@@ -294,6 +318,20 @@ function toMap<In, Out>(
   convert: (value: In, id: string) => Out,
 ): Map<string, Out> {
   return new Map(Object.entries(table).map(([id, value]) => [id, convert(value, id)]));
+}
+
+function hydrateMatchups(file: MetaFile["matchups"]): Matchups {
+  const { games, ids, records, pairs } = file ?? { games: 0, ids: [], records: [], pairs: [] };
+  const against = new Map(ids.map((id) => [id, new Map<string, GameRecord>()]));
+  for (const [first, second, wins, met] of pairs) {
+    against.get(ids[second])?.set(ids[first], { wins, games: met });
+    against.get(ids[first])?.set(ids[second], { wins: met - wins, games: met });
+  }
+  return {
+    games,
+    records: new Map(records.map(([wins, played], index) => [ids[index], { wins, games: played }])),
+    against,
+  };
 }
 
 export function hydrateChampions(
@@ -424,6 +462,7 @@ export function hydrateChampions(
       pairs: meta.cores.pairs.map((core) => ({ ...core, ...withRate(core) })),
       trios: meta.cores.trios.map((core) => ({ ...core, ...withRate(core) })),
     },
+    matchups: hydrateMatchups(meta.matchups),
   };
 }
 

@@ -9,6 +9,8 @@ const MIN_MEGA_USAGE = 0.01;
 const Z_90 = 1.645;
 const TOP_TEAMS = 60;
 const TEAMS_PER_POKEMON = 4;
+/** Games two Pokémon must have met in for their results to say something. */
+const MIN_MATCHUP_GAMES = 100;
 
 /**
  * Lower bound of the 90% Wilson interval of a win rate. Rewards results that
@@ -131,12 +133,76 @@ function summarizeBuilds(builds, totalTeams) {
 }
 
 /**
+ * How teams with one Pokémon do against teams with another. Games where both
+ * sides have one of the two say nothing about them, so they don't count. Mega
+ * Evolutions go apart too, by the stone the Pokémon holds.
+ *
+ * @param {object[]} teams
+ * @param {[winner: number, loser: number][]} matches  indexes of `teams`
+ */
+export function summarizeMatchups(teams, matches, items, minGames = MIN_MATCHUP_GAMES) {
+  // Pokémon and Mega Evolutions on each team, with the species they belong to.
+  const members = teams.map((team) => {
+    const found = new Map();
+    for (const { species, item } of team.sets) {
+      found.set(species, species);
+      const mega = item ? items[item]?.megaStone?.[species] : null;
+      if (mega) found.set(mega, species);
+    }
+    return found;
+  });
+  const only = (team, other) => {
+    const others = new Set(members[other].values());
+    return [...members[team]].filter(([, species]) => !others.has(species)).map(([id]) => id);
+  };
+
+  const records = new Map();
+  const pairs = new Map();
+  for (const [winner, loser] of matches) {
+    const won = only(winner, loser);
+    const lost = only(loser, winner);
+    for (const [ids, wins] of [[won, 1], [lost, 0]]) {
+      for (const id of ids) {
+        const record = getOrCreate(records, id, () => ({ wins: 0, games: 0 }));
+        record.wins += wins;
+        record.games += 1;
+      }
+    }
+    for (const a of won) {
+      for (const b of lost) {
+        // One record for the two, from the side of the first in the alphabet.
+        const [first, second] = a < b ? [a, b] : [b, a];
+        const pair = getOrCreate(pairs, `${first}|${second}`, () => ({ first, second, wins: 0, games: 0 }));
+        pair.games += 1;
+        if (first === a) pair.wins += 1;
+      }
+    }
+  }
+
+  const kept = [...pairs.values()].filter((pair) => pair.games >= minGames);
+  const ids = [...records]
+    .filter(([, { games }]) => games >= minGames)
+    .map(([id]) => id)
+    .sort();
+  const position = new Map(ids.map((id, index) => [id, index]));
+  return {
+    games: matches.length,
+    ids,
+    records: ids.map((id) => [records.get(id).wins, records.get(id).games]),
+    pairs: kept
+      .map(({ first, second, wins, games }) => [position.get(first), position.get(second), wins, games])
+      .sort((a, b) => a[0] - b[0] || a[1] - b[1]),
+  };
+}
+
+/**
  * @param {object} input
  * @param {{id: string, name: string, date: string, players: number}[]} input.tournaments
  * @param {object[]} input.teams  see parseTeam in limitless.mjs
+ * @param {[winner: number, loser: number][]} [input.matches]  indexes of `teams`
  * @param {Record<string, {megaStone: Record<string, string> | null}>} input.items
  */
-export function aggregate({ tournaments, teams, items }) {
+export function aggregate({ tournaments, teams, matches = [], items }) {
   const totalTeams = teams.length;
   const species = new Map();
   const megas = new Map();
@@ -325,6 +391,8 @@ export function aggregate({ tournaments, teams, items }) {
     items: summarizeUsage("items"),
     abilities: summarizeUsage("abilities"),
     cores: { pairs: summarizeCores(2), trios: summarizeCores(3) },
+    // Without games, the app goes by types, moves and Speed alone.
+    ...(matches.length > 0 ? { matchups: summarizeMatchups(teams, matches, items) } : {}),
   };
 
   const topTeams = {

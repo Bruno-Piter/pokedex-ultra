@@ -7,6 +7,7 @@ import type {
   EntryUsage,
 } from "@/lib/data/champions";
 import type { DamageClass } from "@/lib/data/moves";
+import { matchesTarget, type TargetFilter } from "@/features/pokemon/utils/move-targets";
 
 export type MoveSort = "usage" | "power" | "name";
 export type ItemKind = "all" | "held" | "berries" | "megaStones";
@@ -30,14 +31,21 @@ const byName = (a: Entry, b: Entry) => a.name.localeCompare(b.name);
 
 export function filterMoves(
   data: ChampionsData,
-  filters: { search: string; types: string[]; category: "all" | DamageClass; sort: MoveSort },
+  filters: {
+    search: string;
+    types: string[];
+    category: "all" | DamageClass;
+    target: TargetFilter;
+    sort: MoveSort;
+  },
 ): ChampionsMove[] {
-  const { search, types, category, sort } = filters;
+  const { search, types, category, target, sort } = filters;
   return [...data.moves.values()]
     .filter(
       (move) =>
         (types.length === 0 || types.includes(move.type)) &&
         (category === "all" || move.category === category) &&
+        matchesTarget(move.target, target) &&
         matches(move, search),
     )
     .sort(

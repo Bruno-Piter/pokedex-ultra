@@ -6,6 +6,7 @@ import { PokeballMark } from "@/components/brand/pokeball";
 import { useGameText } from "@/features/pokemon/hooks/use-game-text";
 import type { ChampionsData, ChampionsPokemon } from "@/lib/data/champions";
 import { BuildCard } from "@/features/champions/components/build-card";
+import { CountersSection } from "@/features/champions/components/detail/counters-section";
 import { LevelStats } from "@/features/champions/components/detail/level-stats";
 import { openEntry } from "@/features/champions/state/entry-sheet";
 import { getBuilds } from "@/features/champions/utils/form-builds";
@@ -127,6 +128,8 @@ export function OverviewPanel({ data, pokemon }: PanelProps) {
       <PanelSection title={t.matchups}>
         <TypeDefenses types={pokemon.types} />
       </PanelSection>
+
+      <CountersSection data={data} pokemon={pokemon} />
 
       <Link
         href={`/pokemon/${pokemon.pokemonId}`}

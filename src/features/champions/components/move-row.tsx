@@ -2,8 +2,14 @@ import { Check } from "lucide-react";
 import type { ChampionsMove } from "@/lib/data/champions";
 import { openEntry } from "@/features/champions/state/entry-sheet";
 import { DamageClassTag } from "@/features/pokemon/components/damage-class";
+import { TargetIcon } from "@/features/pokemon/components/target-icon";
 import { TypeIcon } from "@/features/pokemon/components/type-icon";
 import { useGameText } from "@/features/pokemon/hooks/use-game-text";
+import {
+  getTargetGroup,
+  hitsMany,
+  TARGET_GROUP_LABELS,
+} from "@/features/pokemon/utils/move-targets";
 import { defineText } from "@/lib/i18n/language";
 import { useFormat, useText } from "@/lib/i18n/use-language";
 import { cn } from "@/lib/utils";
@@ -39,6 +45,8 @@ export function MoveRow({ move, share, choice, className }: MoveRowProps) {
   const t = useText(TEXT);
   const format = useFormat();
   const translate = useGameText();
+  const targets = useText(TARGET_GROUP_LABELS);
+  const group = hitsMany(move.target) ? getTargetGroup(move.target) : undefined;
   return (
     <button
       type="button"
@@ -62,6 +70,11 @@ export function MoveRow({ move, share, choice, className }: MoveRowProps) {
         <span className="block truncate text-sm font-semibold">{move.name}</span>
         <span className="mt-1 flex items-center gap-1.5">
           <DamageClassTag damageClass={move.category} />
+          {group ? (
+            <span role="img" aria-label={targets[group]} title={targets[group]}>
+              <TargetIcon group={group} className="size-4 text-primary" />
+            </span>
+          ) : null}
           {share ? (
             <span className="rounded-full bg-primary/12 px-2 font-heading text-[11px] leading-5 font-bold text-primary tabular-nums">
               {format.share(share)}

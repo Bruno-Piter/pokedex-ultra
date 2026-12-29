@@ -1,5 +1,6 @@
 import { keepPreviousData, queryOptions, type QueryClient } from "@tanstack/react-query";
 import { fetchCatalog } from "@/lib/data/catalog";
+import { fetchDetails, fetchMoveFacts } from "@/lib/data/details";
 import { fetchGameText, type GameNames, type TranslatedLanguage } from "@/lib/data/game-text";
 import { fetchMovesIndex } from "@/lib/data/moves";
 import { fetchVoiceEntries } from "@/lib/data/voice";
@@ -12,7 +13,7 @@ import {
 
 /**
  * Query definitions shared by hooks, prefetching and `ensureQueryData`.
- * Static data (catalog, moves, voice, translations) never goes stale; PokéAPI resources are
+ * Static data (catalog, moves, voice, texts) never goes stale; PokéAPI resources are
  * effectively immutable too, so nothing refetches in the background.
  */
 export const queryKeys = {
@@ -20,6 +21,8 @@ export const queryKeys = {
   movesIndex: (names: Language) => ["data", "moves", names] as const,
   voice: (language: Language) => ["data", "voice", language] as const,
   gameText: (language: TranslatedLanguage) => ["data", "text", language] as const,
+  details: (language: Language) => ["data", "details", language] as const,
+  moveFacts: ["data", "move-facts"] as const,
   pokemon: (idOrName: string | number) =>
     ["pokeapi", "pokemon", String(idOrName).toLowerCase()] as const,
   species: (id: number) => ["pokeapi", "species", id] as const,
@@ -85,6 +88,26 @@ export function gameTextQuery(language: TranslatedLanguage) {
   return queryOptions({
     queryKey: queryKeys.gameText(language),
     queryFn: ({ signal }) => fetchGameText(language, signal),
+    staleTime: Infinity,
+    gcTime: Infinity,
+    structuralSharing: false,
+  });
+}
+
+export function detailsQuery(language: Language) {
+  return queryOptions({
+    queryKey: queryKeys.details(language),
+    queryFn: ({ signal }) => fetchDetails(language, signal),
+    staleTime: Infinity,
+    gcTime: Infinity,
+    structuralSharing: false,
+  });
+}
+
+export function moveFactsQuery() {
+  return queryOptions({
+    queryKey: queryKeys.moveFacts,
+    queryFn: ({ signal }) => fetchMoveFacts(signal),
     staleTime: Infinity,
     gcTime: Infinity,
     structuralSharing: false,

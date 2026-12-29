@@ -1,7 +1,8 @@
 "use client";
 
-import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Sheet } from "@/components/ui/sheet";
+import { useDetails } from "@/features/pokemon/hooks/use-details";
 import { useGameText } from "@/features/pokemon/hooks/use-game-text";
 import type {
   ChampionsAbility,
@@ -11,15 +12,21 @@ import type {
   ChampionsPokemon,
   EntryUsage,
 } from "@/lib/data/champions";
+import { EffectCard } from "@/features/champions/components/effect-card";
 import { ItemSprite } from "@/features/champions/components/item-sprite";
 import { PokemonTile } from "@/features/champions/components/pokemon-tile";
-import { closeEntry, useEntrySheet } from "@/features/champions/state/entry-sheet";
-import { MOVE_FLAG_LABELS, MOVE_TARGET_LABELS } from "@/features/champions/utils/move-labels";
+import { closeEntry, useEntrySheet, type EntryKind } from "@/features/champions/state/entry-sheet";
+import { getRelatedEffects } from "@/features/champions/utils/effects";
+import { MOVE_FLAG_LABELS } from "@/features/champions/utils/move-labels";
 import { DamageClassTag } from "@/features/pokemon/components/damage-class";
+import { DetailLines } from "@/features/pokemon/components/detail-lines";
+import { EffectFacts } from "@/features/pokemon/components/effect-facts";
+import { TargetIcon } from "@/features/pokemon/components/target-icon";
 import { TypeBadge } from "@/features/pokemon/components/type-badge";
 import { TypeIcon } from "@/features/pokemon/components/type-icon";
+import { getTargetGroup, MOVE_TARGET_LABELS } from "@/features/pokemon/utils/move-targets";
 import { defineText } from "@/lib/i18n/language";
-import { useFormat, useText } from "@/lib/i18n/use-language";
+import { useFormat, useLanguage, useText } from "@/lib/i18n/use-language";
 
 const TEXT = defineText({
   en: {
@@ -156,6 +163,42 @@ function Stat({ label, value }: { label: string; value: string }) {
   );
 }
 
+/** The exact rules, then a card for each battle effect the entry causes or takes part in. */
+function Mechanics({
+  kind,
+  id,
+  move,
+  data,
+}: {
+  kind: EntryKind;
+  id: string;
+  move?: ChampionsMove;
+  data: ChampionsData;
+}) {
+  const [language] = useLanguage();
+  const details = useDetails();
+  const own =
+    kind === "move" ? details?.champions.moves[id] : kind === "ability" ? details?.champions.abilities[id] : undefined;
+  const text =
+    own ?? (kind === "move" ? details?.moves : kind === "item" ? details?.items : details?.abilities)?.[id];
+  const related = getRelatedEffects(kind, id, move?.effects);
+  return (
+    <>
+      {text ? <DetailLines text={text} className="rounded-3xl bg-muted/60 p-4" /> : null}
+      {related.map(({ effect, note }) => (
+        <EffectCard
+          key={effect.id}
+          effect={effect}
+          note={note[language]}
+          data={data}
+          current={{ kind, id }}
+          className="bg-muted/60"
+        />
+      ))}
+    </>
+  );
+}
+
 function MoveDetails({ move, data }: { move: ChampionsMove; data: ChampionsData }) {
   const t = useText(TEXT);
   const targets = useText(MOVE_TARGET_LABELS);
@@ -170,6 +213,7 @@ function MoveDetails({ move, data }: { move: ChampionsMove; data: ChampionsData 
     [data, move.id],
   );
   const flags = move.flags.flatMap((flag) => flagLabels[flag] ?? []);
+  const group = getTargetGroup(move.target);
 
   return (
     <div className="space-y-6">
@@ -184,13 +228,21 @@ function MoveDetails({ move, data }: { move: ChampionsMove; data: ChampionsData 
           />
         </div>
         <p className="text-[15px] leading-relaxed text-pretty">{translate(move.description)}</p>
+        {move.effects ? <EffectFacts effects={move.effects} /> : null}
         <div className="flex flex-wrap gap-1.5 text-xs font-medium">
-          {[targets[move.target], ...flags].filter(Boolean).map((label) => (
+          {group ? (
+            <span className="flex items-center gap-1.5 rounded-full bg-muted py-1 pr-2.5 pl-2">
+              <TargetIcon group={group} className="size-4" />
+              {targets[move.target]}
+            </span>
+          ) : null}
+          {flags.map((label) => (
             <span key={label} className="rounded-full bg-muted px-2.5 py-1">
               {label}
             </span>
           ))}
         </div>
+        <Mechanics kind="move" id={move.id} move={move} data={data} />
       </div>
       <Users data={data} usage={data.moveUsage.get(move.id)} />
       <section>
@@ -207,7 +259,10 @@ function ItemDetails({ item, data }: { item: ChampionsItem; data: ChampionsData 
   const megas = Object.values(item.megaStone ?? {}).flatMap((id) => data.byId.get(id) ?? []);
   return (
     <div className="space-y-6">
-      <p className="text-[15px] leading-relaxed text-pretty">{translate(item.description)}</p>
+      <div className="space-y-3">
+        <p className="text-[15px] leading-relaxed text-pretty">{translate(item.description)}</p>
+        <Mechanics kind="item" id={item.id} data={data} />
+      </div>
       {megas.length > 0 ? (
         <section>
           <Heading>{t.mega}</Heading>
@@ -231,7 +286,10 @@ function AbilityDetails({ ability, data }: { ability: ChampionsAbility; data: Ch
   );
   return (
     <div className="space-y-6">
-      <p className="text-[15px] leading-relaxed text-pretty">{translate(ability.description)}</p>
+      <div className="space-y-3">
+        <p className="text-[15px] leading-relaxed text-pretty">{translate(ability.description)}</p>
+        <Mechanics kind="ability" id={ability.id} data={data} />
+      </div>
       <Users data={data} usage={data.abilityUsage.get(ability.id)} />
       <section>
         <Heading count={holders.length}>{t.holders}</Heading>
@@ -252,6 +310,13 @@ export function EntrySheet({ data }: { data: ChampionsData }) {
   const item = entry?.kind === "item" ? data.items.get(entry.id) : undefined;
   const ability = entry?.kind === "ability" ? data.abilities.get(entry.id) : undefined;
   const found = move ?? item ?? ability;
+
+  // A link inside the sheet changes what it shows, which is read from the start.
+  const top = useRef<HTMLDivElement>(null);
+  const key = entry && `${entry.kind}:${entry.id}`;
+  useEffect(() => {
+    top.current?.parentElement?.scrollTo(0, 0);
+  }, [key]);
 
   return (
     <Sheet
@@ -282,7 +347,7 @@ export function EntrySheet({ data }: { data: ChampionsData }) {
         )
       }
     >
-      <div key={found?.id}>
+      <div key={key} ref={top}>
         {move ? <MoveDetails move={move} data={data} /> : null}
         {item ? <ItemDetails item={item} data={data} /> : null}
         {ability ? <AbilityDetails ability={ability} data={data} /> : null}

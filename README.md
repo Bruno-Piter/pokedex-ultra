@@ -34,7 +34,7 @@ Dados via [PokéAPI](https://pokeapi.co/), [Limitless](https://play.limitlesstcg
 | **Detalhe** | Hero com arte, Shiny, anterior/próximo (botões, setas do teclado ou swipe) e abas Overview, Stats, Moves e Evolution |
 | **Stats** | Barras e radar animados, faixas min/máx por nível (50–200) e natureza |
 | **Type defenses** | Fraquezas, resistências e imunidades agrupadas |
-| **Moves** | Por jogo (DLCs incluídos), busca, filtro por categoria, TM/HM/TR corretos, valores da época e efeito ao tocar |
+| **Moves** | Por jogo (DLCs incluídos), busca, filtro por categoria, quem o golpe atinge, TM/HM/TR corretos, valores da época e, ao tocar, o efeito em números e em detalhes |
 | **Evolução** | Condições atuais legíveis, evoluções regionais (Alolan Raichu…) e Megas/Gigantamax/formas |
 | **Pokédex** | Quatro aparelhos (Kanto, Sinnoh, Rotom e Ultra) com abertura, som, moldura e cores próprias |
 | **Voz** | Descrição dos 1.025 Pokémon em português, inglês e japonês: três botões na página, em qualquer idioma da interface, com legenda que acompanha a fala |
@@ -48,17 +48,18 @@ Dados via [PokéAPI](https://pokeapi.co/), [Limitless](https://play.limitlesstcg
 |---|---|
 | **Início** | Regulamentação atual, mais usados, melhores win rates, quem está subindo, megas e itens populares |
 | **Pokémon** | Quem está no jogo, com busca, tipo, megas e ordenação por uso, win rate, velocidade ou stats |
-| **Página do Pokémon** | Stats no nível 50, meta builds, golpes, itens, habilidades, naturezas e stat points mais usados (torneios e ranqueado), moveset, parceiros e melhores times |
+| **Página do Pokémon** | Stats no nível 50, meta builds, golpes, itens, habilidades, naturezas e stat points mais usados (torneios e ranqueado), moveset, melhores counters, parceiros e melhores times |
 | **Tier List** | Doubles e Megas por win rate em torneios; Singles por popularidade no ranqueado (o jogo não divulga win rate) |
 | **Teams** | Melhores times, duplas e trios da temporada, e os seus times |
 | **Montador de times** | Até seis Pokémon com item, golpes, habilidade, natureza e stat points, com os stats finais calculados na hora |
-| **Data** | Golpes, itens, habilidades, efeitos de batalha (com o que mudou no Champions) e tabela de tipos |
+| **Data** | Golpes (com filtro por alvo), itens, habilidades, efeitos de batalha (com o que mudou no Champions) e tabela de tipos |
 
-Tocar em um golpe, item ou habilidade abre uma folha com a descrição e quem mais o usa.
+Tocar em um golpe, item ou habilidade abre uma folha com a descrição, os efeitos em números ("Ataque +2 · 2×"), as regras em detalhes, o clima, terreno ou condição envolvidos e quem mais o usa.
 
 ## Funcionalidades em destaque
 
-- Filtros e posição da lista preservados ao abrir um Pokémon e voltar, sem tela vazia no caminho
+- Filtros e posição da lista preservados ao abrir um Pokémon e voltar, sem tela vazia no caminho; a lista e os favoritos guardam cada um a sua posição
+- Barra de rolagem própria, com uma Poké Ball nas cores de cada aparelho (no PC, dá para arrastar)
 - Transição "morph" do sprite da lista para o detalhe (View Transitions)
 - Habilidades com descrição no hover (lista) e inline (detalhe)
 - Offline: catálogo, golpes, modo Champions, Pokémon já visitados e vozes já ouvidas funcionam sem rede
@@ -93,7 +94,8 @@ npm run typecheck     # TypeScript
 npm test              # Vitest
 npm run data:build    # gera public/data (usa cache de até 7 dias)
 npm run data:refresh  # força nova geração a partir da PokéAPI
-npm run champions:build  # atualiza data/champions (~11 min na primeira vez)
+npm run champions:build  # atualiza data/champions (~20 min na primeira vez)
+npm run details       # atualiza data/details e lista o que falta traduzir
 npm run icons         # regera favicon e ícones (PWA e Android)
 npm run sounds        # regera os sons de abertura (precisa do ffmpeg)
 ```
@@ -102,7 +104,7 @@ npm run sounds        # regera os sons de abertura (precisa do ffmpeg)
 
 A PokéAPI é consultada **no build**, não no navegador, para tudo o que é estático:
 
-- `scripts/build-data.mjs` gera `public/data/catalog.json` (Pokémon, formas, nomes oficiais, stats, habilidades com descrição, golpes aprendíveis), `moves.json` (todos os golpes, TM/HM/TR por jogo, valores antigos), `pt.json` e `ja.json` (descrições traduzidas e, em japonês, os nomes), `voice-pt.json`, `voice-en.json` e `voice-ja.json` (o que a voz diz) e `manifest.json` (hash de versão).
+- `scripts/build-data.mjs` gera `public/data/catalog.json` (Pokémon, formas, nomes oficiais, stats, habilidades com descrição, golpes aprendíveis), `moves.json` (todos os golpes, TM/HM/TR por jogo, valores antigos), `pt.json` e `ja.json` (descrições traduzidas e, em japonês, os nomes), `details-en.json`, `details-pt.json` e `details-ja.json` (descrições detalhadas), `details-moves.json` (alvo e efeitos de cada golpe), `voice-pt.json`, `voice-en.json` e `voice-ja.json` (o que a voz diz) e `manifest.json` (hash de versão).
 - O resultado fica em `.next/cache/pokedex-data` por 7 dias — a Vercel preserva essa pasta, então os builds seguintes não chamam a PokéAPI.
 - O cliente baixa os arquivos com `?v=<hash>`; o Service Worker guarda cache-first e só baixa de novo quando os dados mudam.
 - No detalhe, só learnset, species e cadeia evolutiva vêm da PokéAPI (uma requisição cada, em paralelo, com timeout e retry).
@@ -113,6 +115,7 @@ A PokéAPI é consultada **no build**, não no navegador, para tudo o que é est
 - **Atualização automática:** nos dias 1 e 16, entre 6h e 7h de Brasília, o cron da Vercel (`vercel.json`) chama `/api/cron/champions`, que pede um deploy novo. O build coleta os dados (`scripts/champions/refresh.mjs`); os outros deploys só reaproveitam a cópia mais nova. Se a fonte estiver fora do ar, o deploy sai com a cópia anterior.
 - **Para a atualização funcionar**, o projeto na Vercel precisa de um Deploy Hook do branch `main` e de duas variáveis de produção: `DEPLOY_HOOK_URL` (o endereço do hook) e `CRON_SECRET` (uma senha qualquer, longa).
 - **Tiers:** limite inferior de Wilson (90%) do win rate, entre quem aparece em pelo menos 6% dos times (1% para megas), com cortes por desvio padrão.
+- **Counters:** `src/features/champions/utils/counters.ts` compara os golpes que cada um mais usa, tipos, habilidades e Velocidade, e soma o resultado das partidas dos 80 maiores torneios. O resultado pesa pouco quando há poucas partidas, porque cada time tem seis Pokémon. O "esperado" vem da taxa de vitória normal dos dois. Pares com menos de 100 partidas ficam só com a análise.
 - **Ranqueado:** vem do Battle Data ao abrir um Pokémon. As regras deles permitem o uso com crédito, mas não a republicação; por isso nada disso é salvo no repositório.
 
 ## Idiomas
@@ -120,6 +123,7 @@ A PokéAPI é consultada **no build**, não no navegador, para tudo o que é est
 - As páginas são geradas em inglês e trocam de idioma no navegador. A escolha fica no aparelho e funciona offline.
 - **Textos da interface:** cada componente guarda os seus com `defineText({ en, pt, ja })`, e o TypeScript acusa a tradução que faltar. Números e datas passam por `src/lib/i18n/format.ts`.
 - **Descrições de golpes, itens e habilidades:** `data/i18n/pt.json` e `data/i18n/ja.json` ligam o texto em inglês à tradução. Um texto novo que ainda não esteja lá aparece em inglês, e `npm test` lista os do Champions que faltam.
+- **Descrições detalhadas:** `npm run details` lê os textos do Pokémon Showdown e grava `data/details/en.json` e `moves.json`. As traduções ficam em `data/details/pt.json` e `ja.json`, frase por frase, e são escritas à mão; o script e `npm test` acusam as que faltarem. As notas dos itens são próprias, em `scripts/details/items.mjs`.
 - **Nomes em japonês:** `data/i18n/ja-names.json`, gerado por `node scripts/i18n/ja-names.mjs` com as tabelas da PokéAPI. Rode de novo quando chegarem Pokémon ou golpes novos; o que ainda não tem nome oficial aparece em inglês.
 
 ## As Pokédex
@@ -185,10 +189,12 @@ src/
 └── providers/             # tema, cache, PWA, animação
 scripts/build-data.mjs     # gera os dados estáticos
 scripts/champions/         # gera e atualiza os dados do Pokémon Champions
+scripts/details/           # prepara as descrições detalhadas
 scripts/sounds/            # sintetiza os sons de abertura
 scripts/i18n/              # busca os nomes em japonês
 scripts/voice/             # grava a voz
 data/champions/            # cópia dos dados do Champions que vai com o app
+data/details/              # descrições detalhadas e efeitos dos golpes
 data/i18n/                 # descrições em português e japonês, nomes em japonês
 data/voice/                # o que a Pokédex diz de cada Pokémon
 android/                   # app Android

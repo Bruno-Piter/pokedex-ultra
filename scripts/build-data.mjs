@@ -11,6 +11,9 @@
  *   public/data/pt.json        move, item and ability descriptions in Portuguese,
  *   public/data/ja.json        and in Japanese, by their English text (data/i18n);
  *                              Japanese has the official names too
+ *   public/data/details-xx.json  long descriptions of moves, abilities and items
+ *                              in each language (scripts/details)
+ *   public/data/details-moves.json  who each move hits and what else it does
  *   public/data/manifest.json  content hash used to version the URLs above
  *   public/data/champions/     copy of data/champions (scripts/champions/build.mjs)
  *
@@ -27,6 +30,8 @@ import { existsSync } from "node:fs";
 import { cp, mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { toId } from "./champions/ids.mjs";
+import { composeDetails } from "./details/compose.mjs";
 
 const BASE_URL = "https://pokeapi.co/api/v2";
 const SCHEMA_VERSION = 2;
@@ -40,8 +45,14 @@ const CACHE_DIR = path.join(ROOT, ".next", "cache", "pokedex-data");
 const DATA_FILES = ["catalog.json", "moves.json"];
 const VOICES = ["pt", "en", "ja"];
 const TRANSLATIONS = ["pt", "ja"];
+const DETAILS = ["en", "pt", "ja"];
 /** Made from files of this repository, so they are written again on every build. */
-const OWN_FILES = [...VOICES.map((language) => `voice-${language}.json`), ...TRANSLATIONS.map((language) => `${language}.json`)];
+const OWN_FILES = [
+  ...VOICES.map((language) => `voice-${language}.json`),
+  ...TRANSLATIONS.map((language) => `${language}.json`),
+  ...DETAILS.map((language) => `details-${language}.json`),
+  "details-moves.json",
+];
 
 const STAT_ORDER = [
   "hp",
@@ -474,6 +485,35 @@ async function buildTranslations(language) {
   return language === "ja" ? { texts, names: await readOwn("i18n", "ja-names.json") } : { texts };
 }
 
+async function buildDetails(language) {
+  return composeDetails(language, {
+    texts: await readOwn("details", "en.json"),
+    facts: await readOwn("details", "moves.json"),
+    sentences: language === "en" ? undefined : await readOwn("details", `${language}.json`),
+    names: language === "ja" ? await readOwn("i18n", "ja-names.json") : undefined,
+    items: (await readOwn("champions", "dex.json")).items,
+  });
+}
+
+/** PokéAPI still has the rules from before X and Y, when the weather didn't end. */
+const UPDATED_EFFECTS = {
+  drizzle: "Summons rain for 5 turns upon entering battle.",
+  drought: "Summons strong sunlight for 5 turns upon entering battle.",
+  "sand-stream": "Summons a sandstorm for 5 turns upon entering battle.",
+  "snow-warning": "Summons snow for 5 turns upon entering battle.",
+};
+
+/** Says which abilities have a long description, for the app to offer it before loading them. */
+function finishAbilities(json, { abilities, fields }) {
+  const catalog = JSON.parse(json);
+  for (const [slug, ability] of Object.entries(catalog.abilities)) {
+    if (UPDATED_EFFECTS[slug]) ability.effect = UPDATED_EFFECTS[slug];
+    const id = toId(slug);
+    if (abilities[id] || fields[id]) ability.detailed = true;
+  }
+  return JSON.stringify(catalog);
+}
+
 async function writeOutputs(pokeapiFiles, generatedAt) {
   await mkdir(OUT_DIR, { recursive: true });
   const files = {
@@ -485,6 +525,12 @@ async function writeOutputs(pokeapiFiles, generatedAt) {
   for (const language of TRANSLATIONS) {
     files[`${language}.json`] = JSON.stringify(await buildTranslations(language));
   }
+  for (const language of DETAILS) {
+    const details = await buildDetails(language);
+    files[`details-${language}.json`] = JSON.stringify(details);
+    if (language === "en") files["catalog.json"] = finishAbilities(files["catalog.json"], details);
+  }
+  files["details-moves.json"] = JSON.stringify(await readOwn("details", "moves.json"));
   const hash = createHash("sha1");
   for (const [name, contents] of Object.entries(files)) {
     await writeFile(path.join(OUT_DIR, name), contents);

@@ -8,6 +8,7 @@ import { movesView } from "@/features/champions/state/data-lists";
 import { filterMoves, type MoveSort } from "@/features/champions/utils/data-lists";
 import { useCategoryOptions } from "@/features/pokemon/components/damage-class";
 import { QuickTypes } from "@/features/pokemon/components/filters/quick-types";
+import { TargetFilter } from "@/features/pokemon/components/filters/target-filter";
 import { defineText } from "@/lib/i18n/language";
 import { useText } from "@/lib/i18n/use-language";
 
@@ -81,6 +82,11 @@ export function MovesView() {
             value={filters.category}
             onChange={(category) => movesView.set({ category })}
             className="lg:max-w-md"
+          />
+          <TargetFilter
+            value={filters.target}
+            onChange={(target) => movesView.set({ target })}
+            className="-mx-(--page-x) px-(--page-x)"
           />
         </div>
       }

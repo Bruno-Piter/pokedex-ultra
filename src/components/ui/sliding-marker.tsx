@@ -58,6 +58,8 @@ export function SlidingMarker({ bar, className }: { bar: string; className?: str
       const spot = measure(marker);
       slide?.stop();
       if (spot.width > 0) lastSpots.set(bar, { ...spot, time: performance.now() });
+      // React may run this effect again on the same marker, which must measure where it belongs.
+      marker.removeAttribute("style");
     };
   }, [bar]);
 

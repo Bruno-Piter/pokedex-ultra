@@ -99,7 +99,7 @@ describe("getBuilds", () => {
 
 describe("move, item and ability lists", () => {
   const moves = (filters: object) =>
-    ids(filterMoves(data, { search: "", types: [], category: "all", sort: "usage", ...filters }));
+    ids(filterMoves(data, { search: "", types: [], category: "all", target: "all", sort: "usage", ...filters }));
 
   it("sorts moves by usage, power or name", () => {
     expect(moves({}).slice(0, 2)).toEqual(["protect", "heatwave"]);
@@ -111,6 +111,11 @@ describe("move, item and ability lists", () => {
     expect(moves({ types: ["fire"], sort: "name" })).toEqual(["heatwave", "overheat"]);
     expect(moves({ category: "status" })).toEqual(["protect"]);
     expect(moves({ search: "wave heat" })).toEqual(["heatwave"]);
+  });
+
+  it("filters moves by who they hit", () => {
+    expect(moves({ target: "single" })).toHaveLength(4);
+    expect(moves({ target: "foes" })).toEqual([]);
   });
 
   it("tells berries and Mega Stones from other items", () => {

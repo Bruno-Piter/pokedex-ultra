@@ -3,12 +3,13 @@
 import type { UseQueryResult } from "@tanstack/react-query";
 import { motion } from "framer-motion";
 import { Quote } from "lucide-react";
-import { useGameText, useOwnEntry } from "@/features/pokemon/hooks/use-game-text";
+import { useOwnEntry } from "@/features/pokemon/hooks/use-game-text";
 import type { AbilityInfo } from "@/lib/data/catalog";
 import { ErrorState } from "@/components/feedback/error-state";
 import { Skeleton } from "@/components/ui/skeleton";
 import type { SpeciesDetail } from "@/features/pokemon/api/pokemon.api";
 import type { PokemonSummary } from "@/features/pokemon/hooks/use-pokemon-detail";
+import { AbilityCard } from "@/features/pokemon/components/detail/ability-card";
 import { PanelSection } from "@/features/pokemon/components/detail/panel-section";
 import { TypeDefenses } from "@/features/pokemon/components/detail/type-defenses";
 import {
@@ -39,9 +40,6 @@ const TEXT = defineText({
     noEntry: "No Pokédex entry available.",
     entryError: "Couldn't load the Pokédex entry",
     abilities: "Abilities",
-    hidden: "Hidden",
-    noDescription: "No description available.",
-    loading: "Loading…",
     profile: "Profile",
     profileError: "Couldn't load profile data",
     defenses: "Type defenses",
@@ -106,9 +104,6 @@ const TEXT = defineText({
     noEntry: "Nenhuma descrição disponível.",
     entryError: "Não foi possível carregar a descrição",
     abilities: "Habilidades",
-    hidden: "Oculta",
-    noDescription: "Sem descrição disponível.",
-    loading: "Carregando…",
     profile: "Perfil",
     profileError: "Não foi possível carregar o perfil",
     defenses: "Defesa por tipo",
@@ -173,9 +168,6 @@ const TEXT = defineText({
     noEntry: "説明はありません。",
     entryError: "説明を読み込めませんでした",
     abilities: "特性",
-    hidden: "隠れ特性",
-    noDescription: "説明はありません。",
-    loading: "読み込み中…",
     profile: "プロフィール",
     profileError: "プロフィールを読み込めませんでした",
     defenses: "タイプ相性",
@@ -307,7 +299,6 @@ type OverviewPanelProps = {
 
 export function OverviewPanel({ summary, species, abilities }: OverviewPanelProps) {
   const t = useText(TEXT);
-  const translate = useGameText();
   const own = useOwnEntry(summary.speciesId);
   return (
     <div className="space-y-4">
@@ -338,26 +329,19 @@ export function OverviewPanel({ summary, species, abilities }: OverviewPanelProp
       <PanelSection title={t.abilities}>
         <ul className="grid gap-2.5">
           {summary.abilities.map((ability, index) => {
-            const info = abilities?.get(ability.name);
             return (
               <motion.li
                 key={ability.name}
                 initial={{ opacity: 0, x: -8 }}
                 animate={{ opacity: 1, x: 0 }}
                 transition={{ delay: index * 0.06 }}
-                className="rounded-2xl bg-muted/60 px-4 py-3"
               >
-                <p className="flex items-center gap-2 font-heading font-bold">
-                  {info?.name ?? titleCase(ability.name)}
-                  {ability.hidden ? (
-                    <span className="rounded-full bg-primary px-2 py-0.5 font-sans text-[10px] font-bold text-primary-foreground">
-                      {t.hidden}
-                    </span>
-                  ) : null}
-                </p>
-                <p className="mt-1 text-sm text-muted-foreground">
-                  {translate(info?.effect) ?? (abilities ? t.noDescription : t.loading)}
-                </p>
+                <AbilityCard
+                  slug={ability.name}
+                  hidden={ability.hidden}
+                  info={abilities?.get(ability.name)}
+                  loading={!abilities}
+                />
               </motion.li>
             );
           })}

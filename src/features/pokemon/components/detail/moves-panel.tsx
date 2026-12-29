@@ -26,7 +26,12 @@ import {
   useCategoryOptions,
   type CategoryFilter,
 } from "@/features/pokemon/components/damage-class";
+import { DetailLines } from "@/features/pokemon/components/detail-lines";
+import { EffectFacts } from "@/features/pokemon/components/effect-facts";
+import { TargetFilter } from "@/features/pokemon/components/filters/target-filter";
+import { TargetIcon } from "@/features/pokemon/components/target-icon";
 import { TypeBadge } from "@/features/pokemon/components/type-badge";
+import { useDetails, useMoveFacts } from "@/features/pokemon/hooks/use-details";
 import {
   collectLearnedMoves,
   formatMoveValue,
@@ -35,7 +40,21 @@ import {
   type LearnedMove,
   type MoveSection,
 } from "@/features/pokemon/utils/move-groups";
-import { getGameOptions, pickDefaultGame } from "@/features/pokemon/utils/version-group";
+import {
+  getTargetGroup,
+  hitsMany,
+  matchesTarget,
+  MOVE_TARGET_LABELS,
+  TARGET_GROUP_LABELS,
+  type TargetFilter as Target,
+} from "@/features/pokemon/utils/move-targets";
+import {
+  getGameOptions,
+  pickDefaultGame,
+  type GameOption,
+} from "@/features/pokemon/utils/version-group";
+import { toShowdownId } from "@/lib/data/battle-data";
+import type { MoveFacts } from "@/lib/data/details";
 import { defineText, type Language } from "@/lib/i18n/language";
 import { useLanguage, useText } from "@/lib/i18n/use-language";
 import { cn } from "@/lib/utils";
@@ -63,7 +82,8 @@ const TEXT = defineText({
     search: "Search moves",
     shared: (name: string) => `This form shares its moves with ${name}.`,
     noMatch: "No matching moves",
-    noMatchHint: "Try another search, category or game.",
+    noMatchHint: "Try another search, category, target or game.",
+    latest: (game: string) => `As in Scarlet and Violet. In ${game} it may work differently.`,
     note: (game: string) =>
       `Power, accuracy and PP as in ${game}. Tap a move to see what it does.`,
   },
@@ -89,7 +109,8 @@ const TEXT = defineText({
     search: "Buscar golpes",
     shared: (name) => `Esta forma usa os mesmos golpes de ${name}.`,
     noMatch: "Nenhum golpe encontrado",
-    noMatchHint: "Tente outra busca, categoria ou jogo.",
+    noMatchHint: "Tente outra busca, categoria, alvo ou jogo.",
+    latest: (game) => `Como em Scarlet e Violet. Em ${game} pode ser diferente.`,
     note: (game) =>
       `Poder, precisão e PP como em ${game}. Toque em um golpe para ver o que ele faz.`,
   },
@@ -115,7 +136,8 @@ const TEXT = defineText({
     search: "技を検索",
     shared: (name) => `このすがたの技は${name}と同じです。`,
     noMatch: "合う技がありません",
-    noMatchHint: "検索、分類、ゲームのどれかを変えてみてください。",
+    noMatchHint: "検索、分類、対象、ゲームのどれかを変えてみてください。",
+    latest: (game) => `スカーレット・バイオレットでの効果です。${game}では異なる場合があります。`,
     note: (game) => `威力、命中、PPは${game}のものです。技をタップすると効果が見られます。`,
   },
 });
@@ -138,21 +160,67 @@ function learnLabel(move: LearnedMove, language: Language): string {
   return "—";
 }
 
+/** Games the long descriptions are right about; the others may have older rules. */
+const CURRENT_GAMES = ["scarlet-violet", "champions"];
+
+/** What a move does, who it hits and its exact rules. */
+function MoveDetails({ move, game, facts }: { move: LearnedMove; game: GameOption; facts: MoveFacts | undefined }) {
+  const t = useText(TEXT);
+  const targets = useText(MOVE_TARGET_LABELS);
+  const details = useDetails();
+  const id = toShowdownId(move.name);
+  const { target, effects } = facts?.[id] ?? {};
+  const group = getTargetGroup(target);
+  const own = game.id === "champions" ? details?.champions.moves[id] : undefined;
+  const text = own ?? details?.moves[id];
+  const note = CURRENT_GAMES.includes(game.id) ? undefined : t.latest(game.label);
+  return (
+    <div className="mx-3 mb-3 flex gap-2.5 rounded-2xl bg-muted/50 p-3 text-sm md:mx-4">
+      <Info className="mt-0.5 size-4 shrink-0 text-primary" />
+      <div className="min-w-0 flex-1 space-y-2.5">
+        <p className="text-pretty">{move.effect ?? t.noDescription}</p>
+        {effects ? <EffectFacts effects={effects} /> : null}
+        {(group && target) || (move.info && move.info.priority !== 0) ? (
+          <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs font-semibold text-muted-foreground">
+            {group && target ? (
+              <span className="flex items-center gap-1.5">
+                <TargetIcon group={group} className="size-4 text-primary" />
+                {targets[target]}
+              </span>
+            ) : null}
+            {move.info && move.info.priority !== 0 ? (
+              <span className="text-primary">
+                {t.priority} {move.info.priority > 0 ? `+${move.info.priority}` : move.info.priority}
+              </span>
+            ) : null}
+          </p>
+        ) : null}
+        {text ? <DetailLines text={text} note={note} className="border-t border-border/50 pt-2.5" /> : null}
+      </div>
+    </div>
+  );
+}
+
 function MoveRow({
   move,
+  game,
+  facts,
   expanded,
   onToggle,
   animationDelay,
 }: {
   move: LearnedMove;
+  game: GameOption;
+  facts: MoveFacts | undefined;
   expanded: boolean;
   onToggle: () => void;
   animationDelay: number | null;
 }) {
   const [language] = useLanguage();
-  const t = TEXT[language];
   const type = move.stats?.type ?? move.info?.type ?? "normal";
   const panelId = useId();
+  const target = facts?.[toShowdownId(move.name)]?.target;
+  const group = hitsMany(target) ? getTargetGroup(target) : undefined;
 
   return (
     <li
@@ -175,7 +243,14 @@ function MoveRow({
         </span>
 
         <span className="min-w-0">
-          <span className="block truncate text-sm font-semibold">{move.label}</span>
+          <span className="flex items-center gap-1.5">
+            <span className="truncate text-sm font-semibold">{move.label}</span>
+            {group ? (
+              <span role="img" aria-label={TARGET_GROUP_LABELS[language][group]} title={TARGET_GROUP_LABELS[language][group]}>
+                <TargetIcon group={group} className="size-4 text-primary" />
+              </span>
+            ) : null}
+          </span>
           <span className="mt-1 flex items-center gap-1.5 md:hidden">
             <TypeBadge type={type} size="sm" />
             <DamageClassTag damageClass={move.damageClass} compact />
@@ -226,17 +301,7 @@ function MoveRow({
             transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
             className="overflow-hidden"
           >
-            <div className="mx-3 mb-3 flex gap-2.5 rounded-2xl bg-muted/50 p-3 text-sm md:mx-4">
-              <Info className="mt-0.5 size-4 shrink-0 text-primary" />
-              <div className="space-y-1">
-                <p className="text-pretty">{move.effect ?? t.noDescription}</p>
-                {move.info && move.info.priority !== 0 ? (
-                  <p className="text-xs font-semibold text-primary">
-                    {t.priority} {move.info.priority > 0 ? `+${move.info.priority}` : move.info.priority}
-                  </p>
-                ) : null}
-              </div>
-            </div>
+            <MoveDetails move={move} game={game} facts={facts} />
           </motion.div>
         ) : null}
       </AnimatePresence>
@@ -246,11 +311,15 @@ function MoveRow({
 
 function SectionBlock({
   section,
+  game,
+  facts,
   expanded,
   onToggleMove,
   startIndex,
 }: {
   section: MoveSection;
+  game: GameOption;
+  facts: MoveFacts | undefined;
   expanded: string | null;
   onToggleMove: (key: string) => void;
   startIndex: number;
@@ -311,6 +380,8 @@ function SectionBlock({
                 <MoveRow
                   key={move.key}
                   move={move}
+                  game={game}
+                  facts={facts}
                   expanded={expanded === move.key}
                   onToggle={() => onToggleMove(move.key)}
                   animationDelay={startIndex + index < 14 ? (startIndex + index) * 22 : null}
@@ -356,7 +427,11 @@ export function MovesPanel({ pokemon, displayName, base }: MovesPanelProps) {
   const [gameId, setGameId] = useState<string | null>(null);
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState<CategoryFilter>("all");
+  const [chosenTarget, setTarget] = useState<Target>("all");
   const [expanded, setExpanded] = useState<string | null>(null);
+  // Without them, everything but the target filter still works.
+  const facts = useMoveFacts();
+  const target = facts ? chosenTarget : "all";
 
   const games = useMemo(
     () =>
@@ -378,12 +453,13 @@ export function MovesPanel({ pokemon, displayName, base }: MovesPanelProps) {
     const filtered = learned.filter(
       (move) =>
         (category === "all" || move.damageClass === category) &&
+        (target === "all" || matchesTarget(facts?.[toShowdownId(move.name)]?.target, target)) &&
         (!search ||
           (move.info?.search ?? normalizeSearchText(move.label)).includes(search) ||
           matchesTypeName(move.stats?.type ?? "", search)),
     );
     return groupLearnedMoves(filtered);
-  }, [learned, query, category]);
+  }, [learned, query, category, target, facts]);
 
   const toggleMove = (key: string) => setExpanded((current) => (current === key ? null : key));
 
@@ -476,6 +552,9 @@ export function MovesPanel({ pokemon, displayName, base }: MovesPanelProps) {
           value={category}
           onChange={setCategory}
         />
+        {facts ? (
+          <TargetFilter value={target} onChange={setTarget} className="-mx-3 px-3 sm:-mx-4 sm:px-4" />
+        ) : null}
 
         {learnset.fromBase && base ? (
           <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
@@ -491,11 +570,13 @@ export function MovesPanel({ pokemon, displayName, base }: MovesPanelProps) {
           description={t.noMatchHint}
         />
       ) : (
-        <div key={`${game.id}:${category}`} className="space-y-3">
+        <div key={`${game.id}:${category}:${target}`} className="space-y-3">
           {sections.map((section, sectionIndex) => (
             <SectionBlock
               key={section.id}
               section={section}
+              game={game}
+              facts={facts}
               expanded={expanded}
               onToggleMove={toggleMove}
               startIndex={sectionStarts[sectionIndex]}

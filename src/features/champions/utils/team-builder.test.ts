@@ -135,7 +135,7 @@ describe("getRepeatedItems", () => {
 
 describe("filterLearnset", () => {
   const find = (search: string, category: "all" | "status" = "all") =>
-    filterLearnset(getLearnset(data, charizard), { search, category }).map(({ move }) => move.id);
+    filterLearnset(getLearnset(data, charizard), { search, category, target: "all" }).map(({ move }) => move.id);
 
   it("lists the most used moves first", () => {
     expect(find("")[0]).toBe("protect");

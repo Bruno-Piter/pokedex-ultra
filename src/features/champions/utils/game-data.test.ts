@@ -5,7 +5,7 @@ import { POKEMON_TYPES } from "@/features/pokemon/utils/format";
 import dex from "../../../../data/champions/dex.json";
 import meta from "../../../../data/champions/meta.json";
 import roster from "../../../../data/champions/roster.json";
-import { EFFECT_GROUPS } from "./effects";
+import { EFFECT_GROUPS, getRelatedEffects } from "./effects";
 
 const data = hydrateChampions(dex as unknown as DexFile, meta as unknown as MetaFile, {
   version: "test",
@@ -42,11 +42,26 @@ describe("battle effects", () => {
   it("only point to moves, items and abilities of the game", () => {
     const tables = { move: data.moves, item: data.items, ability: data.abilities };
     for (const { effects } of EFFECT_GROUPS) {
-      for (const { name, sources } of effects) {
-        for (const [kind, id] of sources ?? []) {
+      for (const { name, sources, combos } of effects) {
+        for (const [kind, id] of [...(sources ?? []), ...(combos ?? [])]) {
           expect(tables[kind].has(id), `${name.en}: ${kind} ${id}`).toBe(true);
         }
       }
     }
+  });
+
+  it("have ids of their own", () => {
+    const ids = EFFECT_GROUPS.flatMap(({ effects }) => effects.map(({ id }) => id));
+    expect(new Set(ids).size).toBe(ids.length);
+  });
+
+  it("show up on the moves, items and abilities they are about", () => {
+    const related = (...args: Parameters<typeof getRelatedEffects>) =>
+      getRelatedEffects(...args).map(({ effect }) => effect.id);
+    expect(related("ability", "electricsurge")).toEqual(["electric-terrain"]);
+    expect(related("move", "risingvoltage")).toEqual(["electric-terrain"]);
+    expect(related("item", "terrainextender")).toHaveLength(4);
+    expect(related("move", "scald", { status: [{ id: "brn", chance: 30 }] })).toEqual(["burn"]);
+    expect(related("move", "tackle")).toEqual([]);
   });
 });

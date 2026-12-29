@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { createCatalogMatcher, toId } from "./ids.mjs";
-import { createClassifier, findRegulationStart, parseRateLimit } from "./limitless.mjs";
+import { createClassifier, findRegulationStart, parseRateLimit, readMatches } from "./limitless.mjs";
 
 describe("toId", () => {
   it("matches Showdown ids", () => {
@@ -49,6 +49,19 @@ describe("parseRateLimit", () => {
   it("reads the remaining requests and the reset time", () => {
     expect(parseRateLimit('"50-in-5min"; r=44; t=101')).toEqual({ remaining: 44, reset: 101 });
     expect(parseRateLimit(null)).toBeNull();
+  });
+});
+
+describe("readMatches", () => {
+  it("keeps the games with a winner between known teams", () => {
+    const teams = new Map([["ana", 4], ["bia", 7]]);
+    const pairings = [
+      { player1: "ana", player2: "bia", winner: "bia" },
+      { player1: "ana", player2: "bia", winner: 0 },
+      { player1: "ana", winner: "ana" },
+      { player1: "ana", player2: "without a team list", winner: "ana" },
+    ];
+    expect(readMatches(pairings, teams)).toEqual([[7, 4]]);
   });
 });
 

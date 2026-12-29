@@ -49,13 +49,15 @@ export type CatalogPayload = {
   version: number;
   generatedAt: string;
   moveNames: string[];
-  abilities: Record<string, { name: string; effect?: string }>;
+  abilities: Record<string, { name: string; effect?: string; detailed?: boolean }>;
   pokemon: CatalogPayloadPokemon[];
 };
 
 export type AbilityInfo = {
   name: string;
   effect: string | null;
+  /** Whether details-xx.json has more about it. */
+  detailed: boolean;
 };
 
 export type CatalogPokemon = {
@@ -183,7 +185,11 @@ export function hydrateCatalog(payload: CatalogPayload, names?: GameNames): Cata
   const abilities = new Map<string, AbilityInfo>(
     Object.entries(payload.abilities ?? {}).map(([slug, ability]) => [
       slug,
-      { name: names?.abilities[ability.name] ?? ability.name, effect: ability.effect ?? null },
+      {
+        name: names?.abilities[ability.name] ?? ability.name,
+        effect: ability.effect ?? null,
+        detailed: ability.detailed ?? false,
+      },
     ]),
   );
 

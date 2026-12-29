@@ -16,7 +16,10 @@ type VirtualGridProps<T> = {
   renderItem: (item: T, enterDelay: number | null) => ReactNode;
   /** Identifies the current filters: when it changes, the list goes back to its top. */
   signature: string;
-  /** Where the scroll position is remembered between visits. */
+  /**
+   * Where the scroll position is remembered between visits. Another memory
+   * means another list in the same place: it opens where it was left.
+   */
   scroll: ScrollMemory;
 };
 
@@ -115,20 +118,30 @@ export function VirtualGrid<T>({
   }, [scroll, virtualizer]);
 
   // New filters: jump back to the top of the results and replay the intro.
-  const [intro, setIntro] = useState(() => ({ signature, active: !introduced.has(scroll) }));
-  if (intro.signature !== signature) {
-    setIntro({ signature, active: true });
+  // Another list: go to where it was left, without an intro if it was already seen.
+  const [intro, setIntro] = useState(() => ({
+    signature,
+    scroll,
+    active: !introduced.has(scroll),
+  }));
+  if (intro.signature !== signature || intro.scroll !== scroll) {
+    setIntro({ signature, scroll, active: intro.scroll === scroll || !introduced.has(scroll) });
   }
 
-  const previousSignature = useRef(signature);
+  const previous = useRef({ signature, scroll });
   useLayoutEffect(() => {
-    if (previousSignature.current === signature) return;
-    previousSignature.current = signature;
+    const last = previous.current;
+    if (last.signature === signature && last.scroll === scroll) return;
+    previous.current = { signature, scroll };
+    if (last.scroll !== scroll) {
+      window.scrollTo({ top: scroll.get() });
+      return;
+    }
     const headerHeight =
       parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--header-h")) || 0;
     const listTop = Math.max(0, box.top - headerHeight - 120);
     if (window.scrollY > listTop) window.scrollTo({ top: listTop });
-  }, [signature, box.top]);
+  }, [signature, scroll, box.top]);
 
   useEffect(() => {
     introduced.add(scroll);

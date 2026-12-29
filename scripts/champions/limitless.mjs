@@ -15,6 +15,11 @@ const MAX_PAGES = 15;
 /** Smaller events are mostly test runs and skew the win rates. */
 export const MIN_PLAYERS = 16;
 
+/** Tournaments whose games are read one by one, from the largest. */
+const PAIRED_TOURNAMENTS = 80;
+/** Vercel gives the whole update 30 minutes: past this, it goes on with the games it has. */
+const MATCHES_TIME_LIMIT_MS = 20 * 60_000;
+
 /** Side formats played under the same regulation, but with extra rules. */
 const SPECIAL_RULES =
   /\b(mono\w*|uu|nu|ou|draft|little cup|lc|no megas?|megaless|off[- ]?meta|randoms?|singles|bss|1v1|roster)\b/i;
@@ -148,6 +153,7 @@ function parseTeam(player, tournamentIndex, dex) {
     team: {
       tournament: tournamentIndex,
       player: player.name,
+      user: player.player,
       placing: player.placing ?? null,
       wins,
       losses,
@@ -178,11 +184,61 @@ async function cached(file, maxAgeHours, load) {
   return value;
 }
 
+/** Results can still change on the day of the event. */
+const isFinished = (tournament) => Date.now() - new Date(tournament.date).getTime() > 36 * 3_600_000;
+
+/** Who beat whom. Byes, ties and games without a result are left out. */
+export function readMatches(pairings, teamOf) {
+  return pairings.flatMap(({ player1, player2, winner }) => {
+    if (!player1 || !player2 || (winner !== player1 && winner !== player2)) return [];
+    const won = teamOf.get(winner);
+    const lost = teamOf.get(winner === player1 ? player2 : player1);
+    return won === undefined || lost === undefined ? [] : [[won, lost]];
+  });
+}
+
+/** The games of the largest tournaments, as [winner, loser] indexes of `teams`. */
+async function collectMatches({ get, tournaments, teams, cacheDir, deadline, log }) {
+  const teamsOf = tournaments.map(() => new Map());
+  teams.forEach((team, index) => teamsOf[team.tournament].set(team.user, index));
+  const largest = tournaments
+    .map((tournament, index) => ({ tournament, index }))
+    .sort((a, b) => b.tournament.players - a.tournament.players)
+    .slice(0, PAIRED_TOURNAMENTS);
+
+  let read = 0;
+  const matches = await mapPool(
+    largest,
+    async ({ tournament, index }) => {
+      const file = path.join(cacheDir, `${tournament.id}.pairings.json`);
+      let pairings = await readCache(file);
+      if (!pairings) {
+        if (Date.now() > deadline) return [];
+        try {
+          const all = await get(`/tournaments/${tournament.id}/pairings`);
+          pairings = all.map(({ player1, player2, winner }) => ({ player1, player2, winner }));
+        } catch (error) {
+          log(`  ! no games from ${tournament.name}: ${error.message}`);
+          return [];
+        }
+        if (isFinished(tournament)) await writeFile(file, JSON.stringify(pairings));
+      }
+      read += 1;
+      return readMatches(pairings, teamsOf[index]);
+    },
+    4,
+  );
+  const all = matches.flat();
+  log(`  games: ${all.length} from ${read}/${largest.length} tournaments`);
+  return all;
+}
+
 /**
  * Downloads every eligible tournament of the current regulation.
  * Standings are cached on disk: finished tournaments never change.
  */
 export async function collectTournaments({ dex, cacheDir, log = console.log }) {
+  const deadline = Date.now() + MATCHES_TIME_LIMIT_MS;
   const get = createClient({ log });
   await mkdir(cacheDir, { recursive: true });
 
@@ -219,9 +275,7 @@ export async function collectTournaments({ dex, cacheDir, log = console.log }) {
           log(`  ! skipped ${tournament.name}: ${error.message}`);
           return null;
         }
-        // Results can still change on the day of the event.
-        const finished = Date.now() - new Date(tournament.date).getTime() > 36 * 3_600_000;
-        if (finished) await writeFile(file, JSON.stringify(players));
+        if (isFinished(tournament)) await writeFile(file, JSON.stringify(players));
       }
       done += 1;
       if (done % 25 === 0 || done === eligible.length) log(`  standings: ${done}/${eligible.length}`);
@@ -254,5 +308,6 @@ export async function collectTournaments({ dex, cacheDir, log = console.log }) {
     regulation: { id: currentId, name: formats[currentId], start },
     tournaments,
     teams,
+    matches: await collectMatches({ get, tournaments, teams, cacheDir, deadline, log }),
   };
 }

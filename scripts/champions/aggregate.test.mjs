@@ -4,6 +4,7 @@ import {
   assignTiers,
   combinations,
   placingScore,
+  summarizeMatchups,
   wilsonLowerBound,
 } from "./aggregate.mjs";
 
@@ -122,5 +123,45 @@ describe("aggregate", () => {
     expect(topTeams.teams[0].sets.map(([species]) => species)).toEqual(six);
     expect(topTeams.tournaments[topTeams.teams[0].tournament].id).toBe("new");
     expect(meta.pokemon.f.teams).toEqual([0]);
+  });
+});
+
+describe("summarizeMatchups", () => {
+  const items = { stone: { megaStone: { c: "cmega" } } };
+  const team = (...species) => ({
+    sets: species.map((entry) => (entry === "cmega" ? { species: "c", item: "stone" } : { species: entry, item: null })),
+  });
+  const teams = [team("a", "x"), team("b", "x"), team("a", "b"), team("cmega"), team("c")];
+  const times = (count, match) => Array.from({ length: count }, () => match);
+  /** How often the first won against the second. */
+  const find = ({ ids, pairs }, first, second) => {
+    const pair = pairs.find(([a, b]) => ids[a] === first && ids[b] === second);
+    return pair?.slice(2);
+  };
+
+  it("counts who won, once for the two", () => {
+    const result = summarizeMatchups(teams, [...times(3, [0, 1]), ...times(2, [1, 0])], items, 5);
+    expect(find(result, "a", "b")).toEqual([3, 5]);
+    expect(result.pairs).toHaveLength(1);
+    expect(result.records[result.ids.indexOf("a")]).toEqual([3, 5]);
+  });
+
+  it("skips what both teams have", () => {
+    const result = summarizeMatchups(teams, times(5, [0, 1]), items, 5);
+    expect(result.ids).not.toContain("x");
+    // One team has both a and b: that game is about x against b.
+    const mirror = summarizeMatchups(teams, times(5, [0, 2]), items, 5);
+    expect(mirror.pairs.map(([a, b]) => [mirror.ids[a], mirror.ids[b]])).toEqual([["b", "x"]]);
+  });
+
+  it("leaves out pairs with few games", () => {
+    expect(summarizeMatchups(teams, times(4, [0, 1]), items, 5).pairs).toEqual([]);
+  });
+
+  it("counts megas apart, but not against their own kind", () => {
+    const result = summarizeMatchups(teams, times(5, [3, 0]), items, 5);
+    expect(find(result, "a", "cmega")).toEqual([0, 5]);
+    expect(find(result, "a", "c")).toEqual([0, 5]);
+    expect(summarizeMatchups(teams, times(5, [3, 4]), items, 5).pairs).toEqual([]);
   });
 });

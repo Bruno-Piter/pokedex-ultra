@@ -42,9 +42,11 @@ import {
 } from "lucide-react";
 import type { EntryKind } from "@/features/champions/state/entry-sheet";
 import type { PokemonTypeName } from "@/features/pokemon/utils/format";
+import type { ConditionId, MoveEffects } from "@/lib/data/details";
 import type { Localized } from "@/lib/i18n/language";
 
 export type Effect = {
+  id: string;
   name: Localized<string>;
   icon: LucideIcon;
   color: string;
@@ -55,6 +57,8 @@ export type Effect = {
   immune?: PokemonTypeName[];
   /** Moves, abilities and items that cause it or make it last longer. */
   sources?: [kind: EntryKind, id: string][];
+  /** What gets better, or different, while it lasts. */
+  combos?: [kind: EntryKind, id: string, what: Localized<string>][];
 };
 
 export type EffectGroup = {
@@ -82,6 +86,7 @@ export const EFFECT_GROUPS: EffectGroup[] = [
     },
     effects: [
       {
+        id: "burn",
         name: { en: "Burn", pt: "Queimadura", ja: "やけど" },
         icon: Flame,
         color: "#f4511e",
@@ -94,6 +99,7 @@ export const EFFECT_GROUPS: EffectGroup[] = [
         sources: [["move", "willowisp"], ["ability", "flamebody"], ["item", "flameorb"]],
       },
       {
+        id: "paralysis",
         name: { en: "Paralysis", pt: "Paralisia", ja: "まひ" },
         icon: ZapOff,
         color: "#e0a100",
@@ -107,6 +113,7 @@ export const EFFECT_GROUPS: EffectGroup[] = [
         sources: [["move", "thunderwave"], ["move", "nuzzle"], ["ability", "static"]],
       },
       {
+        id: "sleep",
         name: { en: "Sleep", pt: "Sono", ja: "ねむり" },
         icon: BedDouble,
         color: "#7c83f5",
@@ -123,6 +130,7 @@ export const EFFECT_GROUPS: EffectGroup[] = [
         sources: [["move", "hypnosis"], ["move", "sleeppowder"], ["move", "yawn"]],
       },
       {
+        id: "freeze",
         name: { en: "Freeze", pt: "Congelamento", ja: "こおり" },
         icon: Snowflake,
         color: "#25b4d4",
@@ -140,6 +148,7 @@ export const EFFECT_GROUPS: EffectGroup[] = [
         sources: [["move", "icebeam"], ["move", "blizzard"]],
       },
       {
+        id: "poison",
         name: { en: "Poison", pt: "Veneno", ja: "どく" },
         icon: Biohazard,
         color: "#a044d6",
@@ -152,6 +161,7 @@ export const EFFECT_GROUPS: EffectGroup[] = [
         sources: [["move", "poisonpowder"], ["ability", "poisontouch"]],
       },
       {
+        id: "bad-poison",
         name: { en: "Bad poison", pt: "Veneno grave", ja: "もうどく" },
         icon: Skull,
         color: "#8a2fc0",
@@ -175,6 +185,7 @@ export const EFFECT_GROUPS: EffectGroup[] = [
     },
     effects: [
       {
+        id: "confusion",
         name: { en: "Confusion", pt: "Confusão", ja: "こんらん" },
         icon: Orbit,
         color: "#f43f7d",
@@ -186,6 +197,7 @@ export const EFFECT_GROUPS: EffectGroup[] = [
         sources: [["move", "confuseray"], ["move", "swagger"], ["item", "lumberry"]],
       },
       {
+        id: "flinch",
         name: { en: "Flinch", pt: "Recuar", ja: "ひるみ" },
         icon: TriangleAlert,
         color: "#e8590c",
@@ -197,6 +209,7 @@ export const EFFECT_GROUPS: EffectGroup[] = [
         sources: [["move", "fakeout"], ["move", "rockslide"], ["ability", "innerfocus"]],
       },
       {
+        id: "bound",
         name: { en: "Bound", pt: "Preso", ja: "バインド" },
         icon: Link2,
         color: "#b9722d",
@@ -208,6 +221,7 @@ export const EFFECT_GROUPS: EffectGroup[] = [
         sources: [["move", "firespin"], ["move", "whirlpool"], ["item", "bindingband"]],
       },
       {
+        id: "leech-seed",
         name: move("Leech Seed", "やどりぎのタネ"),
         icon: Sprout,
         color: "#2fa84a",
@@ -220,6 +234,7 @@ export const EFFECT_GROUPS: EffectGroup[] = [
         sources: [["move", "leechseed"]],
       },
       {
+        id: "salt-cure",
         name: move("Salt Cure", "しおづけ"),
         icon: Sparkle,
         color: "#a58b50",
@@ -236,6 +251,7 @@ export const EFFECT_GROUPS: EffectGroup[] = [
         sources: [["move", "saltcure"]],
       },
       {
+        id: "taunt",
         name: move("Taunt", "ちょうはつ"),
         icon: MicVocal,
         color: "#d0384a",
@@ -247,6 +263,7 @@ export const EFFECT_GROUPS: EffectGroup[] = [
         sources: [["move", "taunt"], ["item", "mentalherb"]],
       },
       {
+        id: "encore",
         name: move("Encore", "アンコール"),
         icon: Repeat2,
         color: "#d6339c",
@@ -258,6 +275,7 @@ export const EFFECT_GROUPS: EffectGroup[] = [
         sources: [["move", "encore"], ["item", "mentalherb"]],
       },
       {
+        id: "disable",
         name: move("Disable", "かなしばり"),
         icon: Hourglass,
         color: "#6d7a8c",
@@ -269,6 +287,7 @@ export const EFFECT_GROUPS: EffectGroup[] = [
         sources: [["move", "disable"], ["item", "mentalherb"]],
       },
       {
+        id: "drowsy",
         name: { en: "Drowsy", pt: "Sonolência", ja: "ねむけ" },
         icon: Moon,
         color: "#6d4fb3",
@@ -280,6 +299,7 @@ export const EFFECT_GROUPS: EffectGroup[] = [
         sources: [["move", "yawn"]],
       },
       {
+        id: "perish-song",
         name: move("Perish Song", "ほろびのうた"),
         icon: BrainCog,
         color: "#5a4b63",
@@ -291,6 +311,7 @@ export const EFFECT_GROUPS: EffectGroup[] = [
         sources: [["move", "perishsong"]],
       },
       {
+        id: "substitute",
         name: move("Substitute", "みがわり"),
         icon: Puzzle,
         color: "#1f86f2",
@@ -313,6 +334,7 @@ export const EFFECT_GROUPS: EffectGroup[] = [
     },
     effects: [
       {
+        id: "sun",
         name: { en: "Sun", pt: "Sol", ja: "晴れ" },
         icon: Sun,
         color: "#f59e0b",
@@ -324,6 +346,7 @@ export const EFFECT_GROUPS: EffectGroup[] = [
         sources: [["ability", "drought"], ["move", "sunnyday"], ["item", "heatrock"]],
       },
       {
+        id: "rain",
         name: { en: "Rain", pt: "Chuva", ja: "雨" },
         icon: CloudRain,
         color: "#2f7ff5",
@@ -335,6 +358,7 @@ export const EFFECT_GROUPS: EffectGroup[] = [
         sources: [["ability", "drizzle"], ["move", "raindance"], ["item", "damprock"]],
       },
       {
+        id: "sandstorm",
         name: { en: "Sandstorm", pt: "Tempestade de areia", ja: "砂嵐" },
         icon: Tornado,
         color: "#b08a3e",
@@ -347,6 +371,7 @@ export const EFFECT_GROUPS: EffectGroup[] = [
         sources: [["ability", "sandstream"], ["move", "sandstorm"], ["item", "smoothrock"]],
       },
       {
+        id: "snow",
         name: { en: "Snow", pt: "Neve", ja: "雪" },
         icon: Snowflake,
         color: "#25b4d4",
@@ -363,66 +388,93 @@ export const EFFECT_GROUPS: EffectGroup[] = [
     id: "terrain",
     title: { en: "Terrain", pt: "Terreno", ja: "フィールド" },
     note: {
-      en: "Lasts 5 turns, or 8 with a Terrain Extender. It only touches Pokémon on the ground: Flying types, Levitate and Air Balloon are left out.",
-      pt: "Dura 5 turnos, ou 8 com o Terrain Extender. Só afeta Pokémon no chão: ficam de fora o tipo Voador, Levitate e Air Balloon.",
-      ja: "5ターン続き、グランドコートがあると8ターンになります。地面にいるポケモンにだけ効き、ひこうタイプ、ふゆう、ふうせんには効きません。",
+      en: "Lasts 5 turns, or 8 with a Terrain Extender, and a new one replaces it. It works for both sides, but only on Pokémon on the ground: Flying types, Levitate and Air Balloon are in the air and get nothing from it. Ice Spinner, Steel Roller and Defog end it.",
+      pt: "Dura 5 turnos, ou 8 com o Terrain Extender, e um novo toma o lugar dele. Vale para os dois lados, mas só para Pokémon no chão: o tipo Voador, Levitate e Air Balloon ficam no ar e não são afetados. Ice Spinner, Steel Roller e Defog acabam com ele.",
+      ja: "5ターン続き、グランドコートがあると8ターンになります。新しいフィールドが出ると入れ替わります。どちらの場にも効きますが、地面にいるポケモンだけです。ひこうタイプ、ふゆう、ふうせんは宙に浮いているので影響を受けません。アイススピナー、アイアンローラー、きりばらいで消えます。",
     },
     effects: [
       {
+        id: "electric-terrain",
         name: move("Electric Terrain", "エレキフィールド"),
         icon: Zap,
         color: "#e0a100",
         text: {
-          en: "Electric moves deal 30% more damage, and nobody can fall asleep.",
-          pt: "Golpes do tipo Elétrico causam 30% mais dano, e ninguém consegue adormecer.",
-          ja: "でんき技のダメージが30%増え、誰も眠りません。",
+          en: "Electric moves used by Pokémon on the ground have 1.3× the power. Nobody on the ground can fall asleep, not even with Yawn or Rest, but whoever was already asleep stays asleep.",
+          pt: "Golpes do tipo Elétrico usados por Pokémon no chão têm 1,3× o poder. Quem está no chão não adormece, nem com Yawn ou Rest, mas quem já dormia continua dormindo.",
+          ja: "地面にいるポケモンが使うでんき技の威力が1.3倍になります。地面にいるポケモンは、あくびやねむるを使っても眠りません。すでに眠っているポケモンは眠ったままです。",
         },
         sources: [
           ["ability", "electricsurge"],
           ["move", "electricterrain"],
           ["item", "terrainextender"],
         ],
+        combos: [
+          ["move", "risingvoltage", { en: "2× power if the target is on the ground", pt: "poder 2× se o alvo estiver no chão", ja: "相手が地面にいれば威力2倍" }],
+          ["move", "terrainpulse", { en: "turns Electric, with 2× power", pt: "vira do tipo Elétrico, com poder 2×", ja: "でんきタイプになり威力2倍" }],
+          ["ability", "surgesurfer", { en: "Speed 2×", pt: "Velocidade 2×", ja: "素早さ2倍" }],
+          ["item", "electricseed", { en: "Defense +1, once", pt: "Defesa +1, uma vez", ja: "1回だけ防御+1" }],
+        ],
       },
       {
+        id: "grassy-terrain",
         name: move("Grassy Terrain", "グラスフィールド"),
         icon: Flower2,
         color: "#2fa84a",
         text: {
-          en: "Grass moves deal 30% more damage, everyone heals 1/16 of their HP per turn, and Earthquake and Bulldoze deal half damage.",
-          pt: "Golpes do tipo Planta causam 30% mais dano, todos recuperam 1/16 do HP por turno, e Earthquake e Bulldoze causam metade do dano.",
-          ja: "くさ技のダメージが30%増え、全員が毎ターンHPの1/16を回復します。じしんとじならしのダメージは半分になります。",
+          en: "Grass moves used by Pokémon on the ground have 1.3× the power, and everyone on the ground heals 1/16 of their HP at the end of each turn. Earthquake and Bulldoze have half the power against them.",
+          pt: "Golpes do tipo Planta usados por Pokémon no chão têm 1,3× o poder, e todos no chão recuperam 1/16 do HP no fim de cada turno. Earthquake e Bulldoze têm metade do poder contra eles.",
+          ja: "地面にいるポケモンが使うくさ技の威力が1.3倍になり、地面にいる全員が毎ターンの終わりにHPの1/16を回復します。じしんとじならしの威力は、地面にいるポケモンに対して半分になります。",
         },
         sources: [
           ["ability", "grassysurge"],
+          ["ability", "seedsower"],
           ["move", "grassyterrain"],
           ["item", "terrainextender"],
         ],
+        combos: [
+          ["move", "grassyglide", { en: "+1 priority if the user is on the ground", pt: "prioridade +1 se o usuário estiver no chão", ja: "使用者が地面にいれば優先度+1" }],
+          ["move", "terrainpulse", { en: "turns Grass, with 2× power", pt: "vira do tipo Planta, com poder 2×", ja: "くさタイプになり威力2倍" }],
+          ["ability", "grasspelt", { en: "Defense 1.5×", pt: "Defesa 1,5×", ja: "防御1.5倍" }],
+          ["item", "grassyseed", { en: "Defense +1, once", pt: "Defesa +1, uma vez", ja: "1回だけ防御+1" }],
+        ],
       },
       {
+        id: "psychic-terrain",
         name: move("Psychic Terrain", "サイコフィールド"),
         icon: Sparkles,
         color: "#f43f7d",
         text: {
-          en: "Psychic moves deal 30% more damage, and priority moves from opponents fail.",
-          pt: "Golpes do tipo Psíquico causam 30% mais dano, e os golpes com prioridade dos oponentes falham.",
-          ja: "エスパー技のダメージが30%増え、相手の先制技が失敗します。",
+          en: "Psychic moves used by Pokémon on the ground have 1.3× the power. Priority moves from opponents, such as Fake Out and Sucker Punch, fail against whoever is on the ground.",
+          pt: "Golpes do tipo Psíquico usados por Pokémon no chão têm 1,3× o poder. Golpes com prioridade dos oponentes, como Fake Out e Sucker Punch, falham contra quem está no chão.",
+          ja: "地面にいるポケモンが使うエスパー技の威力が1.3倍になります。ねこだましやふいうちなど相手の先制技は、地面にいるポケモンには失敗します。",
         },
         sources: [
           ["ability", "psychicsurge"],
           ["move", "psychicterrain"],
           ["item", "terrainextender"],
         ],
+        combos: [
+          ["move", "expandingforce", { en: "1.5× power and hits both opponents, if the user is on the ground", pt: "poder 1,5× e atinge os dois oponentes, se o usuário estiver no chão", ja: "使用者が地面にいれば威力1.5倍で相手全員に当たる" }],
+          ["move", "terrainpulse", { en: "turns Psychic, with 2× power", pt: "vira do tipo Psíquico, com poder 2×", ja: "エスパータイプになり威力2倍" }],
+          ["item", "psychicseed", { en: "Special Defense +1, once", pt: "Defesa Especial +1, uma vez", ja: "1回だけ特防+1" }],
+        ],
       },
       {
+        id: "misty-terrain",
         name: move("Misty Terrain", "ミストフィールド"),
         icon: Waves,
         color: "#e85ccb",
         text: {
-          en: "Dragon moves deal half damage, and nobody can get a new status condition or be confused.",
-          pt: "Golpes do tipo Dragão causam metade do dano, e ninguém pode receber uma nova condição de status nem ficar confuso.",
-          ja: "ドラゴン技のダメージが半分になり、新しく状態異常やこんらんになりません。",
+          en: "Dragon moves have half the power against Pokémon on the ground, and nobody on the ground can get a new status condition or be confused. Fairy moves don't get stronger.",
+          pt: "Golpes do tipo Dragão têm metade do poder contra Pokémon no chão, e quem está no chão não recebe uma nova condição de status nem fica confuso. Golpes do tipo Fada não ficam mais fortes.",
+          ja: "地面にいるポケモンが受けるドラゴン技の威力が半分になり、地面にいるポケモンは新しく状態異常やこんらんになりません。フェアリー技は強くなりません。",
         },
         sources: [["move", "mistyterrain"], ["item", "terrainextender"]],
+        combos: [
+          ["move", "mistyexplosion", { en: "1.5× power if the user is on the ground", pt: "poder 1,5× se o usuário estiver no chão", ja: "使用者が地面にいれば威力1.5倍" }],
+          ["move", "terrainpulse", { en: "turns Fairy, with 2× power", pt: "vira do tipo Fada, com poder 2×", ja: "フェアリータイプになり威力2倍" }],
+          ["item", "mistyseed", { en: "Special Defense +1, once", pt: "Defesa Especial +1, uma vez", ja: "1回だけ特防+1" }],
+        ],
       },
     ],
   },
@@ -436,6 +488,7 @@ export const EFFECT_GROUPS: EffectGroup[] = [
     },
     effects: [
       {
+        id: "tailwind",
         name: move("Tailwind", "おいかぜ"),
         icon: Wind,
         color: "#7296f5",
@@ -447,6 +500,7 @@ export const EFFECT_GROUPS: EffectGroup[] = [
         sources: [["move", "tailwind"]],
       },
       {
+        id: "trick-room",
         name: move("Trick Room", "トリックルーム"),
         icon: ArrowUpDown,
         color: "#d6339c",
@@ -458,6 +512,7 @@ export const EFFECT_GROUPS: EffectGroup[] = [
         sources: [["move", "trickroom"]],
       },
       {
+        id: "reflect-and-light-screen",
         name: { en: "Reflect and Light Screen", pt: "Reflect e Light Screen", ja: "リフレクターとひかりのかべ" },
         icon: ShieldHalf,
         color: "#0b91a8",
@@ -469,6 +524,7 @@ export const EFFECT_GROUPS: EffectGroup[] = [
         sources: [["move", "reflect"], ["move", "lightscreen"], ["item", "lightclay"]],
       },
       {
+        id: "aurora-veil",
         name: move("Aurora Veil", "オーロラベール"),
         icon: Layers,
         color: "#25b4d4",
@@ -480,6 +536,7 @@ export const EFFECT_GROUPS: EffectGroup[] = [
         sources: [["move", "auroraveil"], ["item", "lightclay"]],
       },
       {
+        id: "safeguard",
         name: move("Safeguard", "しんぴのまもり"),
         icon: ShieldCheck,
         color: "#0c9a62",
@@ -491,6 +548,7 @@ export const EFFECT_GROUPS: EffectGroup[] = [
         sources: [["move", "safeguard"]],
       },
       {
+        id: "gravity",
         name: move("Gravity", "じゅうりょく"),
         icon: Gauge,
         color: "#8250f0",
@@ -513,6 +571,7 @@ export const EFFECT_GROUPS: EffectGroup[] = [
     },
     effects: [
       {
+        id: "stealth-rock",
         name: move("Stealth Rock", "ステルスロック"),
         icon: Mountain,
         color: "#a58b50",
@@ -524,6 +583,7 @@ export const EFFECT_GROUPS: EffectGroup[] = [
         sources: [["move", "stealthrock"], ["move", "stoneaxe"], ["move", "rapidspin"]],
       },
       {
+        id: "spikes",
         name: move("Spikes", "まきびし"),
         icon: Bone,
         color: "#b9722d",
@@ -536,6 +596,7 @@ export const EFFECT_GROUPS: EffectGroup[] = [
         sources: [["move", "spikes"], ["move", "ceaselessedge"], ["move", "defog"]],
       },
       {
+        id: "toxic-spikes",
         name: move("Toxic Spikes", "どくびし"),
         icon: Droplets,
         color: "#a044d6",
@@ -548,6 +609,7 @@ export const EFFECT_GROUPS: EffectGroup[] = [
         sources: [["move", "toxicspikes"], ["ability", "toxicdebris"], ["move", "tidyup"]],
       },
       {
+        id: "sticky-web",
         name: move("Sticky Web", "ねばねばネット"),
         icon: Shell,
         color: "#8aa80f",
@@ -571,6 +633,7 @@ export const EFFECT_GROUPS: EffectGroup[] = [
     },
     effects: [
       {
+        id: "mega-evolution",
         name: { en: "Mega Evolution", pt: "Megaevolução", ja: "メガシンカ" },
         icon: Sparkles,
         color: "#d98a00",
@@ -581,6 +644,7 @@ export const EFFECT_GROUPS: EffectGroup[] = [
         },
       },
       {
+        id: "same-type-bonus",
         name: { en: "Same-type bonus", pt: "Bônus de mesmo tipo", ja: "タイプ一致" },
         icon: TrendingUp,
         color: "#0c9a62",
@@ -591,6 +655,7 @@ export const EFFECT_GROUPS: EffectGroup[] = [
         },
       },
       {
+        id: "critical-hits",
         name: { en: "Critical hits", pt: "Acertos críticos", ja: "急所" },
         icon: Crosshair,
         color: "#d0384a",
@@ -602,6 +667,7 @@ export const EFFECT_GROUPS: EffectGroup[] = [
         sources: [["item", "scopelens"]],
       },
       {
+        id: "spread-moves",
         name: { en: "Spread moves", pt: "Golpes em área", ja: "全体技" },
         icon: Target,
         color: "#e8590c",
@@ -613,6 +679,7 @@ export const EFFECT_GROUPS: EffectGroup[] = [
         sources: [["move", "rockslide"], ["move", "wideguard"]],
       },
       {
+        id: "stat-stages",
         name: { en: "Stat stages", pt: "Estágios de atributo", ja: "能力ランク" },
         icon: ChevronsUp,
         color: "#1f86f2",
@@ -624,6 +691,7 @@ export const EFFECT_GROUPS: EffectGroup[] = [
         sources: [["move", "swordsdance"], ["ability", "intimidate"], ["item", "whiteherb"]],
       },
       {
+        id: "protect",
         name: move("Protect", "まもる"),
         icon: Shield,
         color: "#2fa84a",
@@ -637,3 +705,29 @@ export const EFFECT_GROUPS: EffectGroup[] = [
     ],
   },
 ];
+
+/** Cards of the conditions a move can cause. */
+const CONDITION_EFFECTS: Record<ConditionId, string> = {
+  brn: "burn",
+  par: "paralysis",
+  slp: "sleep",
+  frz: "freeze",
+  psn: "poison",
+  tox: "bad-poison",
+  confusion: "confusion",
+  flinch: "flinch",
+};
+
+/** The battle effects a move, item or ability causes or takes part in, with what holds for each group. */
+export function getRelatedEffects(kind: EntryKind, id: string, move?: MoveEffects) {
+  const conditions = new Set(move?.status?.map((status) => CONDITION_EFFECTS[status.id]));
+  const involves = (effect: Effect) =>
+    [...(effect.sources ?? []), ...(effect.combos ?? [])].some(
+      ([sourceKind, sourceId]) => sourceKind === kind && sourceId === id,
+    );
+  return EFFECT_GROUPS.flatMap(({ note, effects }) =>
+    effects
+      .filter((effect) => conditions.has(effect.id) || involves(effect))
+      .map((effect) => ({ effect, note })),
+  );
+}

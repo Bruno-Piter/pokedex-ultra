@@ -7,6 +7,7 @@
  * literal values are read — nothing from the repository is ever executed.
  */
 import ts from "typescript";
+import { readEffects } from "../details/effects.mjs";
 import { fetchJson, fetchText } from "./http.mjs";
 import { toId } from "./ids.mjs";
 
@@ -111,6 +112,16 @@ const itemSlug = (name) => {
   return SPRITE_ALIASES[slug] ?? slug;
 };
 
+/** The long texts, and the moves with the values of the main games. */
+export async function loadTexts() {
+  const [baseMoves, moveText, abilityText] = await Promise.all([
+    fetchJson(`${CLIENT}/moves.json`),
+    loadTable("text/moves.ts"),
+    loadTable("text/abilities.ts"),
+  ]);
+  return { baseMoves, moveText, abilityText };
+}
+
 export async function loadShowdown() {
   const [
     pokedex,
@@ -153,6 +164,7 @@ export async function loadShowdown() {
 
   const moves = {};
   for (const [id, move] of Object.entries(applyMod(baseMoves, modMoves))) {
+    const effects = readEffects(move);
     moves[id] = {
       name: move.name,
       type: toId(move.type),
@@ -164,6 +176,7 @@ export async function loadShowdown() {
       target: move.target,
       flags: MOVE_FLAGS.filter((flag) => move.flags?.[flag]),
       description: describe(moveText[id]),
+      ...(effects ? { effects } : {}),
     };
   }
 

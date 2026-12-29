@@ -73,7 +73,7 @@ export function PokemonList({ items, abilities, filters, layout }: PokemonListPr
       getLayout={layout === "cards" ? getCardGrid : getTableLayout}
       renderItem={renderItem}
       signature={filterSignature(filters)}
-      scroll={catalogScroll}
+      scroll={filters.favorites ? catalogScroll.favorites : catalogScroll.all}
     />
   );
 }

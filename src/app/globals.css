@@ -66,11 +66,42 @@
   * {
     @apply border-border outline-ring/50;
   }
+  /* Scrollable areas inside the pages; the page itself has a rail of its own
+     (components/layout/scroll-rail.tsx). */
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: color-mix(in oklab, var(--primary) 55%, transparent) transparent;
+  }
+  /* Windows draws arrows on the standard thin bar; with a mouse, this one is only the thumb. */
+  @media (pointer: fine) {
+    @supports selector(::-webkit-scrollbar) {
+      * {
+        scrollbar-width: auto;
+        scrollbar-color: auto;
+      }
+      *::-webkit-scrollbar {
+        width: 10px;
+        height: 10px;
+      }
+      *::-webkit-scrollbar-thumb {
+        border: 2px solid transparent;
+        border-radius: 99px;
+        background: color-mix(in oklab, var(--primary) 55%, transparent) padding-box;
+      }
+      *::-webkit-scrollbar-thumb:hover {
+        background: var(--primary) padding-box;
+      }
+    }
+  }
   html {
     @apply bg-background font-sans;
+    scrollbar-width: none;
     overscroll-behavior-y: none;
     -webkit-tap-highlight-color: transparent;
     scroll-padding-top: calc(4.5rem + env(safe-area-inset-top, 0px));
+  }
+  html::-webkit-scrollbar {
+    display: none;
   }
   body {
     @apply text-foreground;
@@ -137,11 +168,9 @@
       padding: 0 1.25rem;
     }
   }
-  /* The on-screen keyboard leaves no room for the dock. */
-  @media (pointer: coarse) {
-    html:has(input:not([type="checkbox"], [type="radio"], [type="range"]):focus) .app-dock {
-      transform: translateY(110%);
-    }
+  /* The on-screen keyboard leaves no room for the dock (components/layout/keyboard-watcher.tsx). */
+  html[data-keyboard] .app-dock {
+    transform: translateY(110%);
   }
 
   /* Page content clears the dock; floating buttons sit right above it. */

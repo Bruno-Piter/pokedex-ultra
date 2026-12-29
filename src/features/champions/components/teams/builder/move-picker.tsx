@@ -9,6 +9,8 @@ import { PickerSearch } from "@/features/champions/components/teams/picker-searc
 import { filterLearnset, getLearnset } from "@/features/champions/utils/learnset";
 import { MAX_MOVES } from "@/features/champions/utils/team-builder";
 import { useCategoryOptions, type CategoryFilter } from "@/features/pokemon/components/damage-class";
+import { TargetFilter } from "@/features/pokemon/components/filters/target-filter";
+import type { TargetFilter as Target } from "@/features/pokemon/utils/move-targets";
 import { defineText } from "@/lib/i18n/language";
 import { useText } from "@/lib/i18n/use-language";
 
@@ -54,8 +56,9 @@ export function MovePicker({ data, pokemon, value, onChange, open, onOpenChange 
   const categories = useCategoryOptions();
   const [search, setSearch] = useState("");
   const [category, setCategory] = useState<CategoryFilter>("all");
+  const [target, setTarget] = useState<Target>("all");
   const learnset = useMemo(() => getLearnset(data, pokemon), [data, pokemon]);
-  const visible = filterLearnset(learnset, { search, category });
+  const visible = filterLearnset(learnset, { search, category, target });
   const full = value.length >= MAX_MOVES;
 
   return (
@@ -66,6 +69,7 @@ export function MovePicker({ data, pokemon, value, onChange, open, onOpenChange 
         if (isOpen) return;
         setSearch("");
         setCategory("all");
+        setTarget("all");
       }}
       title={t.title(pokemon.name)}
       description={<span aria-live="polite">{t.count(value.length, MAX_MOVES)}</span>}
@@ -81,8 +85,8 @@ export function MovePicker({ data, pokemon, value, onChange, open, onOpenChange 
         options={categories}
         value={category}
         onChange={setCategory}
-        className="mb-3"
       />
+      <TargetFilter value={target} onChange={setTarget} className="-mx-5 mt-1.5 mb-2 px-5" />
       {visible.length === 0 ? (
         <p className="py-8 text-center text-sm text-muted-foreground">{t.empty}</p>
       ) : (

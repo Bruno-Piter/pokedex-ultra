@@ -15,6 +15,7 @@
   /* What the pages have to leave free: at each side and at the bottom. */
   --frame-x: 7px;
   --dock-h: calc(5.25rem + env(safe-area-inset-bottom, 0px));
+  --ball: 16px;
 }
 @media (width >= 64rem) {
   :root {
@@ -24,6 +25,7 @@
     --screen-r: 28px;
     --frame-x: 20px;
     --dock-h: 3.5rem;
+    --ball: 24px;
   }
 }
 
@@ -92,6 +94,54 @@
   bottom: 100%;
   border-radius: 0 0 calc(var(--screen-r) - 6px) calc(var(--screen-r) - 6px);
   box-shadow: 0 0 0 var(--screen-r) var(--rim);
+}
+
+/* --------------------------------------------------------- Scrollbar --- */
+
+/* A groove along the right side, and the Poké Ball that runs in it. */
+.scroll-rail {
+  position: absolute;
+  z-index: 1;
+  top: calc(var(--header-h, 4rem) + 4px);
+  right: max(0px, (var(--side) + var(--rim-w) - var(--ball)) / 2);
+  bottom: calc(var(--dock-h) + 4px);
+  width: var(--ball);
+  container-type: size;
+  opacity: 0;
+  transition: opacity 200ms ease;
+  background: linear-gradient(var(--rail), var(--rail)) center / 4px 100% no-repeat;
+  touch-action: none;
+}
+.scroll-rail[data-scrollable] {
+  opacity: 1;
+}
+/* It rolls as it goes down. */
+.scroll-ball {
+  display: block;
+  width: var(--ball);
+  height: var(--ball);
+  border-radius: 50%;
+  box-shadow: var(--ball-shadow, 0 1px 3px rgb(0 0 0 / 45%));
+  transform: translateY(calc(var(--progress, 0) * (100cqh - var(--ball))))
+    rotate(calc(var(--progress, 0) * 1080deg));
+}
+@media (pointer: fine) {
+  .scroll-rail[data-scrollable] {
+    cursor: grab;
+    pointer-events: auto;
+  }
+  .scroll-rail .scroll-ball {
+    transition: scale 160ms var(--ease-out-expo);
+  }
+  .scroll-rail:hover .scroll-ball {
+    scale: 1.12;
+  }
+  .scroll-rail[data-dragging] {
+    cursor: grabbing;
+  }
+  .scroll-rail[data-dragging] .scroll-ball {
+    scale: 1.2;
+  }
 }
 
 /* --------------------------------------------------------------- Top --- */
@@ -206,6 +256,11 @@
     calc(-2000px + 13.5rem) calc(env(safe-area-inset-top, 0px) + var(--step-y, 0px)) no-repeat,
     linear-gradient(#dd2a37 calc(env(safe-area-inset-top, 0px) + var(--step-y, 0px)), transparent 0);
   --shell-side: linear-gradient(90deg, #dd2a37, #b51524);
+  --rail: rgb(95 0 12 / 55%);
+  --ball-line: #2c1418;
+  --ball-top: #ff4a4f;
+  --ball-bottom: #fff;
+  --ball-lens: #fff;
   --shell-base-image: linear-gradient(#cf202e, #b31422);
   --rim: #ece7dc;
   --rim-line: #7d0b17;
@@ -274,6 +329,11 @@
       calc(env(safe-area-inset-top, 0px) + var(--band-y, 3.375rem)) / 100% 3px no-repeat,
     linear-gradient(170deg, #f7f9fe, #dbe3f2 42%, #c3cde2);
   --shell-side: linear-gradient(90deg, #eef2fa, #b7c3dc);
+  --rail: rgb(70 90 135 / 45%);
+  --ball-line: #34436a;
+  --ball-top: #e0528f;
+  --ball-bottom: #fff;
+  --ball-lens: #7fd2ff;
   --shell-base-image: linear-gradient(#c3cde2, #d9cfe2 60%, #ecc9db);
   --rim: #1a2233;
   --rim-line: #7f8cab;
@@ -360,6 +420,11 @@
     radial-gradient(9rem 1.1rem at 7.5rem calc(env(safe-area-inset-top, 0px) + 0.1rem), rgb(255 255 255 / 38%), transparent),
     linear-gradient(165deg, #ffb457, #ff7a38 45%, #f0562c);
   --shell-side: linear-gradient(90deg, #ff8d42, #e2431f);
+  --rail: rgb(92 18 22 / 55%);
+  --ball-line: #0c1430;
+  --ball-top: #ffd84d;
+  --ball-bottom: #fff3e2;
+  --ball-lens: #6fe3ff;
   --shell-base-image: linear-gradient(#f0562c, #d83420);
   --rim: #0c1430;
   --rim-line: #5c1216;
@@ -440,6 +505,12 @@
     radial-gradient(60% 160% at 15% 0%, rgb(63 227 245 / 20%), transparent),
     radial-gradient(60% 160% at 90% 0%, rgb(139 107 255 / 26%), transparent);
   --shell-side: repeating-linear-gradient(rgb(120 215 255 / 32%) 0 1px, transparent 1px 12px), #070b18;
+  --rail: rgb(63 227 245 / 32%);
+  --ball-line: #05070f;
+  --ball-top: #8b6bff;
+  --ball-bottom: #c9f6ff;
+  --ball-lens: #3fe3f5;
+  --ball-shadow: 0 0 0 1px #3fe3f5, 0 0 10px rgb(63 227 245 / 80%);
   --shell-base-image: radial-gradient(50% 120% at 50% 0, rgb(63 227 245 / 20%), transparent);
   --rim: #0b1124;
   --rim-line: #3fe3f5;

@@ -8,6 +8,8 @@ import type { ChampionsData, ChampionsPokemon } from "@/lib/data/champions";
 import { MoveRow } from "@/features/champions/components/move-row";
 import { filterLearnset, getLearnset } from "@/features/champions/utils/learnset";
 import { useCategoryOptions, type CategoryFilter } from "@/features/pokemon/components/damage-class";
+import { TargetFilter } from "@/features/pokemon/components/filters/target-filter";
+import type { TargetFilter as Target } from "@/features/pokemon/utils/move-targets";
 import { defineText } from "@/lib/i18n/language";
 import { useText } from "@/lib/i18n/use-language";
 
@@ -17,7 +19,7 @@ const TEXT = defineText({
     search: "Search moves",
     category: "Category",
     empty: "No matching moves",
-    emptyHint: "Try another search or category.",
+    emptyHint: "Try another search, category or target.",
     note: "Percentages are the share of its tournament teams using the move.",
   },
   pt: {
@@ -25,7 +27,7 @@ const TEXT = defineText({
     search: "Buscar golpes",
     category: "Categoria",
     empty: "Nenhum golpe encontrado",
-    emptyHint: "Tente outra busca ou categoria.",
+    emptyHint: "Tente outra busca, categoria ou alvo.",
     note: "As porcentagens mostram a parte dos times de torneio dele que usa o golpe.",
   },
   ja: {
@@ -33,7 +35,7 @@ const TEXT = defineText({
     search: "技を検索",
     category: "分類",
     empty: "合う技がありません",
-    emptyHint: "別の言葉か分類で試してください。",
+    emptyHint: "別の言葉、分類、対象で試してください。",
     note: "割合は、このポケモンの大会チームのうち、その技を使ったチームの比率です。",
   },
 });
@@ -44,9 +46,10 @@ export function MovesPanel({ data, pokemon }: { data: ChampionsData; pokemon: Ch
   const categories = useCategoryOptions();
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState<CategoryFilter>("all");
+  const [target, setTarget] = useState<Target>("all");
 
   const learnset = useMemo(() => getLearnset(data, pokemon), [data, pokemon]);
-  const visible = filterLearnset(learnset, { search: query, category });
+  const visible = filterLearnset(learnset, { search: query, category, target });
 
   return (
     <div className="space-y-3">
@@ -69,6 +72,7 @@ export function MovesPanel({ data, pokemon }: { data: ChampionsData; pokemon: Ch
           value={category}
           onChange={setCategory}
         />
+        <TargetFilter value={target} onChange={setTarget} className="-mx-3 px-3 sm:-mx-4 sm:px-4" />
       </div>
 
       {visible.length === 0 ? (
