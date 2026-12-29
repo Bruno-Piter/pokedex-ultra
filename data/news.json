@@ -1,5 +1,14 @@
 [
   {
+    "id": "drag-scrollbar",
+    "date": "2026-12-29",
+    "text": {
+      "en": "You can now drag the Poké Ball of the scrollbar with your finger. On a computer, it no longer slips away from the mouse.",
+      "pt": "Agora dá para arrastar a Poké Ball da barra de rolagem com o dedo. No computador, ela não escapa mais do mouse.",
+      "ja": "スクロールバーのモンスターボールを、指で動かせるようになりました。パソコンでは、マウスからずれなくなりました。"
+    }
+  },
+  {
     "id": "android-1-2",
     "date": "2026-12-29",
     "text": {

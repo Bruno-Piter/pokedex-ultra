@@ -300,7 +300,7 @@ Tocar em um golpe, item ou habilidade abre uma folha com a descrição, os efeit
 ### No dia a dia
 
 - Filtros e posição da lista preservados ao abrir um Pokémon e voltar, sem tela vazia no caminho; a lista e os favoritos guardam cada um a sua posição
-- Barra de rolagem própria, com uma Poké Ball nas cores de cada aparelho (no PC, dá para arrastar)
+- Barra de rolagem própria, com uma Poké Ball nas cores de cada aparelho (dá para arrastar com o mouse ou com o dedo)
 - Transição "morph" do sprite da lista para o detalhe (View Transitions)
 - Habilidades com descrição no hover (lista) e inline (detalhe)
 - Offline: catálogo, golpes, modo Champions, Pokémon já visitados e vozes já ouvidas funcionam sem rede

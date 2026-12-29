@@ -1,7 +1,8 @@
 "use client";
 
-import { useWindowVirtualizer } from "@tanstack/react-virtual";
+import { defaultRangeExtractor, useWindowVirtualizer, type Range } from "@tanstack/react-virtual";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { isRailDragging } from "@/components/layout/scroll-rail";
 
 export type GridLayout = { columns: number; gap: number; height: number };
 
@@ -26,6 +27,13 @@ type VirtualGridProps<T> = {
 const INTRO_ITEMS = 18;
 const INTRO_STEP_MS = 26;
 const INTRO_DURATION_MS = 1000;
+
+/**
+ * Rows to render. Those beyond the screen get ready for the next swipe; when the
+ * scrollbar is dragged nothing is near the last place, and they only cost time.
+ */
+const getRows = (range: Range) =>
+  defaultRangeExtractor(isRailDragging() ? { ...range, overscan: 0 } : range);
 
 /** Lists already seen, by their scroll memory: on the way back they show up at once. */
 const introduced = new WeakSet<ScrollMemory>();
@@ -72,6 +80,7 @@ export function VirtualGrid<T>({
     estimateSize: () => height,
     gap,
     overscan: columns > 1 ? 3 : 6,
+    rangeExtractor: getRows,
     scrollMargin: box.top,
     initialOffset: scroll.get,
   });
