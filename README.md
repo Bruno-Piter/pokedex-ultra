@@ -8,6 +8,15 @@ E tem cara de **Pokédex de verdade**: são quatro aparelhos para escolher (Kant
 
 Dados via [PokéAPI](https://pokeapi.co/), [Limitless](https://play.limitlesstcg.com), [Pokémon Champions Battle Data](https://championsbattledata.com) e [Pokémon Showdown](https://pokemonshowdown.com).
 
+## Baixar
+
+**[⬇ Baixar o app para Android](https://github.com/Bruno-Piter/pokedex-ultra/releases/latest/download/pokedex-ultra.apk)** — sempre a versão mais nova.
+
+- Precisa do **Android 11 ou mais novo**.
+- Abra o arquivo baixado. O Android vai avisar que o navegador não pode instalar apps: toque em **Configurações**, ligue **Permitir desta fonte**, volte e toque em **Instalar**. Em celulares Samsung, se o **Bloqueador automático** impedir, desligue-o durante a instalação (Configurações > Segurança e privacidade).
+- O conteúdo se atualiza sozinho. Só é preciso baixar de novo quando as novidades avisarem; instale por cima, sem desinstalar, e seus favoritos e times continuam lá.
+- **No iPhone ou no computador**, use o site: [pokedex-ultra-gamma.vercel.app](https://pokedex-ultra-gamma.vercel.app).
+
 ## Preview
 
 **Catálogo** — cards coloridos pelo tipo ou tabela de stats, com filtros por geração, tipo, golpes e ordenação por stats.
@@ -40,6 +49,8 @@ Dados via [PokéAPI](https://pokeapi.co/), [Limitless](https://play.limitlesstcg
 | **Voz** | Descrição dos 1.025 Pokémon em português, inglês e japonês: três botões na página, em qualquer idioma da interface, com legenda que acompanha a fala |
 | **Sprites** | Arte oficial ou pixel art |
 | **Favoritos** | Coração na página do Pokémon (formas e megas contam em separado) e botão no topo do catálogo para ver só eles |
+| **Backup** | Favoritos e times em um arquivo, para guardar ou levar para outro aparelho; restaurar soma ao que já existe |
+| **Novidades** | O que mudou no app, ao entrar e sempre que quiser em Configurações |
 | **Idioma** | Inglês, português do Brasil ou japonês, incluindo as descrições de golpes, itens e habilidades. Em português os nomes ficam em inglês, como nos jogos; em japonês são os oficiais do Japão, e a busca aceita katakana, hiragana e inglês |
 
 ## Modo Pokémon Champions
@@ -65,8 +76,9 @@ Tocar em um golpe, item ou habilidade abre uma folha com a descrição, os efeit
 - Offline: catálogo, golpes, modo Champions, Pokémon já visitados e vozes já ouvidas funcionam sem rede
 - Trocar de Pokédex fecha o aparelho atual e abre o novo, com o som dele
 - Tocar na lente (a bolinha azul da Kanto e a equivalente em cada aparelho) fecha a Pokédex; outro toque abre
-- Tema, idioma, sprites e som ficam em Configurações, na engrenagem
-- Favoritos e times ficam salvos no próprio aparelho, sem conta
+- Tema, idioma, sprites, som, backup e novidades ficam em Configurações, na engrenagem
+- Favoritos e times ficam salvos no próprio aparelho, sem conta, e podem ser salvos em um arquivo e restaurados em outro
+- Quando há algo novo, uma tela de novidades aparece antes do app; um toque sai dela
 - Respeita "reduzir movimento": as aberturas viram um fade
 
 ## Stack
@@ -147,6 +159,16 @@ python -m venv .voice/venv
 .voice/venv/Scripts/python scripts/voice/generate.py en ja   # só os escolhidos
 ```
 
+## Novidades
+
+- **Conteúdo:** `data/news.json`, com id, data e texto nos três idiomas, do mais novo para o mais antigo. `npm test` acusa tradução faltando, id repetido, data inválida ou ordem errada.
+- **Ao entrar** (`src/lib/launch.ts`, `src/components/launch/news-screen.tsx`): aparece antes do JavaScript, na primeira vez e quando há algo que a pessoa ainda não viu. Mostra os últimos 30 dias ou, se não houver nada, as cinco mais recentes. Só conta como vista depois do toque que sai.
+- **Em Configurações:** a lista completa.
+
+## Backup
+
+`src/features/backup/` grava os favoritos e os times em um JSON com a versão do formato. Restaurar só acrescenta: um time que mudou desde o backup entra como cópia, e um arquivo inválido não altera nada. No navegador é um download comum; no app Android, o sistema pergunta onde salvar e qual arquivo abrir, sem permissão de armazenamento (a partir da versão 1.1).
+
 ## App Android
 
 `android/` é uma casca em Java que abre o site em tela cheia, sem a barra de Wi-Fi e bateria e sem o modo escuro do celular por cima das cores. As mudanças do site chegam sem reinstalar.
@@ -155,6 +177,8 @@ python -m venv .voice/venv
 android\build.cmd                  # APK em android/app/build/outputs/apk/release
 android\build.cmd assembleDebug    # versão de teste, que abre http://localhost:3000
 ```
+
+**Para publicar uma versão nova:** aumente `versionCode` e `versionName` em `android/app/build.gradle.kts`, gere o APK, copie `app-release.apk` como `pokedex-ultra.apk` e crie uma release com ele. O nome não pode mudar: o link de download lá em cima procura por ele na release mais nova.
 
 A versão final é assinada com `android/signing/release.jks` e a senha em `android/signing/signing.properties`. Os dois ficam fora do git: guarde uma cópia, porque sem eles não dá para atualizar o app instalado.
 
@@ -176,7 +200,8 @@ src/
 │   ├── champions/         # telas do modo Champions
 │   ├── api/cron/          # pede a atualização dos dados
 │   └── styles/            # temas, aparelhos, animações e aberturas
-├── components/            # layout (header, navegação, busca), aberturas, marca, feedback e ui/
+├── components/            # layout (header, navegação, busca), aberturas e novidades, marca, feedback e ui/
+├── features/backup/       # salva e restaura favoritos e times
 ├── features/champions/    # modo Champions: telas, estado e cálculos
 ├── features/pokemon/
 │   ├── api/               # PokéAPI + definições de queries
@@ -196,6 +221,7 @@ scripts/voice/             # grava a voz
 data/champions/            # cópia dos dados do Champions que vai com o app
 data/details/              # descrições detalhadas e efeitos dos golpes
 data/i18n/                 # descrições em português e japonês, nomes em japonês
+data/news.json             # novidades do app
 data/voice/                # o que a Pokédex diz de cada Pokémon
 android/                   # app Android
 ```

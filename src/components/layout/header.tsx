@@ -3,7 +3,8 @@
 import { ArrowLeft } from "lucide-react";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, type ReactNode } from "react";
-import { DexLights, LensButton } from "@/components/brand/brand-mark";
+import { DexLights } from "@/components/brand/lens";
+import { LensButton } from "@/components/brand/lens-button";
 import { NavLink } from "@/components/layout/nav-link";
 import { NAV_ITEMS } from "@/components/layout/navigation";
 import { SettingsMenu } from "@/components/layout/settings-menu";

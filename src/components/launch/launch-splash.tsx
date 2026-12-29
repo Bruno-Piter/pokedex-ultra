@@ -1,14 +1,20 @@
 import { KantoCover } from "@/components/launch/kanto-cover";
 import { RotomCover } from "@/components/launch/rotom-cover";
 import { SinnohCover } from "@/components/launch/sinnoh-cover";
+import { NewsScreen } from "@/components/launch/news-screen";
 import { UltraCover } from "@/components/launch/ultra-cover";
+import { EveryLanguage } from "@/components/ui/every-language";
+
+const HINT = { en: "Tap to open", pt: "Toque para abrir", ja: "タップして開く" };
 
 /**
- * Opening of the installed app, drawn before JavaScript loads: a closed Pokédex
- * that waits for a tap while the app loads behind it.
+ * What comes before the app, drawn before JavaScript loads: the news not seen yet
+ * and, in the installed app, a closed Pokédex that waits for a tap while the app
+ * loads behind it.
  *
- * It is static markup: `data-launch` and `data-dex` on <html> choose what shows
- * and move it (lib/launch.ts sets them; styles/dex.css holds the animations).
+ * It is static markup: `data-news`, `data-launch` and `data-dex` on <html> choose
+ * what shows and move it (lib/launch.ts sets them; styles/news.css and
+ * styles/dex.css draw it).
  */
 export function LaunchSplash() {
   return (
@@ -18,13 +24,11 @@ export function LaunchSplash() {
         <SinnohCover />
         <RotomCover />
         <UltraCover />
-        {/* Before JavaScript only CSS can choose the language (<html lang>). */}
         <span className="dex-hint">
-          <span lang="en">Tap to open</span>
-          <span lang="pt-BR">Toque para abrir</span>
-          <span lang="ja">タップして開く</span>
+          <EveryLanguage text={HINT} />
         </span>
       </button>
+      <NewsScreen />
     </div>
   );
 }

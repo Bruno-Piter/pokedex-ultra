@@ -198,7 +198,8 @@
 
 /* ------------------------------------------------------------ Bottom --- */
 
-.app-dock {
+.app-dock,
+.news-bottom {
   padding: 0 0 max(0.5rem, env(safe-area-inset-bottom));
   background: var(--shell-base-image), var(--shell);
 }

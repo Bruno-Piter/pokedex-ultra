@@ -2,6 +2,7 @@ package app.pokedexultra;
 
 import android.annotation.SuppressLint;
 import android.app.Activity;
+import android.content.ActivityNotFoundException;
 import android.content.Intent;
 import android.graphics.Color;
 import android.graphics.Insets;
@@ -17,6 +18,8 @@ import android.view.WindowInsets;
 import android.view.WindowInsetsController;
 import android.webkit.JavascriptInterface;
 import android.webkit.RenderProcessGoneDetail;
+import android.webkit.ValueCallback;
+import android.webkit.WebChromeClient;
 import android.webkit.WebResourceError;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebSettings;
@@ -28,6 +31,10 @@ import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.window.OnBackInvokedDispatcher;
 
+import java.io.IOException;
+import java.io.OutputStream;
+import java.nio.charset.StandardCharsets;
+
 /**
  * Shows the site full screen, which browsers don't promise: no status bar, no dark mode
  * over the themes. Screens come from the site, so only changes in here need a new APK.
@@ -35,11 +42,16 @@ import android.window.OnBackInvokedDispatcher;
 public class MainActivity extends Activity {
     /** The system splash screen waits for the first page at most this long. */
     private static final long SPLASH_MS = 2500;
+    private static final int SAVE_FILE = 1;
+    private static final int PICK_FILE = 2;
 
     private WebView web;
     private LinearLayout offline;
     private boolean failed;
     private boolean drawn;
+    /** What to write once the user chooses where, and who waits for the file they pick. */
+    private String fileText;
+    private ValueCallback<Uri[]> picked;
 
     @SuppressLint("SetJavaScriptEnabled")
     @Override
@@ -60,6 +72,7 @@ public class MainActivity extends Activity {
         // The site shows the opening when it sees this (src/lib/launch.ts).
         settings.setUserAgentString(settings.getUserAgentString() + " PokedexUltraApp/" + BuildConfig.VERSION_NAME);
         web.setWebViewClient(new Client());
+        web.setWebChromeClient(new FilePicker());
         web.addJavascriptInterface(new Bridge(), "PokedexUltraApp");
 
         FrameLayout root = new FrameLayout(this);
@@ -72,6 +85,7 @@ public class MainActivity extends Activity {
         hideStatusBar();
         keepSplash(root);
 
+        if (saved != null) fileText = saved.getString("fileText");
         if (saved == null || web.restoreState(saved) == null) web.loadUrl(BuildConfig.SITE + "/");
         if (Build.VERSION.SDK_INT >= 33) {
             getOnBackInvokedDispatcher()
@@ -140,6 +154,71 @@ public class MainActivity extends Activity {
                 WindowInsetsController bars = getWindow().getInsetsController();
                 if (bars != null) bars.setSystemBarsAppearance(dark ? flag : 0, flag);
             });
+        }
+
+        /** Asks where to save a file; the page hears how it went in a "filesaved" event. */
+        @JavascriptInterface
+        public void saveFile(String name, String text) {
+            runOnUiThread(() -> {
+                if (fileText != null) return;
+                fileText = text;
+                Intent save = new Intent(Intent.ACTION_CREATE_DOCUMENT)
+                    .addCategory(Intent.CATEGORY_OPENABLE)
+                    .setType("application/json")
+                    .putExtra(Intent.EXTRA_TITLE, name);
+                if (!choose(save, SAVE_FILE)) finishSaving("failed");
+            });
+        }
+    }
+
+    /** The system's own screens for files: they need no permission to the storage. */
+    private boolean choose(Intent intent, int request) {
+        try {
+            startActivityForResult(intent, request);
+            return true;
+        } catch (ActivityNotFoundException noScreen) {
+            return false;
+        }
+    }
+
+    @Override
+    protected void onActivityResult(int request, int result, Intent data) {
+        super.onActivityResult(request, result, data);
+        Uri file = result == RESULT_OK && data != null ? data.getData() : null;
+        if (request == SAVE_FILE) {
+            finishSaving(file == null ? "cancelled" : write(file) ? "saved" : "failed");
+        } else if (request == PICK_FILE && picked != null) {
+            picked.onReceiveValue(file == null ? null : new Uri[] { file });
+            picked = null;
+        }
+    }
+
+    private boolean write(Uri file) {
+        if (fileText == null) return false;
+        try (OutputStream out = getContentResolver().openOutputStream(file, "wt")) {
+            out.write(fileText.getBytes(StandardCharsets.UTF_8));
+            return true;
+        } catch (IOException | RuntimeException refused) {
+            return false;
+        }
+    }
+
+    private void finishSaving(String result) {
+        fileText = null;
+        web.evaluateJavascript("dispatchEvent(new CustomEvent('filesaved', { detail: '" + result + "' }))", null);
+    }
+
+    private class FilePicker extends WebChromeClient {
+        /** Any type: apps that send files can change it, and the site checks what it opens. */
+        @Override
+        public boolean onShowFileChooser(WebView view, ValueCallback<Uri[]> callback, FileChooserParams params) {
+            if (picked != null) picked.onReceiveValue(null);
+            Intent open = new Intent(Intent.ACTION_OPEN_DOCUMENT)
+                .addCategory(Intent.CATEGORY_OPENABLE)
+                .setType("*/*");
+            boolean opened = choose(open, PICK_FILE);
+            picked = opened ? callback : null;
+            return opened;
         }
     }
 
@@ -237,6 +316,8 @@ public class MainActivity extends Activity {
     protected void onSaveInstanceState(Bundle state) {
         super.onSaveInstanceState(state);
         web.saveState(state);
+        // Android may end the app while the user chooses the folder.
+        state.putString("fileText", fileText);
     }
 
     @Override

@@ -1,0 +1,173 @@
+[
+  {
+    "id": "whats-new",
+    "date": "2026-12-29",
+    "text": {
+      "en": "This screen shows what's new. To read it again, go to Settings and choose What's new.",
+      "pt": "Esta tela mostra as novidades. Para reler, vá em Configurações e toque em Novidades.",
+      "ja": "この画面で更新情報をお知らせします。設定の「更新情報」からいつでも読み返せます。"
+    }
+  },
+  {
+    "id": "backup",
+    "date": "2026-12-29",
+    "text": {
+      "en": "Save your favorites and teams to a file, in Settings, and restore them on any phone or computer. The Android app needs its new version for this.",
+      "pt": "Salve seus favoritos e times em um arquivo, nas Configurações, e restaure em qualquer celular ou computador. No app Android, é preciso instalar a versão nova.",
+      "ja": "設定から、お気に入りとチームをファイルに保存し、ほかのスマホやパソコンで復元できます。Androidアプリでは新しいバージョンが必要です。"
+    }
+  },
+  {
+    "id": "android-download",
+    "date": "2026-12-29",
+    "text": {
+      "en": "Anyone can now download the Android app, from the project's page on GitHub.",
+      "pt": "Agora qualquer pessoa pode baixar o app Android, na página do projeto no GitHub.",
+      "ja": "Androidアプリを、GitHubのプロジェクトページからどなたでもダウンロードできるようになりました。"
+    }
+  },
+  {
+    "id": "counters",
+    "date": "2026-12-29",
+    "text": {
+      "en": "Each Pokémon in Champions now shows its best counters, and why they work.",
+      "pt": "Cada Pokémon do Champions agora mostra os melhores counters e por que eles funcionam.",
+      "ja": "チャンピオンズの各ポケモンのページで、有利なポケモンとその理由がわかります。"
+    }
+  },
+  {
+    "id": "details",
+    "date": "2026-12-29",
+    "text": {
+      "en": "Moves, abilities and items now explain exactly what they do, with numbers. Tap one to see it.",
+      "pt": "Golpes, habilidades e itens agora explicam exatamente o que fazem, com números. É só tocar em um deles.",
+      "ja": "技、特性、持ち物の効果を、数値つきでくわしく確認できます。タップすると表示されます。"
+    }
+  },
+  {
+    "id": "move-targets",
+    "date": "2026-12-29",
+    "text": {
+      "en": "Find moves by who they hit: one target, all opponents, everyone, the user and allies, or the field.",
+      "pt": "Encontre golpes por quem eles atingem: um alvo, todos os oponentes, todos, o usuário e aliados ou o campo.",
+      "ja": "技を対象で探せます。1匹、相手全員、味方も含む全員、自分と味方、場から選べます。"
+    }
+  },
+  {
+    "id": "poke-ball-scrollbar",
+    "date": "2026-12-29",
+    "text": {
+      "en": "The scrollbar is now a Poké Ball in the colors of your Pokédex. On a computer, you can drag it.",
+      "pt": "A barra de rolagem agora é uma Poké Ball nas cores da sua Pokédex. No computador, dá para arrastar.",
+      "ja": "スクロールバーが、図鑑の色に合わせたモンスターボールになりました。パソコンではドラッグできます。"
+    }
+  },
+  {
+    "id": "keeps-your-place",
+    "date": "2026-12-29",
+    "text": {
+      "en": "Leaving your favorites takes you back to where you were in the list. The bottom menu also stays after a search.",
+      "pt": "Ao sair dos favoritos, a lista volta para onde você estava. E o menu de baixo não some mais depois de uma busca.",
+      "ja": "お気に入りを閉じると、一覧の元の位置に戻ります。検索したあとに下のメニューが消えることもなくなりました。"
+    }
+  },
+  {
+    "id": "japanese",
+    "date": "2026-12-29",
+    "text": {
+      "en": "The app is now in Japanese too, with the official names of Pokémon, moves, abilities and items.",
+      "pt": "O app agora também está em japonês, com os nomes oficiais de Pokémon, golpes, habilidades e itens.",
+      "ja": "アプリが日本語に対応しました。ポケモン、技、特性、持ち物は公式の名前で表示されます。"
+    }
+  },
+  {
+    "id": "three-voices",
+    "date": "2026-12-29",
+    "text": {
+      "en": "Hear each Pokémon's entry in Portuguese, English or Japanese, whatever the language of the app.",
+      "pt": "Ouça a descrição de cada Pokémon em português, inglês ou japonês, seja qual for o idioma do app.",
+      "ja": "アプリの言語に関係なく、図鑑の説明をポルトガル語、英語、日本語で聞けます。"
+    }
+  },
+  {
+    "id": "smoother-pages",
+    "date": "2026-12-29",
+    "text": {
+      "en": "Opening a Pokémon and going back is smoother, without flashes.",
+      "pt": "Abrir um Pokémon e voltar ficou mais suave, sem piscar.",
+      "ja": "ポケモンのページを開くときや戻るときの動きが、ちらつかず、なめらかになりました。"
+    }
+  },
+  {
+    "id": "portuguese",
+    "date": "2026-12-28",
+    "text": {
+      "en": "The app is now in Brazilian Portuguese too. Choose the language in Settings.",
+      "pt": "O app agora também está em português. Escolha o idioma nas Configurações.",
+      "ja": "アプリがブラジルのポルトガル語に対応しました。言語は設定で選べます。"
+    }
+  },
+  {
+    "id": "favorites",
+    "date": "2026-12-28",
+    "text": {
+      "en": "Save your favorite Pokémon with the heart on their page. A button at the top of the list shows only them.",
+      "pt": "Salve seus Pokémon favoritos com o coração na página de cada um. Um botão no topo da lista mostra só eles.",
+      "ja": "ポケモンのページのハートで、お気に入りに追加できます。一覧の上のボタンで、お気に入りだけを表示できます。"
+    }
+  },
+  {
+    "id": "team-builder",
+    "date": "2026-12-28",
+    "text": {
+      "en": "Build your own Champions teams, with the item, moves, ability, nature and stat points of each Pokémon.",
+      "pt": "Monte seus próprios times do Champions, com item, golpes, habilidade, natureza e stat points de cada Pokémon.",
+      "ja": "チャンピオンズの自分のチームを作れます。持ち物、技、特性、性格、能力ポイントを決められます。"
+    }
+  },
+  {
+    "id": "closing-lens",
+    "date": "2026-12-28",
+    "text": {
+      "en": "Tap the lens at the top to close your Pokédex. Another tap opens it.",
+      "pt": "Toque na lente, no topo, para fechar a Pokédex. Outro toque abre.",
+      "ja": "上のレンズをタップすると、図鑑が閉じます。もう一度タップすると開きます。"
+    }
+  },
+  {
+    "id": "android-app",
+    "date": "2026-12-27",
+    "text": {
+      "en": "There is now an Android app, in full screen.",
+      "pt": "Agora existe um app para Android, em tela cheia.",
+      "ja": "全画面で使えるAndroidアプリができました。"
+    }
+  },
+  {
+    "id": "four-pokedexes",
+    "date": "2026-12-27",
+    "text": {
+      "en": "Choose between four Pokédexes: Kanto, Sinnoh, Rotom and Ultra. Each has its own colors, opening and sound.",
+      "pt": "Escolha entre quatro Pokédex: Kanto, Sinnoh, Rotom e Ultra. Cada uma tem suas cores, sua abertura e seu som.",
+      "ja": "Kanto、Sinnoh、Rotom、Ultraの4つの図鑑から選べます。色も、開き方も、音もそれぞれ違います。"
+    }
+  },
+  {
+    "id": "talking-pokedex",
+    "date": "2026-12-27",
+    "text": {
+      "en": "Your Pokédex now talks: hear the entry of all 1,025 Pokémon.",
+      "pt": "Sua Pokédex agora fala: ouça a descrição dos 1.025 Pokémon.",
+      "ja": "図鑑がしゃべるようになりました。1025種類すべてのポケモンの説明を聞けます。"
+    }
+  },
+  {
+    "id": "champions",
+    "date": "2026-12-27",
+    "text": {
+      "en": "New Pokémon Champions mode: tier list, builds, teams and what tournaments use the most.",
+      "pt": "Novo modo Pokémon Champions: tier list, builds, times e o que mais se usa nos torneios.",
+      "ja": "ポケモンチャンピオンズのモードが加わりました。ティア表、型、チーム、大会でよく使われるものがわかります。"
+    }
+  }
+]

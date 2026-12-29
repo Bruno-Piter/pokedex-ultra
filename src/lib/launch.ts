@@ -1,4 +1,5 @@
 import { DEFAULT_LANGUAGE, LANGUAGE_KEY, LANGUAGES } from "@/lib/i18n/language";
+import { countRecentNews, ENTRY_NEWS, NEWS_DAYS } from "@/lib/news";
 import { DEFAULT_THEME, THEMES } from "@/lib/theme";
 
 /** Length of a Pokédex opening; same as --film in app/styles/dex.css. */
@@ -22,7 +23,11 @@ declare global {
     /** Set by the script below, before the app starts. */
     pokedexLaunch: LaunchApi;
     /** Only in the Android app (MainActivity.java). */
-    PokedexUltraApp?: { setDarkButtons: (dark: boolean) => void };
+    PokedexUltraApp?: {
+      setDarkButtons: (dark: boolean) => void;
+      /** Asks where to save, then sends a "filesaved" event. Missing in version 1.0. */
+      saveFile?: (name: string, text: string) => void;
+    };
   }
 }
 
@@ -35,16 +40,17 @@ type BootOptions = {
   languageKey: string;
   /** `lang` attribute of each language other than the one pages are built in. */
   translations: Record<string, string>;
+  news: { key: string; items: { id: string; date: string }[]; days: number };
 };
 
 /**
- * Runs in <head>, before anything is drawn: applies the saved theme and language
- * and, in the installed app, shows the closed Pokédex. It answers to a tap even if
- * the rest of the app is still loading.
+ * Runs in <head>, before anything is drawn: applies the saved theme and language,
+ * shows the news not seen yet and, in the installed app, the closed Pokédex. It
+ * answers to a tap even if the rest of the app is still loading.
  *
  * It reaches the page as text, so it can't use anything outside its own body.
  */
-function boot(options: BootOptions) {
+function boot(options: BootOptions, countRecent: typeof countRecentNews) {
   const root = document.documentElement;
   const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const openingMs = reduced ? 260 : options.openingMs;
@@ -54,6 +60,8 @@ function boot(options: BootOptions) {
   let started = false;
   let muted = false;
   let translation: string | undefined;
+  let seen: string[] = [];
+  let hasNews = false;
   try {
     const saved = localStorage.getItem("theme");
     if (saved && saved in options.themes) theme = saved;
@@ -62,8 +70,11 @@ function boot(options: BootOptions) {
     translation = options.translations[localStorage.getItem(options.languageKey) ?? ""];
     started = sessionStorage.getItem("launched") !== null;
     sessionStorage.setItem("launched", "1");
+    seen = (localStorage.getItem(options.news.key) ?? "").split(" ");
+    hasNews = options.news.items.some(({ id }) => !seen.includes(id));
   } catch {
-    // Storage is blocked: default theme, and the opening plays on every load.
+    // Storage is blocked: default theme, the opening plays on every load, and no
+    // news, which would come back every time.
   }
 
   root.dataset.theme = theme;
@@ -104,9 +115,79 @@ function boot(options: BootOptions) {
     }, openingMs);
   };
 
+  // Enter and Space open it too.
+  const focus = () =>
+    document.querySelector<HTMLElement>(".dex")?.focus({ preventScroll: true });
+
+  let leftNewsAt = -Infinity;
+  let backGesture: { onclose: (() => void) | null; destroy: () => void } | undefined;
+
+  const showNews = () => {
+    const { items, days } = options.news;
+    const count = countRecent(
+      items.map(({ date }) => date),
+      new Date(),
+      days,
+    );
+    const style = document.createElement("style");
+    style.textContent = `.news li:nth-child(n+${count + 1}){display:none}`;
+    document.head.append(style);
+    root.dataset.news = "open";
+    // Browsers on Android: going back leaves the news, not the site.
+    const { CloseWatcher } = window as Window & {
+      CloseWatcher?: new () => NonNullable<typeof backGesture>;
+    };
+    if (!CloseWatcher) return;
+    backGesture = new CloseWatcher();
+    backGesture.onclose = leaveNews;
+  };
+
+  const leaveNews = () => {
+    if (root.dataset.news !== "open") return;
+    leftNewsAt = performance.now();
+    root.dataset.news = "leaving";
+    document.querySelector(".news")?.removeAttribute("role");
+    backGesture?.destroy();
+    try {
+      const ids = options.news.items.map(({ id }) => id);
+      localStorage.setItem(options.news.key, [...new Set([...seen, ...ids])].join(" ").trim());
+    } catch {
+      // It will show again.
+    }
+    focus();
+    setTimeout(() => delete root.dataset.news, 300);
+  };
+
+  // The tap that leaves the news opens nothing else: neither does a second one right
+  // after it, even if a busy page only gets to it later.
+  window.addEventListener(
+    "click",
+    (event) => {
+      if (event.timeStamp - leftNewsAt > 400) return;
+      event.stopPropagation();
+      event.preventDefault();
+    },
+    true,
+  );
+
   document.addEventListener("click", (event) => {
-    if (event.target instanceof Element && event.target.closest(".dex")) open();
+    if (!(event.target instanceof Element)) return;
+    if (event.target.closest(".news")) leaveNews();
+    else if (event.target.closest(".dex")) open();
   });
+
+  // The app behind the news doesn't hear the keys; the list still scrolls with them.
+  window.addEventListener(
+    "keydown",
+    (event) => {
+      if (!root.dataset.news) return;
+      event.stopPropagation();
+      if (event.key !== "Escape" && event.key !== "Enter") return;
+      event.preventDefault();
+      leaveNews();
+    },
+    true,
+  );
 
   const close = (dex: string, onClosed: () => void) => {
     if (root.dataset.launch) return;
@@ -117,10 +198,6 @@ function boot(options: BootOptions) {
       onClosed();
     }, closingMs);
   };
-
-  // Enter and Space open it too.
-  const focus = () =>
-    document.querySelector<HTMLElement>(".dex")?.focus({ preventScroll: true });
 
   window.pokedexLaunch = {
     close: () => close(root.dataset.theme ?? theme, focus),
@@ -135,10 +212,17 @@ function boot(options: BootOptions) {
     matchMedia("(display-mode: standalone), (display-mode: fullscreen)").matches ||
     (navigator as Navigator & { standalone?: boolean }).standalone === true ||
     navigator.userAgent.includes(options.appAgent);
-  if (!installed || started) return;
+  if (hasNews) showNews();
+  // After the news it always comes, even if the page was loaded again before the tap.
+  if (installed && (hasNews || !started)) showClosed(theme);
 
-  showClosed(theme);
-  document.addEventListener("DOMContentLoaded", focus);
+  document.addEventListener("DOMContentLoaded", () => {
+    const news = root.dataset.news === "open" && document.querySelector(".news");
+    if (!news) return focus();
+    // Only while it shows: the back button of the Android app looks for any dialog.
+    news.setAttribute("role", "dialog");
+    news.querySelector<HTMLElement>(".news-list")?.focus({ preventScroll: true });
+  });
 }
 
 const BOOT_OPTIONS: BootOptions = {
@@ -155,6 +239,11 @@ const BOOT_OPTIONS: BootOptions = {
       .filter(([language]) => language !== DEFAULT_LANGUAGE)
       .map(([language, { tag }]) => [language, tag]),
   ),
+  news: {
+    key: "news-seen",
+    items: ENTRY_NEWS.map(({ id, date }) => ({ id, date })),
+    days: NEWS_DAYS,
+  },
 };
 
-export const LAUNCH_SCRIPT = `(${boot})(${JSON.stringify(BOOT_OPTIONS)})`;
+export const LAUNCH_SCRIPT = `(${boot})(${JSON.stringify(BOOT_OPTIONS)},${countRecentNews})`;

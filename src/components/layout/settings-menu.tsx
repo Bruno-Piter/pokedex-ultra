@@ -1,16 +1,20 @@
 "use client";
 
 import { Popover } from "@base-ui/react/popover";
-import { Check, Settings, Volume2, VolumeX } from "lucide-react";
+import { Check, ChevronRight, Settings, Sparkles, Volume2, VolumeX } from "lucide-react";
 import { useState, type ReactNode } from "react";
 import { DexIcon } from "@/components/brand/dex-icon";
+import { NEWS_TITLE, NewsList } from "@/components/launch/news-list";
 import { Segmented, type SegmentedOption } from "@/components/ui/segmented";
+import { Sheet } from "@/components/ui/sheet";
+import { BackupSettings } from "@/features/backup/backup-settings";
 import { useCloseOnBack } from "@/hooks/use-close-on-back";
 import { useMounted } from "@/hooks/use-mounted";
 import { useSound, type SoundMode } from "@/hooks/use-sound";
 import { useThemeSwitch } from "@/hooks/use-theme-switch";
 import { defineText, LANGUAGES, type Language } from "@/lib/i18n/language";
 import { useLanguage, useText } from "@/lib/i18n/use-language";
+import { NEWS } from "@/lib/news";
 import { THEMES, type Theme } from "@/lib/theme";
 import { cn } from "@/lib/utils";
 import { useArtworkMode, type ArtworkMode } from "@/providers/artwork-provider";
@@ -29,6 +33,8 @@ const TEXT = defineText({
     openingSound: "Opening sound",
     soundOn: "Opening sound on",
     soundOff: "Opening sound off",
+    backup: "Backup",
+    backupNote: "Favorites and teams",
   },
   pt: {
     title: "Configurações",
@@ -43,6 +49,8 @@ const TEXT = defineText({
     openingSound: "Som de abertura",
     soundOn: "Som de abertura ligado",
     soundOff: "Som de abertura desligado",
+    backup: "Backup",
+    backupNote: "Favoritos e times",
   },
   ja: {
     title: "設定",
@@ -57,6 +65,8 @@ const TEXT = defineText({
     openingSound: "起動音",
     soundOn: "起動音オン",
     soundOff: "起動音オフ",
+    backup: "バックアップ",
+    backupNote: "お気に入りとチーム",
   },
 });
 
@@ -112,7 +122,9 @@ function GroupTitle({ children, note }: { children: ReactNode; note?: string }) 
 
 export function SettingsMenu() {
   const t = useText(TEXT);
+  const newsTitle = useText(NEWS_TITLE);
   const [open, setOpen] = useState(false);
+  const [showsNews, setShowsNews] = useState(false);
   const mounted = useMounted();
   const { theme, switchTheme } = useThemeSwitch();
   const { mode, setMode } = useArtworkMode();
@@ -131,71 +143,96 @@ export function SettingsMenu() {
   useCloseOnBack(open, () => setOpen(false));
 
   return (
-    <Popover.Root open={open} onOpenChange={setOpen}>
-      <Popover.Trigger
-        className="flex size-10 items-center justify-center rounded-xl text-muted-foreground transition-colors outline-none hover:bg-muted hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring data-[popup-open]:bg-muted data-[popup-open]:text-foreground"
-        aria-label={t.title}
-        title={t.title}
-      >
-        <Settings className="size-5" />
-      </Popover.Trigger>
-      <Popover.Portal>
-        <Popover.Positioner sideOffset={8} align="end" className="z-[110] outline-none">
-          <Popover.Popup className="max-h-[var(--available-height)] w-[min(21rem,calc(100vw-1.5rem))] origin-[var(--transform-origin)] overflow-y-auto overscroll-contain rounded-3xl border border-border bg-popover p-4 text-popover-foreground shadow-2xl outline-none transition-[transform,opacity] duration-200 ease-[var(--ease-out-expo)] data-[ending-style]:scale-95 data-[ending-style]:opacity-0 data-[starting-style]:scale-95 data-[starting-style]:opacity-0">
-            <Popover.Title className="sr-only">{t.title}</Popover.Title>
-            <div role="radiogroup" aria-label={t.theme}>
-              <GroupTitle note={t.themeNote}>Pokédex</GroupTitle>
-              <div className="mt-2.5 grid grid-cols-4 gap-2">
-                {THEMES.map((option) => (
-                  <ThemeOption
-                    key={option.id}
-                    theme={option}
-                    active={mounted && theme === option.id}
-                    onSelect={() => {
-                      setOpen(false);
-                      switchTheme(option.id);
-                    }}
+    <>
+      <Popover.Root open={open} onOpenChange={setOpen}>
+        <Popover.Trigger
+          className="flex size-10 items-center justify-center rounded-xl text-muted-foreground transition-colors outline-none hover:bg-muted hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring data-[popup-open]:bg-muted data-[popup-open]:text-foreground"
+          aria-label={t.title}
+          title={t.title}
+        >
+          <Settings className="size-5" />
+        </Popover.Trigger>
+        <Popover.Portal>
+          <Popover.Positioner sideOffset={8} align="end" className="z-[110] outline-none">
+            <Popover.Popup className="max-h-[var(--available-height)] w-[min(21rem,calc(100vw-1.5rem))] origin-[var(--transform-origin)] overflow-y-auto overscroll-contain rounded-3xl border border-border bg-popover p-4 text-popover-foreground shadow-2xl outline-none transition-[transform,opacity] duration-200 ease-[var(--ease-out-expo)] data-[ending-style]:scale-95 data-[ending-style]:opacity-0 data-[starting-style]:scale-95 data-[starting-style]:opacity-0">
+              <Popover.Title className="sr-only">{t.title}</Popover.Title>
+              <div role="radiogroup" aria-label={t.theme}>
+                <GroupTitle note={t.themeNote}>Pokédex</GroupTitle>
+                <div className="mt-2.5 grid grid-cols-4 gap-2">
+                  {THEMES.map((option) => (
+                    <ThemeOption
+                      key={option.id}
+                      theme={option}
+                      active={mounted && theme === option.id}
+                      onSelect={() => {
+                        setOpen(false);
+                        switchTheme(option.id);
+                      }}
+                    />
+                  ))}
+                </div>
+              </div>
+
+              <div className="mt-4">
+                <GroupTitle>{t.language}</GroupTitle>
+                <Segmented
+                  label={t.language}
+                  options={LANGUAGE_OPTIONS}
+                  value={language}
+                  onChange={setLanguage}
+                  className="mt-2.5"
+                />
+              </div>
+
+              <div className="mt-4 grid grid-cols-[1fr_6.5rem] gap-3">
+                <div>
+                  <GroupTitle>{t.sprites}</GroupTitle>
+                  <Segmented
+                    label={t.spriteStyle}
+                    options={artworkOptions}
+                    value={mounted ? mode : "official"}
+                    onChange={setMode}
+                    className="mt-2.5"
                   />
-                ))}
+                </div>
+                <div>
+                  <GroupTitle>{t.sound}</GroupTitle>
+                  <Segmented
+                    label={t.openingSound}
+                    options={soundOptions}
+                    value={sound}
+                    onChange={setSound}
+                    className="mt-2.5"
+                  />
+                </div>
               </div>
-            </div>
 
-            <div className="mt-4">
-              <GroupTitle>{t.language}</GroupTitle>
-              <Segmented
-                label={t.language}
-                options={LANGUAGE_OPTIONS}
-                value={language}
-                onChange={setLanguage}
-                className="mt-2.5"
-              />
-            </div>
+              <div className="mt-4">
+                <GroupTitle note={t.backupNote}>{t.backup}</GroupTitle>
+                <div className="mt-2.5">
+                  <BackupSettings />
+                </div>
+              </div>
 
-            <div className="mt-4 grid grid-cols-[1fr_6.5rem] gap-3">
-              <div>
-                <GroupTitle>{t.sprites}</GroupTitle>
-                <Segmented
-                  label={t.spriteStyle}
-                  options={artworkOptions}
-                  value={mounted ? mode : "official"}
-                  onChange={setMode}
-                  className="mt-2.5"
-                />
-              </div>
-              <div>
-                <GroupTitle>{t.sound}</GroupTitle>
-                <Segmented
-                  label={t.openingSound}
-                  options={soundOptions}
-                  value={sound}
-                  onChange={setSound}
-                  className="mt-2.5"
-                />
-              </div>
-            </div>
-          </Popover.Popup>
-        </Popover.Positioner>
-      </Popover.Portal>
-    </Popover.Root>
+              <button
+                type="button"
+                onClick={() => {
+                  setOpen(false);
+                  setShowsNews(true);
+                }}
+                className="mt-4 flex h-11 w-full items-center gap-2.5 rounded-xl bg-accent px-3.5 font-heading text-sm font-bold text-accent-foreground outline-none focus-visible:ring-3 focus-visible:ring-ring active:scale-[0.98]"
+              >
+                <Sparkles className="size-4" />
+                {newsTitle}
+                <ChevronRight className="ml-auto size-4" />
+              </button>
+            </Popover.Popup>
+          </Popover.Positioner>
+        </Popover.Portal>
+      </Popover.Root>
+      <Sheet open={showsNews} onOpenChange={setShowsNews} title={newsTitle}>
+        <NewsList items={NEWS} />
+      </Sheet>
+    </>
   );
 }

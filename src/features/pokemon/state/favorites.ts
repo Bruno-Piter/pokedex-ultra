@@ -15,7 +15,7 @@ export function parseFavorites(raw: string | null): Favorites {
   return new Set();
 }
 
-const favorites = createStoredValue<Favorites>("favorites", parseFavorites, (ids) =>
+export const favorites = createStoredValue<Favorites>("favorites", parseFavorites, (ids) =>
   JSON.stringify([...ids]),
 );
 
