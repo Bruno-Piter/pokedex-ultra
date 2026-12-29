@@ -1,5 +1,14 @@
 [
   {
+    "id": "android-1-2",
+    "date": "2026-12-29",
+    "text": {
+      "en": "Long names in Champions now fit on small phones. The new version of the Android app removes the gray bar from the edge of the screen.",
+      "pt": "Os nomes compridos do Champions agora cabem inteiros em celulares menores. A versão nova do app Android tira a barra cinza que aparecia no canto da tela.",
+      "ja": "チャンピオンズの長い名前が、小さいスマホでも途中で切れずに表示されます。Androidアプリの新しいバージョンでは、画面の端に出ていた灰色のバーがなくなりました。"
+    }
+  },
+  {
     "id": "whats-new",
     "date": "2026-12-29",
     "text": {

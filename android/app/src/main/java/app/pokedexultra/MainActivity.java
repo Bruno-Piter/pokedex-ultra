@@ -62,6 +62,8 @@ public class MainActivity extends Activity {
         web = new WebView(this);
         web.setBackgroundColor(getColor(R.color.background));
         web.setOverScrollMode(View.OVER_SCROLL_NEVER);
+        // The site has its own: without this, Android draws a gray one over it.
+        web.setVerticalScrollBarEnabled(false);
         WebSettings settings = web.getSettings();
         settings.setJavaScriptEnabled(true);
         settings.setDomStorageEnabled(true);

@@ -19,6 +19,9 @@ type PokemonTileProps = {
   className?: string;
 };
 
+/** Breaks in the middle on a phone, at the size of the other names. */
+const LONG_WORD = /\S{11}/;
+
 /** Small colored tile linking to a Pokémon, for grids of many. */
 export function PokemonTile({ pokemon, caption, corner, tab, className }: PokemonTileProps) {
   return (
@@ -41,7 +44,12 @@ export function PokemonTile({ pokemon, caption, corner, tab, className }: Pokemo
           className="drop-shadow-[0_5px_6px_rgb(0_0_0/0.35)]"
         />
       </span>
-      <span className="mt-1 line-clamp-2 flex min-h-[1.65rem] w-full items-center justify-center text-[11px] leading-[1.15] font-bold text-balance wrap-anywhere">
+      <span
+        className={cn(
+          "mt-1 -mx-0.5 line-clamp-2 flex min-h-[1.65rem] items-center justify-center self-stretch text-[11px] leading-[1.15] font-bold tracking-tight text-balance wrap-anywhere",
+          LONG_WORD.test(pokemon.name) && "max-sm:text-[10px]",
+        )}
+      >
         {pokemon.name}
       </span>
       {caption ? (
