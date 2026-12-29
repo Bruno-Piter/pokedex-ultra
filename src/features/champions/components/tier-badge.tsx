@@ -13,6 +13,10 @@ const TEXT = defineText({
     up: (points) => `Subiu ${points} pontos nesta temporada`,
     down: (points) => `Caiu ${points} pontos nesta temporada`,
   },
+  ja: {
+    up: (points) => `今シーズン${points}ポイント上昇`,
+    down: (points) => `今シーズン${points}ポイント下降`,
+  },
 });
 
 const SIZES = {

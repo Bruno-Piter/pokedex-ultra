@@ -34,6 +34,17 @@ const TEXT = defineText({
     mostUsed: "Mais usadas",
     name: "Nome",
   },
+  ja: {
+    page: {
+      tabTitle: "チャンピオンズの特性",
+      heading: "ポケモンチャンピオンズの特性",
+      noun: "個の特性",
+      search: "特性を検索",
+      empty: "特性が見つかりません",
+    },
+    mostUsed: "使用率",
+    name: "名前",
+  },
 });
 
 const SHOWN_USERS = 3;

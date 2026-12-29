@@ -3,7 +3,7 @@
 import type { UseQueryResult } from "@tanstack/react-query";
 import { motion } from "framer-motion";
 import { Quote } from "lucide-react";
-import { useGameText, usePortugueseEntry } from "@/features/pokemon/hooks/use-game-text";
+import { useGameText, useOwnEntry } from "@/features/pokemon/hooks/use-game-text";
 import type { AbilityInfo } from "@/lib/data/catalog";
 import { ErrorState } from "@/components/feedback/error-state";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -113,6 +113,73 @@ const TEXT = defineText({
     profileError: "Não foi possível carregar o perfil",
     defenses: "Defesa por tipo",
     defensesHint: (name) => `Quanto cada tipo afeta ${name}.`,
+  },
+  ja: {
+    genderless: "性別不明",
+    gender: "性別の比率",
+    catchRate: "捕まえやすさ",
+    withBall: (chance) => `モンスターボールで約${chance}%`,
+    friendship: "はじめのなつき度",
+    eggGroups: "タマゴグループ",
+    eggGroupNames: {
+      monster: "怪獣",
+      water1: "水中1",
+      water2: "水中2",
+      water3: "水中3",
+      bug: "虫",
+      flying: "飛行",
+      ground: "陸上",
+      fairy: "妖精",
+      plant: "植物",
+      humanshape: "人型",
+      mineral: "鉱物",
+      indeterminate: "不定形",
+      ditto: "メタモン",
+      dragon: "ドラゴン",
+      "no-eggs": "タマゴ未発見",
+    },
+    steps: (steps) => `約${steps}歩でかえる`,
+    growthRate: "育つ早さ",
+    origin: "初登場",
+    unknownHabitat: "生息地は不明",
+    names: {
+      slow: "遅い",
+      medium: "ふつう",
+      fast: "早い",
+      "medium-slow": "やや遅い",
+      "slow-then-very-fast": "最初は遅く、後でとても早い",
+      "fast-then-very-slow": "最初は早く、後でとても遅い",
+      cave: "洞窟",
+      forest: "森",
+      grassland: "草原",
+      mountain: "山",
+      rare: "珍しい",
+      "rough-terrain": "荒れ地",
+      sea: "海",
+      urban: "町",
+      "waters-edge": "水辺",
+      black: "黒",
+      blue: "青",
+      brown: "茶",
+      gray: "灰色",
+      green: "緑",
+      pink: "ピンク",
+      purple: "紫",
+      red: "赤",
+      white: "白",
+      yellow: "黄",
+    },
+    entry: "図鑑の説明",
+    noEntry: "説明はありません。",
+    entryError: "説明を読み込めませんでした",
+    abilities: "特性",
+    hidden: "隠れ特性",
+    noDescription: "説明はありません。",
+    loading: "読み込み中…",
+    profile: "プロフィール",
+    profileError: "プロフィールを読み込めませんでした",
+    defenses: "タイプ相性",
+    defensesHint: (name) => `各タイプの技が${name}にどれだけ効くか。`,
   },
 });
 
@@ -241,15 +308,15 @@ type OverviewPanelProps = {
 export function OverviewPanel({ summary, species, abilities }: OverviewPanelProps) {
   const t = useText(TEXT);
   const translate = useGameText();
-  const portuguese = usePortugueseEntry(summary.speciesId);
+  const own = useOwnEntry(summary.speciesId);
   return (
     <div className="space-y-4">
       <PanelSection title={t.entry}>
-        {portuguese || species.data ? (
+        {own || species.data ? (
           <div className="flex gap-3">
             <Quote className="mt-1 size-5 shrink-0 fill-primary/25 text-primary" />
             <p className="text-base leading-relaxed text-pretty">
-              {portuguese?.text ?? species.data?.flavorText ?? t.noEntry}
+              {own?.text ?? species.data?.flavorText ?? t.noEntry}
             </p>
           </div>
         ) : species.isError ? (

@@ -1,5 +1,5 @@
 import type { EvolutionDetail } from "@/features/pokemon/types";
-import { titleCase } from "@/features/pokemon/utils/format";
+import { getRegionName, titleCase } from "@/features/pokemon/utils/format";
 import { TYPE_NAMES } from "@/features/pokemon/utils/type-names";
 import { getFormat } from "@/lib/i18n/format";
 import { defineText, type Language } from "@/lib/i18n/language";
@@ -12,6 +12,8 @@ export type EvolutionLabels = {
   move?: (slug: string) => string;
   /** Pokémon/species slug → display name. */
   pokemon?: (slug: string) => string;
+  /** Items and places by slug, in languages that have their own names for them. */
+  names?: Record<string, string | undefined>;
 };
 
 const ITEM_NAMES: Record<string, string> = {
@@ -38,6 +40,7 @@ const TEXT = defineText({
       other: "Special condition",
     } as Record<string, string>,
     times: { day: "Daytime" } as Record<string, string>,
+    styles: { agile: "Agile", strong: "Strong" },
     level: "Lv.",
     levelUp: "Level up",
     use: (name: string) => `Use ${name}`,
@@ -89,6 +92,7 @@ const TEXT = defineText({
       dusk: "Ao entardecer",
       "full-moon": "Na lua cheia",
     },
+    styles: { agile: "Agile", strong: "Strong" },
     level: "Nv.",
     levelUp: "Subir de nível",
     use: (name) => `Usar ${name}`,
@@ -121,11 +125,59 @@ const TEXT = defineText({
     unionCircle: "Em um Union Circle",
     inRegion: (region) => `Em ${region}`,
   },
+  ja: {
+    triggers: {
+      shed: "手持ちに空きがある状態でレベルアップ",
+      spin: "アメざいくを持たせて回る",
+      "tower-of-darkness": "悪の塔で修行する",
+      "tower-of-waters": "水の塔で修行する",
+      "three-critical-hits": "1回の戦闘で急所に3回当てる",
+      "take-damage": "HPを減らして石のアーチをくぐる",
+      "recoil-damage": "反動のダメージを受ける",
+      "three-defeated-bisharp": "群れを率いるキリキザンを3匹倒す",
+      "gimmighoul-coins": "コレクレーのコインを999枚集める",
+      other: "特別な条件",
+    },
+    times: {
+      day: "昼",
+      night: "夜",
+      dusk: "夕方",
+      "full-moon": "満月の夜",
+    },
+    styles: { agile: "早業", strong: "力業" },
+    level: "Lv.",
+    levelUp: "レベルアップ",
+    use: (name) => `${name}を使う`,
+    anItem: "道具",
+    aMove: "技",
+    trade: "通信交換",
+    tradeFor: (pokemon) => `${pokemon}と通信交換`,
+    useInStyle: (move, style) => `${move}を${style}で使う`,
+    styleMove: (style) => `${style}の技`,
+    takeRecoil: (damage) => `反動のダメージを${damage}以上受ける`,
+    loseHp: (damage) => `HPを${damage}以上減らして石のアーチをくぐる`,
+    holding: (item) => `${item}を持たせる`,
+    withItem: (item) => `${item}を持っている`,
+    knows: (move) => `${move}を覚えている`,
+    knowsType: (type) => `${type}タイプの技を覚えている`,
+    friendship: "よくなついている",
+    affection: "とても仲良し",
+    beauty: "美しさが高い",
+    female: "メス",
+    male: "オス",
+    specialRock: "特別な岩の近く",
+    at: (place) => `場所：${place}`,
+    raining: "雨のとき",
+    inParty: (pokemon) => `手持ちに${pokemon}がいる`,
+    typeInParty: (type) => `手持ちに${type}タイプがいる`,
+    attack: "攻撃",
+    defense: "防御",
+    upsideDown: "本体を逆さに持つ",
+    walk: (steps) => `${steps}歩一緒に歩く`,
+    unionCircle: "ユニオンサークル中",
+    inRegion: (region) => `地方：${region}`,
+  },
 });
-
-function itemName(slug: string): string {
-  return ITEM_NAMES[slug] ?? titleCase(slug);
-}
 
 /** One evolution method as a compact label, e.g. "Level up · High Friendship · Night". */
 export function formatEvolutionDetail(
@@ -137,6 +189,7 @@ export function formatEvolutionDetail(
   const move = (slug: string) => labels.move?.(slug) ?? titleCase(slug);
   const pokemon = (slug: string) => labels.pokemon?.(slug) ?? titleCase(slug);
   const type = (slug: string) => TYPE_NAMES[language][slug] ?? titleCase(slug);
+  const name = (slug: string) => labels.names?.[slug] ?? ITEM_NAMES[slug] ?? titleCase(slug);
   const trigger = detail.trigger?.name ?? "level-up";
   const parts: string[] = [];
 
@@ -145,7 +198,7 @@ export function formatEvolutionDetail(
       parts.push(detail.min_level ? `${t.level} ${detail.min_level}` : t.levelUp);
       break;
     case "use-item":
-      parts.push(t.use(detail.item ? itemName(detail.item.name) : t.anItem));
+      parts.push(t.use(detail.item ? name(detail.item.name) : t.anItem));
       break;
     case "trade":
       parts.push(
@@ -153,15 +206,13 @@ export function formatEvolutionDetail(
       );
       break;
     case "use-move": {
-      const name = detail.used_move ? move(detail.used_move.name) : t.aMove;
-      parts.push(
-        detail.min_move_count ? `${t.use(name)} ${detail.min_move_count}×` : t.use(name),
-      );
+      const used = t.use(detail.used_move ? move(detail.used_move.name) : t.aMove);
+      parts.push(detail.min_move_count ? `${used} ${detail.min_move_count}×` : used);
       break;
     }
     case "agile-style-move":
     case "strong-style-move": {
-      const style = trigger === "agile-style-move" ? "Agile" : "Strong";
+      const style = t.styles[trigger === "agile-style-move" ? "agile" : "strong"];
       const slug = detail.used_move?.name ?? detail.known_move?.name;
       const count = detail.min_move_count ? ` ${detail.min_move_count}×` : "";
       parts.push(slug ? `${t.useInStyle(move(slug), style)}${count}` : t.styleMove(style));
@@ -182,8 +233,8 @@ export function formatEvolutionDetail(
   }
 
   if (trigger !== "level-up" && detail.min_level) parts.push(`${t.level} ${detail.min_level}+`);
-  if (detail.held_item) parts.push(t.holding(itemName(detail.held_item.name)));
-  if (detail.item && trigger !== "use-item") parts.push(t.withItem(itemName(detail.item.name)));
+  if (detail.held_item) parts.push(t.holding(name(detail.held_item.name)));
+  if (detail.item && trigger !== "use-item") parts.push(t.withItem(name(detail.item.name)));
   if (detail.known_move && !trigger.endsWith("style-move")) {
     parts.push(t.knows(move(detail.known_move.name)));
   }
@@ -197,7 +248,7 @@ export function formatEvolutionDetail(
   if (detail.gender === 1) parts.push(t.female);
   if (detail.gender === 2) parts.push(t.male);
   if (detail.near_special_rock) parts.push(t.specialRock);
-  else if (detail.location) parts.push(t.at(titleCase(detail.location.name)));
+  else if (detail.location) parts.push(t.at(name(detail.location.name)));
   if (detail.needs_overworld_rain) parts.push(t.raining);
   if (detail.party_species) parts.push(t.inParty(pokemon(detail.party_species.name)));
   if (detail.party_type) parts.push(t.typeInParty(type(detail.party_type.name)));
@@ -207,7 +258,7 @@ export function formatEvolutionDetail(
   if (detail.turn_upside_down) parts.push(t.upsideDown);
   if (detail.min_steps) parts.push(t.walk(getFormat(language).number(detail.min_steps)));
   if (detail.needs_multiplayer) parts.push(t.unionCircle);
-  if (detail.region) parts.push(t.inRegion(titleCase(detail.region.name)));
+  if (detail.region) parts.push(t.inRegion(getRegionName(titleCase(detail.region.name), language)));
 
   return parts.join(" · ");
 }

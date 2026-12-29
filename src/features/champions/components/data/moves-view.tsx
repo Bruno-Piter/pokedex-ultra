@@ -38,6 +38,19 @@ const TEXT = defineText({
     power: "Poder",
     name: "Nome",
   },
+  ja: {
+    page: {
+      tabTitle: "チャンピオンズの技",
+      heading: "ポケモンチャンピオンズの技",
+      noun: "個の技",
+      search: "技を検索",
+      empty: "技が見つかりません",
+    },
+    category: "分類",
+    mostUsed: "使用率",
+    power: "威力",
+    name: "名前",
+  },
 });
 
 export function MovesView() {

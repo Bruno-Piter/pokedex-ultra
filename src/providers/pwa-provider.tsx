@@ -19,7 +19,7 @@ function useWarmDataCache() {
       }
       import("@/lib/data/champions")
         .then(async ({ fetchChampions, fetchChampionsTeams }) =>
-          fetchChampionsTeams(await fetchChampions()),
+          fetchChampionsTeams(await fetchChampions(Promise.resolve(undefined))),
         )
         .catch(() => {});
     };

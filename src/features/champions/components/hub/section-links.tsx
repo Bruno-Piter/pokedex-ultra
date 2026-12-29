@@ -11,17 +11,49 @@ const SECTIONS: {
   icon: ComponentType<{ className?: string }>;
   color: string;
 }[] = [
-  { href: "/champions/pokemon", label: { en: "Pokémon", pt: "Pokémon" }, icon: PokeballIcon, color: "#f0384f" },
-  { href: "/champions/tier-list", label: { en: "Tier List", pt: "Tier List" }, icon: Medal, color: "#d98a00" },
-  { href: "/champions/teams", label: { en: "Teams", pt: "Times" }, icon: UsersRound, color: "#1f86f2" },
-  { href: "/champions/moves", label: { en: "Moves", pt: "Golpes" }, icon: Swords, color: "#e8590c" },
-  { href: "/champions/items", label: { en: "Items", pt: "Itens" }, icon: Backpack, color: "#0c9a62" },
-  { href: "/champions/abilities", label: { en: "Abilities", pt: "Habilidades" }, icon: Sparkles, color: "#8250f0" },
-  { href: "/champions/effects", label: { en: "Effects", pt: "Efeitos" }, icon: CloudLightning, color: "#0b91a8" },
-  { href: "/champions/types", label: { en: "Types", pt: "Tipos" }, icon: Shapes, color: "#d6339c" },
+  { href: "/champions/pokemon", label: {
+    en: "Pokémon",
+    pt: "Pokémon",
+    ja: "ポケモン",
+  }, icon: PokeballIcon, color: "#f0384f" },
+  { href: "/champions/tier-list", label: {
+    en: "Tier List",
+    pt: "Tier List",
+    ja: "ティア表",
+  }, icon: Medal, color: "#d98a00" },
+  { href: "/champions/teams", label: {
+    en: "Teams",
+    pt: "Times",
+    ja: "チーム",
+  }, icon: UsersRound, color: "#1f86f2" },
+  { href: "/champions/moves", label: {
+    en: "Moves",
+    pt: "Golpes",
+    ja: "技",
+  }, icon: Swords, color: "#e8590c" },
+  { href: "/champions/items", label: {
+    en: "Items",
+    pt: "Itens",
+    ja: "持ち物",
+  }, icon: Backpack, color: "#0c9a62" },
+  { href: "/champions/abilities", label: {
+    en: "Abilities",
+    pt: "Habilidades",
+    ja: "特性",
+  }, icon: Sparkles, color: "#8250f0" },
+  { href: "/champions/effects", label: {
+    en: "Effects",
+    pt: "Efeitos",
+    ja: "効果",
+  }, icon: CloudLightning, color: "#0b91a8" },
+  { href: "/champions/types", label: {
+    en: "Types",
+    pt: "Tipos",
+    ja: "タイプ",
+  }, icon: Shapes, color: "#d6339c" },
 ];
 
-const NAV_LABEL = { en: "Champions sections", pt: "Seções do Champions" };
+const NAV_LABEL = { en: "Champions sections", pt: "Seções do Champions", ja: "チャンピオンズのメニュー" };
 
 /** Shortcuts to every Champions screen. */
 export function SectionLinks() {

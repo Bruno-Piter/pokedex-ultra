@@ -51,7 +51,7 @@ export function filterMoves(
 
 export function getItemKind(item: ChampionsItem): Exclude<ItemKind, "all"> {
   if (item.megaStone) return "megaStones";
-  return item.name.endsWith(" Berry") ? "berries" : "held";
+  return item.id.endsWith("berry") ? "berries" : "held";
 }
 
 export function filterItems(

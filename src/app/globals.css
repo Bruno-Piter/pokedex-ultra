@@ -21,12 +21,17 @@
   }
 }
 
+/* The app's fonts have no Japanese: each device uses its own. */
+:root {
+  --font-japanese: "Hiragino Sans", "Noto Sans JP", "Noto Sans CJK JP", "Yu Gothic UI", Meiryo;
+}
+
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-geist-sans), var(--font-japanese), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-geist-mono), ui-monospace, monospace;
-  --font-heading: var(--font-archivo), var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-heading: var(--font-archivo), var(--font-geist-sans), var(--font-japanese), ui-sans-serif, system-ui, sans-serif;
   --color-ring: var(--ring);
   --color-input: var(--input);
   --color-border: var(--border);
@@ -74,6 +79,11 @@
   /* Archivo is a width-variable font: headings use the wide cut. */
   .font-heading {
     font-stretch: 116%;
+  }
+  /* Japanese has no spaces: break lines between phrases, not inside a word. */
+  html:lang(ja) {
+    word-break: auto-phrase;
+    overflow-wrap: break-word;
   }
   /* Pages are built in English: they stay hidden until the saved language is in
      place (lib/launch.ts, components/layout/language-sync.tsx), but not for long

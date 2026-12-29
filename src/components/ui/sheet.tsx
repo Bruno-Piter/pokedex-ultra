@@ -13,6 +13,7 @@ import { cn } from "@/lib/utils";
 const TEXT = defineText({
   en: { close: "Close" },
   pt: { close: "Fechar" },
+  ja: { close: "閉じる" },
 });
 
 /** Closes the sheet it is rendered in. */

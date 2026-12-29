@@ -29,6 +29,14 @@ const TEXT = defineText({
     empty: "Nenhum golpe encontrado.",
     done: "Pronto",
   },
+  ja: {
+    title: (name) => `${name}の技`,
+    count: (count, max) => `${max}個中${count}個を選択`,
+    search: "技かタイプで検索",
+    category: "分類",
+    empty: "合う技がありません。",
+    done: "完了",
+  },
 });
 
 type MovePickerProps = {

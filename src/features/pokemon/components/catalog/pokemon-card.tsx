@@ -18,11 +18,13 @@ import { cn } from "@/lib/utils";
 const TEXT = defineText({
   en: { average: "Avg" },
   pt: { average: "Média" },
+  ja: { average: "平均" },
 });
 
 export const SPECIAL_LABELS = defineText({
   en: { legendary: "Legendary", mythical: "Mythical" },
   pt: { legendary: "Lendário", mythical: "Mítico" },
+  ja: { legendary: "伝説", mythical: "幻" },
 });
 
 /** Glow around the card while its page is loading. */

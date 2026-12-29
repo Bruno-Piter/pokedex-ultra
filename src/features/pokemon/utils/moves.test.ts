@@ -128,7 +128,7 @@ describe("version groups", () => {
 
   it("merges DLC into the base game and sorts games newest first", () => {
     expect(getVersionGroupFamily("the-indigo-disk")).toBe("scarlet-violet");
-    const games = getGameOptions(learnset, index);
+    const games = getGameOptions(learnset, index, "en");
     expect(games.map((game) => game.id)).toEqual([
       "champions",
       "scarlet-violet",
@@ -139,7 +139,7 @@ describe("version groups", () => {
   });
 
   it("defaults to the newest game with a level-up learnset (not Champions)", () => {
-    expect(pickDefaultGame(getGameOptions(learnset, index))?.id).toBe("scarlet-violet");
+    expect(pickDefaultGame(getGameOptions(learnset, index, "en"))?.id).toBe("scarlet-violet");
   });
 });
 
@@ -147,6 +147,7 @@ describe("collectLearnedMoves", () => {
   const sv = getGameOptions(
     [learn("tackle", ["scarlet-violet", "level-up", 1])],
     index,
+    "en",
   )[0];
 
   it("keeps a move in every section it belongs to", () => {

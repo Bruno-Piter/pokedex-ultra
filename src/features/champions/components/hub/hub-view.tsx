@@ -63,6 +63,25 @@ const TEXT = defineText({
     bestDuos: "Melhores duplas",
     loading: "Carregando",
   },
+  ja: {
+    allTeams: "すべてのチーム",
+    winningTeams: "優勝チーム",
+    ofTeams: (share) => `${share}のチームが採用`,
+    tierList: "ティア表",
+    bestWinRates: "勝率トップ",
+    win: "勝率",
+    mostUsed: "使用率トップ",
+    allPokemon: "すべてのポケモン",
+    rising: "上昇中",
+    risingNote: "シーズン後半に伸びた使用率のポイント。",
+    popularItems: "人気の持ち物",
+    allItems: "すべての持ち物",
+    allMegas: "すべてのメガシンカ",
+    topMegas: "人気のメガシンカ",
+    allDuos: "すべてのコンビ",
+    bestDuos: "ベストコンビ",
+    loading: "読み込み中",
+  },
 });
 
 function Panel({ title, action, children }: { title: string; action?: ReactNode; children: ReactNode }) {

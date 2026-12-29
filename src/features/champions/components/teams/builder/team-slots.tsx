@@ -9,6 +9,7 @@ import { cn } from "@/lib/utils";
 const TEXT = defineText({
   en: { team: "Pokémon of the team", add: "Add a Pokémon" },
   pt: { team: "Pokémon do time", add: "Adicionar um Pokémon" },
+  ja: { team: "チームのポケモン", add: "ポケモンを追加" },
 });
 
 type TeamSlotsProps = {

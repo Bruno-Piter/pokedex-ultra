@@ -32,6 +32,14 @@ const TEXT = defineText({
     immune: "Imune a",
     note: "Dano sofrido de cada tipo de ataque. Habilidades (como Levitate) não entram na conta.",
   },
+  ja: {
+    weak: "弱点",
+    noWeak: "弱点はありません。",
+    resists: "いまひとつ",
+    noResist: "いまひとつのタイプはありません。",
+    immune: "効果なし",
+    note: "攻撃を受けるときのダメージの倍率です。ふゆうなどの特性は含みません。",
+  },
 });
 
 function DefenseChip({ entry, index }: { entry: TypeDefenseEntry; index: number }) {

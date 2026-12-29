@@ -36,6 +36,23 @@ export const MOVE_TARGET_LABELS = defineText<Record<string, string>>({
     randomNormal: "Oponente aleatório",
     scripted: "Último que atacou",
   },
+  ja: {
+    normal: "1匹",
+    any: "好きな1匹",
+    adjacentFoe: "相手1匹",
+    allAdjacentFoes: "相手2匹",
+    allAdjacent: "自分以外の全員",
+    adjacentAlly: "味方",
+    adjacentAllyOrSelf: "自分か味方",
+    self: "自分",
+    allies: "自分と味方",
+    allySide: "味方の場",
+    allyTeam: "味方全員",
+    foeSide: "相手の場",
+    all: "全体の場",
+    randomNormal: "相手1匹（ランダム）",
+    scripted: "最後に攻撃した相手",
+  },
 });
 
 /** Move traits that abilities and items care about. */
@@ -65,5 +82,18 @@ export const MOVE_FLAG_LABELS = defineText<Record<string, string>>({
     dance: "Golpe de dança",
     powder: "Golpe de pó",
     heal: "Golpe de cura",
+  },
+  ja: {
+    contact: "接触技",
+    sound: "音技",
+    punch: "パンチ技",
+    bite: "かみつき技",
+    slicing: "切る技",
+    bullet: "弾の技",
+    pulse: "波動技",
+    wind: "風技",
+    dance: "踊り技",
+    powder: "粉の技",
+    heal: "回復技",
   },
 });

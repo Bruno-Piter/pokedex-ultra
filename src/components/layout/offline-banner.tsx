@@ -10,6 +10,7 @@ import { useText } from "@/lib/i18n/use-language";
 const TEXT = defineText({
   en: { online: "Back online", offline: "You're offline · showing saved data" },
   pt: { online: "Conexão de volta", offline: "Sem conexão · mostrando dados salvos" },
+  ja: { online: "オンラインに戻りました", offline: "オフライン · 保存したデータを表示中" },
 });
 
 /** Small pill shown while offline, and briefly when the connection returns. */

@@ -4,7 +4,7 @@ Pokédex web focada em **profundidade de dados** e **ferramentas de análise** �
 
 Tem também um **modo Pokémon Champions**: tier list, builds, times e tudo o que mais se usa nos torneios da temporada atual, com um montador para criar os seus times.
 
-E tem cara de **Pokédex de verdade**: são quatro aparelhos para escolher (Kanto, Sinnoh, Rotom e Ultra). O app começa fechado, abre com um toque, animação e som, e uma voz lê a descrição do Pokémon em português. A interface está em **inglês** (padrão) ou **português do Brasil**.
+E tem cara de **Pokédex de verdade**: são quatro aparelhos para escolher (Kanto, Sinnoh, Rotom e Ultra). O app começa fechado, abre com um toque, animação e som, e uma voz lê a descrição do Pokémon em português, inglês ou japonês. A interface está em **inglês** (padrão), **português do Brasil** ou **japonês**.
 
 Dados via [PokéAPI](https://pokeapi.co/), [Limitless](https://play.limitlesstcg.com), [Pokémon Champions Battle Data](https://championsbattledata.com) e [Pokémon Showdown](https://pokemonshowdown.com).
 
@@ -37,10 +37,10 @@ Dados via [PokéAPI](https://pokeapi.co/), [Limitless](https://play.limitlesstcg
 | **Moves** | Por jogo (DLCs incluídos), busca, filtro por categoria, TM/HM/TR corretos, valores da época e efeito ao tocar |
 | **Evolução** | Condições atuais legíveis, evoluções regionais (Alolan Raichu…) e Megas/Gigantamax/formas |
 | **Pokédex** | Quatro aparelhos (Kanto, Sinnoh, Rotom e Ultra) com abertura, som, moldura e cores próprias |
-| **Voz** | Descrição em português dos 1.025 Pokémon, com legenda que acompanha a fala |
+| **Voz** | Descrição dos 1.025 Pokémon em português, inglês e japonês: três botões na página, em qualquer idioma da interface, com legenda que acompanha a fala |
 | **Sprites** | Arte oficial ou pixel art |
 | **Favoritos** | Coração na página do Pokémon (formas e megas contam em separado) e botão no topo do catálogo para ver só eles |
-| **Idioma** | Inglês ou português do Brasil, incluindo as descrições de golpes, itens e habilidades; os nomes ficam em inglês, como nos jogos |
+| **Idioma** | Inglês, português do Brasil ou japonês, incluindo as descrições de golpes, itens e habilidades. Em português os nomes ficam em inglês, como nos jogos; em japonês são os oficiais do Japão, e a busca aceita katakana, hiragana e inglês |
 
 ## Modo Pokémon Champions
 
@@ -58,7 +58,7 @@ Tocar em um golpe, item ou habilidade abre uma folha com a descrição e quem ma
 
 ## Funcionalidades em destaque
 
-- Filtros e posição da lista preservados ao abrir um Pokémon e voltar
+- Filtros e posição da lista preservados ao abrir um Pokémon e voltar, sem tela vazia no caminho
 - Transição "morph" do sprite da lista para o detalhe (View Transitions)
 - Habilidades com descrição no hover (lista) e inline (detalhe)
 - Offline: catálogo, golpes, modo Champions, Pokémon já visitados e vozes já ouvidas funcionam sem rede
@@ -102,7 +102,7 @@ npm run sounds        # regera os sons de abertura (precisa do ffmpeg)
 
 A PokéAPI é consultada **no build**, não no navegador, para tudo o que é estático:
 
-- `scripts/build-data.mjs` gera `public/data/catalog.json` (Pokémon, formas, nomes oficiais, stats, habilidades com descrição, golpes aprendíveis), `moves.json` (todos os golpes, TM/HM/TR por jogo, valores antigos), `pt.json` (descrições em português) e `manifest.json` (hash de versão).
+- `scripts/build-data.mjs` gera `public/data/catalog.json` (Pokémon, formas, nomes oficiais, stats, habilidades com descrição, golpes aprendíveis), `moves.json` (todos os golpes, TM/HM/TR por jogo, valores antigos), `pt.json` e `ja.json` (descrições traduzidas e, em japonês, os nomes), `voice-pt.json`, `voice-en.json` e `voice-ja.json` (o que a voz diz) e `manifest.json` (hash de versão).
 - O resultado fica em `.next/cache/pokedex-data` por 7 dias — a Vercel preserva essa pasta, então os builds seguintes não chamam a PokéAPI.
 - O cliente baixa os arquivos com `?v=<hash>`; o Service Worker guarda cache-first e só baixa de novo quando os dados mudam.
 - No detalhe, só learnset, species e cadeia evolutiva vêm da PokéAPI (uma requisição cada, em paralelo, com timeout e retry).
@@ -118,8 +118,9 @@ A PokéAPI é consultada **no build**, não no navegador, para tudo o que é est
 ## Idiomas
 
 - As páginas são geradas em inglês e trocam de idioma no navegador. A escolha fica no aparelho e funciona offline.
-- **Textos da interface:** cada componente guarda os seus com `defineText({ en, pt })`, e o TypeScript acusa a tradução que faltar. Números e datas passam por `src/lib/i18n/format.ts`.
-- **Descrições de golpes, itens e habilidades:** `data/i18n/pt.json` liga o texto em inglês ao português. Um texto novo que ainda não esteja lá aparece em inglês, e `npm test` lista os do Champions que faltam.
+- **Textos da interface:** cada componente guarda os seus com `defineText({ en, pt, ja })`, e o TypeScript acusa a tradução que faltar. Números e datas passam por `src/lib/i18n/format.ts`.
+- **Descrições de golpes, itens e habilidades:** `data/i18n/pt.json` e `data/i18n/ja.json` ligam o texto em inglês à tradução. Um texto novo que ainda não esteja lá aparece em inglês, e `npm test` lista os do Champions que faltam.
+- **Nomes em japonês:** `data/i18n/ja-names.json`, gerado por `node scripts/i18n/ja-names.mjs` com as tabelas da PokéAPI. Rode de novo quando chegarem Pokémon ou golpes novos; o que ainda não tem nome oficial aparece em inglês.
 
 ## As Pokédex
 
@@ -130,15 +131,16 @@ A PokéAPI é consultada **no build**, não no navegador, para tudo o que é est
 
 ### Voz
 
-- **Textos:** `data/voice/entries.json`, originais, escritos para este projeto. `say` é o nome escrito do jeito que se fala.
-- **Áudio:** `scripts/voice/generate.py` usa o [Kokoro](https://huggingface.co/hexgrad/Kokoro-82M) (Apache-2.0) para gerar um MP3 por espécie. Eles ficam no branch `voice`, que não gera deploy. O app acrescenta o efeito de aparelho ao tocar.
+- **Textos:** `data/voice/pt.json`, `en.json` e `ja.json`, originais, escritos para este projeto. `say` é o nome escrito do jeito que se fala; `read` é o texto inteiro escrito assim, quando a voz erra a leitura.
+- **Áudio:** `scripts/voice/generate.py` usa o [Kokoro](https://huggingface.co/hexgrad/Kokoro-82M) (Apache-2.0) para gerar um MP3 por espécie em cada idioma. Eles ficam no branch `voice`, que não gera deploy, nas pastas `rotom` (português), `rotom-en` e `rotom-ja`. O app acrescenta o efeito de aparelho ao tocar.
 - **Para corrigir um nome ou um texto:** mude a linha no JSON, rode o script (ele só regrava o que mudou) e envie o MP3 para o branch `voice`.
 
 ```bash
 python -m venv .voice/venv
-.voice/venv/Scripts/pip install kokoro-onnx praat-parselmouth
+.voice/venv/Scripts/pip install kokoro-onnx praat-parselmouth misaki fugashi jaconv mojimoji pyopenjtalk-plus unidic-lite
 # em .voice/models: kokoro-v1.0.onnx e voices-v1.0.bin, das releases do kokoro-onnx
-.voice/venv/Scripts/python scripts/voice/generate.py   # MP3s em .voice/out/rotom
+.voice/venv/Scripts/python scripts/voice/generate.py         # os três idiomas, em .voice/out
+.voice/venv/Scripts/python scripts/voice/generate.py en ja   # só os escolhidos
 ```
 
 ## App Android
@@ -184,9 +186,10 @@ src/
 scripts/build-data.mjs     # gera os dados estáticos
 scripts/champions/         # gera e atualiza os dados do Pokémon Champions
 scripts/sounds/            # sintetiza os sons de abertura
+scripts/i18n/              # busca os nomes em japonês
 scripts/voice/             # grava a voz
 data/champions/            # cópia dos dados do Champions que vai com o app
-data/i18n/                 # descrições em português
+data/i18n/                 # descrições em português e japonês, nomes em japonês
 data/voice/                # o que a Pokédex diz de cada Pokémon
 android/                   # app Android
 ```

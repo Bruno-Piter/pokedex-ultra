@@ -4,8 +4,7 @@ import { ItemSprite } from "@/features/champions/components/item-sprite";
 import { MoveChip } from "@/features/champions/components/move-chip";
 import { PokemonAvatar } from "@/features/champions/components/pokemon-tile";
 import { openEntry } from "@/features/champions/state/entry-sheet";
-import { getNature } from "@/features/champions/utils/stats";
-import { describeNature } from "@/features/champions/utils/stats-labels";
+import { describeNature, getNatureName } from "@/features/champions/utils/stats-labels";
 import { defineText } from "@/lib/i18n/language";
 import { useFormat, useLanguage } from "@/lib/i18n/use-language";
 
@@ -25,6 +24,14 @@ const TEXT = defineText({
     ofTeams: "dos times dele",
     teams: (count) => `${count} times`,
     with: "Com",
+  },
+  ja: {
+    about: (name) => `${name}について`,
+    noItem: "持ち物なし",
+    winRate: "勝率",
+    ofTeams: "のチームが採用",
+    teams: (count) => `${count}チーム`,
+    with: "相方",
   },
 });
 
@@ -68,7 +75,7 @@ export function BuildCard({ build, data }: { build: Build; data: ChampionsData }
             ) : null}
             {nature ? (
               <span className="whitespace-nowrap">
-                {getNature(nature.id).name}
+                {getNatureName(nature.id, language)}
                 {natureEffect ? ` (${natureEffect})` : ""}
               </span>
             ) : null}

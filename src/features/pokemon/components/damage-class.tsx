@@ -14,7 +14,7 @@ export const DAMAGE_CLASS: Record<DamageClass, { color: string; Icon: LucideIcon
   status: { color: "var(--move-status)", Icon: CircleDashed },
 };
 
-const TEXT = defineText({ en: { all: "All" }, pt: { all: "Todos" } });
+const TEXT = defineText({ en: { all: "All" }, pt: { all: "Todos" }, ja: { all: "すべて" } });
 
 export type CategoryFilter = "all" | DamageClass;
 

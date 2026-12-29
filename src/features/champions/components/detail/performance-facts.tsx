@@ -7,8 +7,9 @@ import { defineText } from "@/lib/i18n/language";
 import { useFormat, useText } from "@/lib/i18n/use-language";
 
 const TEXT = defineText({
-  en: { usage: "Usage", winRate: "Win rate", teams: "Teams" },
-  pt: { usage: "Uso", winRate: "Vitórias", teams: "Times" },
+  en: { tier: "Tier", usage: "Usage", winRate: "Win rate", teams: "Teams" },
+  pt: { tier: "Tier", usage: "Uso", winRate: "Vitórias", teams: "Times" },
+  ja: { tier: "ティア", usage: "使用率", winRate: "勝率", teams: "チーム" },
 });
 
 /** Season results in four tiles, below the hero. */
@@ -26,7 +27,7 @@ export function PerformanceFacts({
     <div className="grid grid-cols-4 gap-2">
       <Fact
         icon={Medal}
-        label="Tier"
+        label={t.tier}
         value={
           performance?.tier ? (
             <TierBadge tier={performance.tier} className="h-6 w-7" />

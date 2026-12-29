@@ -1,7 +1,7 @@
 """
-Reads the Pokédex entries aloud: data/voice/entries.json → .voice/out/rotom/<id>.mp3
+Reads the Pokédex entries aloud: data/voice/<language>.json → .voice/out/<folder>/<id>.mp3
 
-    .voice/venv/Scripts/python scripts/voice/generate.py
+    .voice/venv/Scripts/python scripts/voice/generate.py [pt] [en] [ja]
 
 Speech is slow to make, so the raw recording is kept in .voice/raw. Files already
 made from the same text are skipped: after fixing a name, only that one is made
@@ -26,7 +26,14 @@ ROOT = Path(__file__).resolve().parents[2]
 MODELS = ROOT / ".voice" / "models"
 RAW = ROOT / ".voice" / "raw"
 
-SPEAKER = {"engine": "kokoro", "name": "pf_dora", "speed": 1.0}
+# One native speaker per language; SHAPE turns them all into the same small device.
+# Folders match src/lib/voice/recordings.ts.
+SPEAKERS = {
+    "pt": {"engine": "kokoro", "name": "pf_dora", "speed": 1.0},
+    "en": {"engine": "kokoro", "name": "af_heart", "speed": 1.0},
+    "ja": {"engine": "kokoro", "name": "jf_alpha", "speed": 1.0},
+}
+FOLDERS = {"pt": "rotom", "en": "rotom-en", "ja": "rotom-ja"}
 # `pitch` is the usual pitch in Hz, `melody` how much it goes up and down (1 = as
 # recorded) and `throat` the size of the speaker (above 1 sounds smaller, like a cartoon).
 SHAPE = {"pitch": 268, "melody": 1.25, "throat": 1.2}
@@ -37,8 +44,30 @@ LEVEL = 0.1  # loudness (RMS of the spoken part), so no entry is louder than ano
 PEAK = 0.89
 
 
+def english_sounds(text):
+    """Phonemes of an English text, with "Pokémon" said the way fans say it."""
+    from kokoro_onnx.tokenizer import Tokenizer
+
+    english_sounds.tokenizer = getattr(english_sounds, "tokenizer", None) or Tokenizer()
+    # The voice knows no "é"; the placeholder marks where to put the right sounds.
+    parts = re.split(r"Pok[ée]mon", text)
+    sounds = [english_sounds.tokenizer.phonemize(part, "en-us") if part.strip(" .,:!?") else part for part in parts]
+    joined = sounds[0].rstrip()
+    for before, part in zip(parts, sounds[1:]):
+        joined += (" " if joined else "") + "pˈoʊkeɪmˌɑːn" + ("" if part[:1] in ".,:!?" else " ") + part.strip()
+    return joined.strip()
+
+
+def japanese_sounds(text):
+    from misaki import ja
+
+    japanese_sounds.reader = getattr(japanese_sounds, "reader", None) or ja.JAG2P()
+    # The ー of a name can end up as a word of its own, which the voice skips.
+    return re.sub(r"\s+ː", "ː", japanese_sounds.reader(text)[0])
+
+
 def load_engine(threads):
-    """Returns text → (samples, rate)."""
+    """Returns (language, text) → (samples, rate)."""
     import onnxruntime
     from kokoro_onnx import Kokoro
 
@@ -48,9 +77,15 @@ def load_engine(threads):
         str(MODELS / "kokoro-v1.0.onnx"), options, providers=["CPUExecutionProvider"]
     )
     kokoro = Kokoro.from_session(session, str(MODELS / "voices-v1.0.bin"))
-    return lambda text: kokoro.create(
-        text, voice=SPEAKER["name"], speed=SPEAKER["speed"], lang="pt-br"
-    )
+
+    def speak(language, text):
+        voice = {"voice": SPEAKERS[language]["name"], "speed": SPEAKERS[language]["speed"]}
+        if language == "pt":
+            return kokoro.create(text, lang="pt-br", **voice)
+        sounds = english_sounds(text) if language == "en" else japanese_sounds(text)
+        return kokoro.create(sounds, is_phonemes=True, **voice)
+
+    return speak
 
 
 def reshape(samples, rate):
@@ -108,24 +143,37 @@ def signature(*parts):
     return hashlib.sha1(json.dumps(parts, sort_keys=True).encode()).hexdigest()[:12]
 
 
-def spoken_text(entry):
-    """`say` spells the name the way it sounds; the caption keeps the real one."""
+def spoken_text(language, entry):
+    """
+    `say` spells the name the way it sounds and `read` gives the kana of words the
+    Japanese voice would misread; the caption keeps the real ones.
+    """
     text = entry["text"]
     if entry.get("say"):
         text = re.sub(re.escape(entry["name"]), entry["say"], text)
-    # Before a comma, the voice reads the conjunction "e" as "é".
-    return re.sub(r"\be, ", "e ", text)
+    for word, kana in entry.get("read", {}).items():
+        text = text.replace(word, kana)
+    if language == "pt":
+        # Before a comma, the voice reads the conjunction "e" as "é".
+        text = re.sub(r"\be, ", "e ", text)
+    return text
 
 
-def record(speak, text, raw):
+def record(speak, language, text, raw):
     """Raw speech, from disk when this text was already read."""
     if raw.exists():
         saved = np.load(raw)
         return saved["samples"].astype(np.float32) / 32767, int(saved["rate"])
-    samples, rate = speak(text)
+    samples, rate = speak(language, text)
     raw.parent.mkdir(parents=True, exist_ok=True)
     np.savez_compressed(raw, samples=(np.clip(samples, -1, 1) * 32767).astype(np.int16), rate=rate)
     return samples, rate
+
+
+def raw_path(language, species, text):
+    # Portuguese came first and keeps its files at the top.
+    folder = RAW if language == "pt" else RAW / language
+    return folder / f"{species}-{signature(text, SPEAKERS[language])}.npz"
 
 
 def work(jobs, out, threads):
@@ -137,51 +185,59 @@ def work(jobs, out, threads):
         ctypes.windll.kernel32.SetPriorityClass(this_process, 0x4000)
     engine = None
 
-    def speak(text):
+    def speak(language, text):
         nonlocal engine
         engine = engine or load_engine(threads)
-        return engine(text)
+        return engine(language, text)
 
     while True:
         try:
-            species, text = jobs.get(timeout=1)
+            language, species, text = jobs.get(timeout=1)
         except queue.Empty:
             return
         started = time.time()
         try:
-            raw = RAW / f"{species}-{signature(text, SPEAKER)}.npz"
-            samples, rate = record(speak, text, raw)
+            samples, rate = record(speak, language, text, raw_path(language, species, text))
             samples = polish(reshape(samples, rate), rate)
-            write_mp3(out / f"{species}.mp3", samples, rate)
+            write_mp3(out / FOLDERS[language] / f"{species}.mp3", samples, rate)
         except Exception as error:
-            print(f"{species} FAILED {error!r}", flush=True)
+            print(f"{language} {species} FAILED {error!r}", flush=True)
             continue
-        (out / f"{species}.sig").write_text(signature(text, SPEAKER, SHAPE))
+        made = out / FOLDERS[language] / f"{species}.sig"
+        made.write_text(signature(text, SPEAKERS[language], SHAPE))
         length = len(samples) / rate
-        print(f"{species} {length:.1f}s in {time.time() - started:.1f}s", flush=True)
+        print(f"{language} {species} {length:.1f}s in {time.time() - started:.1f}s", flush=True)
 
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("--entries", type=Path, default=ROOT / "data" / "voice" / "entries.json")
-    parser.add_argument("--out", type=Path, default=ROOT / ".voice" / "out" / "rotom")
+    parser.add_argument("languages", nargs="*", default=list(SPEAKERS), help="pt, en or ja")
+    parser.add_argument("--out", type=Path, default=ROOT / ".voice" / "out")
     parser.add_argument("--processes", type=int, default=4)
     parser.add_argument("--threads", type=int, default=2)
     args = parser.parse_args()
 
-    args.out.mkdir(parents=True, exist_ok=True)
-    entries = json.loads(args.entries.read_text(encoding="utf-8"))
-
+    entries = {
+        language: json.loads((ROOT / "data" / "voice" / f"{language}.json").read_text(encoding="utf-8"))
+        for language in args.languages
+    }
     jobs = multiprocessing.Queue()
     pending = 0
-    for species, entry in entries.items():
-        text = spoken_text(entry)
-        made = args.out / f"{species}.sig"
-        if made.exists() and made.read_text() == signature(text, SPEAKER, SHAPE):
-            continue
-        jobs.put((species, text))
-        pending += 1
-    print(f"{pending} of {len(entries)} to make", flush=True)
+    # Species by species, so a run that stops halfway leaves them complete.
+    for species in sorted({int(key) for file in entries.values() for key in file}):
+        for language, file in entries.items():
+            entry = file.get(str(species))
+            if not entry:
+                continue
+            folder = args.out / FOLDERS[language]
+            folder.mkdir(parents=True, exist_ok=True)
+            text = spoken_text(language, entry)
+            made = folder / f"{species}.sig"
+            if made.exists() and made.read_text() == signature(text, SPEAKERS[language], SHAPE):
+                continue
+            jobs.put((language, species, text))
+            pending += 1
+    print(f"{pending} of {sum(map(len, entries.values()))} to make", flush=True)
     if pending == 0:
         return
 

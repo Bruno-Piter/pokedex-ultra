@@ -6,7 +6,7 @@ import type { StatName } from "@/features/pokemon/types";
 import { STAT_SHORT_LABELS, getStatValueColor } from "@/features/pokemon/utils/stats-calculator";
 import { useText } from "@/lib/i18n/use-language";
 
-const CHART_LABEL = { en: "Stat chart", pt: "Gráfico de atributos" };
+const CHART_LABEL = { en: "Stat chart", pt: "Gráfico de atributos", ja: "能力のグラフ" };
 
 /** Same layout as the games' summary screen, clockwise from the top. */
 const AXES: StatName[] = ["hp", "attack", "defense", "speed", "special-defense", "special-attack"];

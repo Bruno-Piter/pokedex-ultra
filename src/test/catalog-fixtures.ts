@@ -1,4 +1,5 @@
 import { hydrateCatalog, type Catalog, type CatalogPayload, type FormKind } from "@/lib/data/catalog";
+import type { GameNames } from "@/lib/data/game-text";
 
 type StubPokemon = {
   id: number;
@@ -15,8 +16,17 @@ type StubPokemon = {
   abilities?: [string, boolean][];
 };
 
+/** A few official names in Japanese. */
+export const JAPANESE_NAMES: GameNames = {
+  pokemon: { Venusaur: "フシギバナ", Charizard: "リザードン", "Mega Charizard Y": "メガリザードンY" },
+  moves: { Protect: "まもる" },
+  abilities: { Overgrow: "しんりょく", Drought: "ひでり" },
+  items: { "Charizardite Y": "リザードナイトY" },
+  evolution: { "kings-rock": "おうじゃのしるし", "mt-coronet": "テンガン山" },
+};
+
 /** Builds a hydrated catalog from a few hand-written entries. */
-export function makeCatalog(entries: StubPokemon[]): Catalog {
+export function makeCatalog(entries: StubPokemon[], names?: GameNames): Catalog {
   const moveNames = [...new Set(entries.flatMap((entry) => entry.moves ?? []))].sort();
   const payload: CatalogPayload = {
     version: 2,
@@ -42,5 +52,5 @@ export function makeCatalog(entries: StubPokemon[]): Catalog {
       ...(entry.form ? { form: { kind: entry.form, battleOnly: entry.form === "mega" } } : {}),
     })),
   };
-  return hydrateCatalog(payload);
+  return hydrateCatalog(payload, names);
 }

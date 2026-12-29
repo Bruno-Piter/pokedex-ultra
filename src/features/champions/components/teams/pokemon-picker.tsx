@@ -18,6 +18,10 @@ const TEXT = defineText({
     search: "Buscar Pokémon",
     more: "Busque pelo nome para achar os outros.",
   },
+  ja: {
+    search: "ポケモンを検索",
+    more: "ほかのポケモンは名前で検索してください。",
+  },
 });
 
 const MAX_SHOWN = 60;

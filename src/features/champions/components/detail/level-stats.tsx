@@ -7,6 +7,7 @@ import { useText } from "@/lib/i18n/use-language";
 const TEXT = defineText({
   en: { stat: "Stat", points: (count: number) => `${count} points`, nature: "With nature" },
   pt: { stat: "Atributo", points: (count) => `${count} pontos`, nature: "Com natureza" },
+  ja: { stat: "能力", points: (count) => `${count}ポイント`, nature: "性格補正あり" },
 });
 
 /** Real stat values in battle: no points, full points, and full points with a nature. */

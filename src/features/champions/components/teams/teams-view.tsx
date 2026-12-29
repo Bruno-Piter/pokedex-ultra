@@ -1,7 +1,7 @@
 "use client";
 
 import { Plus, X } from "lucide-react";
-import { useMemo, useState } from "react";
+import { Suspense, useMemo, useState } from "react";
 import { EmptyState } from "@/components/feedback/empty-state";
 import { ErrorState } from "@/components/feedback/error-state";
 import { Button } from "@/components/ui/button";
@@ -64,6 +64,26 @@ const TEXT = defineText({
     filterTitle: "Times com…",
     filterHint: "Escolha um Pokémon para ver com quem ele vence.",
     unused: "Nenhum time de torneio usou.",
+  },
+  ja: {
+    tabTitle: "チャンピオンズのチーム",
+    title: "チーム",
+    view: "表示",
+    views: { teams: "上位", duos: "コンビ", trios: "トリオ", mine: "マイチーム" },
+    teamsNote: (tournaments) =>
+      `${tournaments}大会の好成績チームです。タップすると全員の型が見られます。`,
+    coresNote: "一緒に使うと勝率が高いポケモン。",
+    mineNote: "自分で作ったチーム。この端末に保存されています。",
+    loading: "チームを読み込み中",
+    error: "チームを読み込めませんでした",
+    more: "もっと見る",
+    nothing: "見つかりませんでした",
+    nothingHint: (name) => `今シーズンの好成績に${name}は入っていません。`,
+    filter: "ポケモンで絞り込む",
+    clearFilter: (name) => `${name}での絞り込みをやめる`,
+    filterTitle: "チームにいるポケモン…",
+    filterHint: "ポケモンを選ぶと、誰と組んで勝っているかが分かります。",
+    unused: "使った大会チームはありません。",
   },
 });
 
@@ -246,7 +266,7 @@ function Results({ data, view }: { data: ChampionsData; view: ResultsView }) {
   );
 }
 
-export function TeamsView() {
+function Teams() {
   const t = useText(TEXT);
   const [view, setView] = useUrlChoice<View>("view", VIEWS, "teams");
   return (
@@ -273,5 +293,14 @@ export function TeamsView() {
     >
       {(data) => (view === "mine" ? <MyTeams data={data} /> : <Results data={data} view={view} />)}
     </ChampionsPage>
+  );
+}
+
+/** The boundary is in here, not in the page, so that the previous screen stays until this one has loaded. */
+export function TeamsView() {
+  return (
+    <Suspense>
+      <Teams />
+    </Suspense>
   );
 }

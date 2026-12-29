@@ -96,8 +96,9 @@ html[data-launch="closing"] .dex-move {
   white-space: nowrap;
   opacity: 0;
 }
-html:lang(en) .dex-hint :lang(pt),
-html:lang(pt) .dex-hint :lang(en) {
+html:not(:lang(en)) .dex-hint :lang(en),
+html:not(:lang(pt)) .dex-hint :lang(pt),
+html:not(:lang(ja)) .dex-hint :lang(ja) {
   display: none;
 }
 html[data-dex="sinnoh"] {

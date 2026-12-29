@@ -39,6 +39,17 @@ const TEXT = defineText({
     pokedex: "Abrir na Pokédex",
     pokedexNote: "Evoluções, perfil e golpes de todos os jogos",
   },
+  ja: {
+    build: "一番人気の型",
+    baseStats: "種族値",
+    battleStats: "対戦での能力値",
+    battleStatsNote: (each, total) =>
+      `対戦では全員レベル50です。能力ポイントは1つの能力に${each}まで、合計${total}まで振れます。`,
+    abilities: () => "特性",
+    matchups: "タイプ相性",
+    pokedex: "図鑑で開く",
+    pokedexNote: "進化、プロフィール、全作品の技",
+  },
 });
 
 type PanelProps = { data: ChampionsData; pokemon: ChampionsPokemon };

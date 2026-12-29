@@ -11,6 +11,7 @@ import { useText } from "@/lib/i18n/use-language";
 const TEXT = defineText({
   en: { title: "Filters", reset: "Reset" },
   pt: { title: "Filtros", reset: "Limpar" },
+  ja: { title: "絞り込み", reset: "リセット" },
 });
 
 type FilterSidebarProps = {

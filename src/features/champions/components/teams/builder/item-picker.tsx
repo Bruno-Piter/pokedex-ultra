@@ -25,6 +25,13 @@ const TEXT = defineText({
     none: "Sem item",
     empty: "Nenhum item encontrado.",
   },
+  ja: {
+    title: (name) => `${name}の持ち物`,
+    description: "大会チームでよく使われるものが先に出ます。",
+    search: "持ち物を検索",
+    none: "持ち物なし",
+    empty: "持ち物が見つかりません。",
+  },
 });
 
 type ItemPickerProps = {

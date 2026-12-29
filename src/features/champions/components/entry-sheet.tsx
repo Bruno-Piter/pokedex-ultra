@@ -50,6 +50,20 @@ const TEXT = defineText({
     heldItem: "Item segurado",
     ability: "Habilidade",
   },
+  ja: {
+    showAll: (count) => `${count}件すべて表示`,
+    notSeen: "今シーズンの大会では使われていません。",
+    usedBy: "使うポケモン",
+    usedByNote: "それぞれのポケモンの大会チームのうち、これを使った割合。",
+    power: "威力",
+    accuracy: "命中",
+    priority: "優先度",
+    learners: "覚えるポケモン",
+    mega: "メガシンカ",
+    holders: "この特性を持つポケモン",
+    heldItem: "持ち物",
+    ability: "特性",
+  },
 });
 
 const FIRST_TILES = 8;

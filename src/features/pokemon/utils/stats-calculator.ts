@@ -32,6 +32,14 @@ export const STAT_LABELS = defineText<Record<StatName, string>>({
     "special-defense": "Def. Esp.",
     speed: "Velocidade",
   },
+  ja: {
+    hp: "HP",
+    attack: "攻撃",
+    defense: "防御",
+    "special-attack": "特攻",
+    "special-defense": "特防",
+    speed: "素早さ",
+  },
 });
 
 export const STAT_SHORT_LABELS = defineText<Record<StatFilterStat, string>>({
@@ -52,6 +60,15 @@ export const STAT_SHORT_LABELS = defineText<Record<StatFilterStat, string>>({
     "special-defense": "DfE",
     speed: "Vel",
     bst: "Total",
+  },
+  ja: {
+    hp: "HP",
+    attack: "攻撃",
+    defense: "防御",
+    "special-attack": "特攻",
+    "special-defense": "特防",
+    speed: "素早",
+    bst: "合計",
   },
 });
 

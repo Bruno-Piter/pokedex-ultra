@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { JAPANESE_NAMES } from "@/test/catalog-fixtures";
 import { DEX, makeChampions, META } from "@/test/champions-fixtures";
 import {
   findChampionsPokemon,
@@ -38,6 +39,17 @@ describe("hydrateChampions", () => {
       count: 45,
       share: 0.75,
     });
+  });
+
+  it("uses the names of another language and still finds the English ones", () => {
+    const source = { version: "x", generatedAt: "2026-01-01" };
+    const japanese = hydrateChampions(DEX, META, source, JAPANESE_NAMES);
+    expect(japanese.byId.get("charizardmegay")).toMatchObject({
+      name: "メガリザードンY",
+      search: "charizard mega y mega charizard y メガリザードンy",
+    });
+    expect(japanese.moves.get("protect")).toMatchObject({ name: "まもる", search: "protect マモル" });
+    expect(japanese.byId.get("rillaboom")!.name).toBe("Rillaboom");
   });
 
   it("refuses files in another format", () => {

@@ -158,6 +158,11 @@
   box-shadow: var(--key-shadow);
   color: var(--key-ink);
 }
+/* チャンピオンズ is wider than the words of the other languages. */
+.app-dock .shell-key:lang(ja) {
+  font-size: 0.5625rem;
+  letter-spacing: -0.03em;
+}
 .shell-key .shell-marker {
   border-radius: inherit;
   background: var(--key-on);

@@ -25,6 +25,7 @@ type HeaderProps = {
 const TEXT = defineText({
   en: { main: "Main", back: "Back", home: "Pokédex Ultra — home" },
   pt: { main: "Principal", back: "Voltar", home: "Pokédex Ultra: início" },
+  ja: { main: "メイン", back: "戻る", home: "Pokédex Ultra：ホーム" },
 });
 
 /** Scroll distance (px) after which a detail page's hero is mostly gone. */

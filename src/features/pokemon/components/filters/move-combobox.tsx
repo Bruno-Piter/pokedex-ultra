@@ -27,6 +27,13 @@ const TEXT = defineText({
     search: "Buscar golpes…",
     notFound: "Nenhum golpe encontrado",
   },
+  ja: {
+    remove: (move) => `${move}を外す`,
+    full: "技は4つまで",
+    another: "もう一つ追加…",
+    search: "技を検索…",
+    notFound: "技が見つかりません",
+  },
 });
 
 type MoveItem = {

@@ -21,6 +21,11 @@ const TEXT = defineText({
     usage: (share) => `Em ${share} dos times de torneio`,
     fallback: "Atributos, golpes e vantagens de tipo",
   },
+  ja: {
+    title: "ポケモンチャンピオンズでは",
+    usage: (share) => `大会チームの${share}が採用`,
+    fallback: "能力、技、タイプ相性",
+  },
 });
 
 /** Tells who is in the game before the data loads, so the page doesn't jump. */

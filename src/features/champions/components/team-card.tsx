@@ -10,19 +10,21 @@ import { ItemSprite } from "@/features/champions/components/item-sprite";
 import { MoveChip } from "@/features/champions/components/move-chip";
 import { PokemonAvatar } from "@/features/champions/components/pokemon-tile";
 import { openEntry } from "@/features/champions/state/entry-sheet";
-import { getNature } from "@/features/champions/utils/stats";
+import { getNatureName } from "@/features/champions/utils/stats-labels";
 import { defineText } from "@/lib/i18n/language";
-import { useFormat, useText } from "@/lib/i18n/use-language";
+import { useFormat, useLanguage, useText } from "@/lib/i18n/use-language";
 import { cn } from "@/lib/utils";
 
 const TEXT = defineText({
   en: { players: (count: string) => `${count} players` },
   pt: { players: (count) => `${count} jogadores` },
+  ja: { players: (count) => `${count}人参加` },
 });
 
 const MEDALS: Record<number, string> = { 1: "#ffd43b", 2: "#ced6e6", 3: "#eea46c" };
 
 function SetDetails({ set, data }: { set: TeamSet; data: ChampionsData }) {
+  const [language] = useLanguage();
   const pokemon = getShownForm(set, data);
   if (!pokemon) return null;
   const item = set.item ? data.items.get(set.item) : undefined;
@@ -50,7 +52,7 @@ function SetDetails({ set, data }: { set: TeamSet; data: ChampionsData }) {
               </button>
             ) : null}
             {ability && set.nature ? " · " : null}
-            {set.nature ? getNature(set.nature).name : null}
+            {set.nature ? getNatureName(set.nature, language) : null}
           </p>
         </div>
         {item ? (

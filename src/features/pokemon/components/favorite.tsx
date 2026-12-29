@@ -18,6 +18,11 @@ const TEXT = defineText({
     add: (name) => `Adicionar ${name} aos favoritos`,
     remove: (name) => `Remover ${name} dos favoritos`,
   },
+  ja: {
+    favorite: "お気に入り",
+    add: (name) => `${name}をお気に入りに追加`,
+    remove: (name) => `${name}をお気に入りから外す`,
+  },
 });
 
 type FavoriteButtonProps = {

@@ -36,6 +36,17 @@ const TEXT = defineText({
     showForms: "Mostrar formas alternativas",
     formsHint: "Megas, Gigantamax, formas regionais…",
   },
+  ja: {
+    sort: "並び順",
+    type: "タイプ",
+    typeHint: "2つまで。両方を持つポケモンだけになります。",
+    generation: "世代",
+    moves: "技",
+    movesHint: "選んだ技をすべて覚えるポケモン（4つまで）。",
+    forms: "すがた",
+    showForms: "別のすがたも表示",
+    formsHint: "メガシンカ、キョダイマックス、リージョンフォームなど。",
+  },
 });
 
 /** How many filters are on, for the title of the panel. */
@@ -43,6 +54,7 @@ export const FILTER_SUMMARY = defineText({
   en: (active: number) => (active === 0 ? "Showing everything" : `${active} active`),
   pt: (active) =>
     active === 0 ? "Mostrando tudo" : `${active} ${active === 1 ? "ativo" : "ativos"}`,
+  ja: (active) => (active === 0 ? "すべて表示中" : `条件 ${active}件`),
 });
 
 type FilterPanelProps = {

@@ -9,6 +9,7 @@ import { cn } from "@/lib/utils";
 const TEXT = defineText({
   en: { caption: "Damage of each attacking type against each defending type" },
   pt: { caption: "Dano de cada tipo de ataque contra cada tipo de defesa" },
+  ja: { caption: "攻撃するタイプと受けるタイプごとのダメージ" },
 });
 
 const CELLS: Record<string, { text: string; className: string }> = {

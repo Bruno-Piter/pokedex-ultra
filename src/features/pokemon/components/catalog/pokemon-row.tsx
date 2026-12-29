@@ -38,6 +38,13 @@ export const FORM_KIND_LABELS = defineText<Record<FormKind, string>>({
     regional: "Forma regional",
     other: "Forma alternativa",
   },
+  ja: {
+    mega: "メガシンカ",
+    gmax: "キョダイマックス",
+    primal: "ゲンシカイキ",
+    regional: "リージョンフォーム",
+    other: "別のすがた",
+  },
 });
 
 /** Phones have no stat columns: show BST, or the stat(s) being sorted by. */

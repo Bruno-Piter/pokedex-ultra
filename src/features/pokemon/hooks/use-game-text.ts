@@ -3,26 +3,47 @@
 import { useQuery } from "@tanstack/react-query";
 import { useCallback } from "react";
 import { gameTextQuery, voiceQuery } from "@/features/pokemon/api/queries";
+import type { TranslatedLanguage } from "@/lib/data/game-text";
 import { useLanguage } from "@/lib/i18n/use-language";
+
+/** The file in the current language. English needs none: the data comes in it. */
+function useGameTextFile() {
+  const [language] = useLanguage();
+  const translated = language === "en" ? null : language;
+  // English has no file, so its query never runs.
+  const { data } = useQuery({
+    ...gameTextQuery(translated ?? "pt"),
+    enabled: translated !== null,
+  });
+  return translated ? data : undefined;
+}
 
 /** Puts a move, item or ability description in the current language. */
 export function useGameText(): <T extends string | null | undefined>(text: T) => T | string {
-  const [language] = useLanguage();
-  const { data } = useQuery({ ...gameTextQuery(), enabled: language === "pt" });
-  const translations = language === "pt" ? data : undefined;
-  return useCallback((text) => (text && translations?.[text]) || text, [translations]);
+  const texts = useGameTextFile()?.texts;
+  return useCallback((text) => (text && texts?.[text]) || text, [texts]);
+}
+
+/** Items and places of an evolution by their PokéAPI slug, when they have another name. */
+export function useEvolutionNames() {
+  return useGameTextFile()?.names?.evolution;
 }
 
 /** Every entry starts with the name and the kind: "Bulbasaur, o Pokémon semente. …" */
-const KIND = /^[^,]+, o (Pokémon [^.]+)\./;
+const KIND: Record<TranslatedLanguage, RegExp> = {
+  pt: /^[^,]+, o (Pokémon [^.]+)\./,
+  ja: /^[^、]+、([^。]+)。/,
+};
 
 /**
- * The entry of a species in Portuguese, which only the app itself has: the
- * games were never translated. Nothing while the app is in English.
+ * The entry of a species as the app itself tells it, because the games were
+ * never translated into Portuguese and PokéAPI is only read in English.
+ * Nothing while the app is in English.
  */
-export function usePortugueseEntry(species: number | undefined) {
+export function useOwnEntry(species: number | undefined) {
   const [language] = useLanguage();
-  const { data } = useQuery({ ...voiceQuery(), enabled: language === "pt" });
-  const text = language === "pt" && species ? data?.[species]?.[0] : undefined;
-  return text ? { text, kind: KIND.exec(text)?.[1] ?? null } : null;
+  const { data } = useQuery({ ...voiceQuery(language), enabled: language !== "en" });
+  if (language === "en" || !species) return null;
+  const text = data?.[species]?.[0];
+  return text ? { text, kind: KIND[language].exec(text)?.[1] ?? null } : null;
 }

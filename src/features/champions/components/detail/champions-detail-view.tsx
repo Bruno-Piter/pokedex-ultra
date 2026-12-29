@@ -1,12 +1,13 @@
 "use client";
 
 import { TrendingDown, TrendingUp } from "lucide-react";
-import { useMemo, ViewTransition } from "react";
+import { Suspense, useMemo } from "react";
 import { EmptyState } from "@/components/feedback/empty-state";
 import { ErrorState } from "@/components/feedback/error-state";
 import { BackButton } from "@/components/layout/back-button";
 import { DetailLayout } from "@/components/layout/detail-layout";
 import { Header } from "@/components/layout/header";
+import { PageTransition } from "@/components/layout/page-transition";
 import { useBackNavigation } from "@/hooks/use-back-navigation";
 import {
   findChampionsPokemon,
@@ -29,6 +30,7 @@ import { UsagePanel } from "@/features/champions/components/detail/usage-panel";
 import { EntrySheet } from "@/features/champions/components/entry-sheet";
 import { useChampions } from "@/features/champions/hooks/use-champions";
 import { DEFAULT_LIST_FILTERS, filterChampions } from "@/features/champions/utils/pokemon-list";
+import { DetailHeaderFallback } from "@/features/pokemon/components/detail/detail-header-fallback";
 import { DetailSkeleton } from "@/features/pokemon/components/detail/detail-skeleton";
 import {
   NeighborLinks,
@@ -72,13 +74,23 @@ const TEXT = defineText({
     missingHint: (name, regulation) => `Não existe “${name}” em ${regulation}.`,
     error: "Não foi possível carregar os dados do Champions",
   },
+  ja: {
+    tabTitle: (name) => `${name}（チャンピオンズ）`,
+    holding: (stone) => `${stone}を持たせる`,
+    notSeen: "大会ではまだ使われていません",
+    mostUsed: "使用率1位のポケモン",
+    rank: (rank) => `使用率${rank}位`,
+    up: (points) => `今シーズン${points}ポイント上昇`,
+    down: (points) => `今シーズン${points}ポイント下降`,
+    rising: "上昇中",
+    falling: "下降中",
+    browse: "使用率順に見る",
+    details: "チャンピオンズの詳細",
+    missing: "ポケモンチャンピオンズにはいません",
+    missingHint: (name, regulation) => `${regulation}に「${name}」はいません。`,
+    error: "チャンピオンズのデータを読み込めませんでした",
+  },
 });
-
-const DIRECTIONAL = {
-  "nav-forward": "nav-forward",
-  "nav-back": "nav-back",
-  default: "none",
-};
 
 /** Previous and next by usage, among regular Pokémon or among megas. */
 function useUsageNeighbors(
@@ -159,7 +171,7 @@ function Detail({
   return (
     <>
       <Header page={{ title: pokemon.name, onBack }} />
-      <ViewTransition key={pokemon.species} enter={DIRECTIONAL} exit={DIRECTIONAL} default="none">
+      <PageTransition key={pokemon.species}>
         <DetailLayout
           colors={getPokemonTypeColors(pokemon.types)}
           toolbar={
@@ -195,13 +207,13 @@ function Detail({
           {tab === "teams" ? <TeamsPanel data={data} pokemon={pokemon} /> : null}
           <ChampionsCredits data={data} />
         </DetailLayout>
-      </ViewTransition>
+      </PageTransition>
       <EntrySheet data={data} />
     </>
   );
 }
 
-export function ChampionsDetailView({ slug }: { slug: string }) {
+function ChampionsDetail({ slug }: { slug: string }) {
   const t = useText(TEXT);
   const { data, isError, isFetching, refetch } = useChampions();
   const onBack = useBackNavigation("/champions/pokemon");
@@ -237,5 +249,25 @@ export function ChampionsDetailView({ slug }: { slug: string }) {
         )}
       </main>
     </>
+  );
+}
+
+/**
+ * The skeleton is only for pages opened directly. The boundary lives in here, and
+ * the route has no loading.tsx, so that a page opened from a list replaces it when
+ * ready: with a skeleton in between, the screen flashes.
+ */
+export function ChampionsDetailView({ slug }: { slug: string }) {
+  return (
+    <Suspense
+      fallback={
+        <>
+          <DetailHeaderFallback backHref="/champions/pokemon" />
+          <DetailSkeleton tabs={CHAMPIONS_TABS.length} />
+        </>
+      }
+    >
+      <ChampionsDetail slug={slug} />
+    </Suspense>
   );
 }

@@ -14,6 +14,7 @@ import { useText } from "@/lib/i18n/use-language";
 const TEXT = defineText({
   en: { hint: "Try another search or remove a filter.", clear: "Clear filters" },
   pt: { hint: "Tente outra busca ou remova um filtro.", clear: "Limpar filtros" },
+  ja: { hint: "別の言葉で検索するか、条件を外してみてください。", clear: "条件を消す" },
 });
 
 const ROW_GAP = 10;

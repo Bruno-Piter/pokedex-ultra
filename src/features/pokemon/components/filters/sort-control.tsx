@@ -37,6 +37,17 @@ const TEXT = defineText({
     pickMore: "Escolha mais atributos para ordenar pela média deles.",
     byTotal: "Nenhum atributo escolhido: ordenando pelo total.",
   },
+  ja: {
+    fields: { id: "番号", name: "名前", height: "高さ", weight: "重さ", stats: "能力" },
+    sortBy: "並べ方",
+    order: "順序",
+    highToLow: "高い → 低い",
+    lowToHigh: "低い → 高い",
+    reverse: (order) => `順序：${order}。クリックで逆にします。`,
+    byAverage: "選んだ能力の平均で並べています。",
+    pickMore: "能力をいくつか選ぶと、その平均で並べます。",
+    byTotal: "能力を選んでいないので、種族値の合計で並べています。",
+  },
 });
 
 const SORT_FIELDS: SortField[] = ["id", "name", "height", "weight", "stats"];

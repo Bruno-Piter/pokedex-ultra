@@ -2,9 +2,11 @@
 
 import { useQuery } from "@tanstack/react-query";
 import { championsQuery, championsTeamsQuery } from "@/features/champions/api/queries";
+import { useLanguage } from "@/lib/i18n/use-language";
 
 export function useChampions(enabled = true) {
-  return useQuery({ ...championsQuery(), enabled });
+  const [language] = useLanguage();
+  return useQuery({ ...championsQuery(language), enabled });
 }
 
 export function useChampionsTeams() {

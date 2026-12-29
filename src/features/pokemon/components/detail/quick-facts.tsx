@@ -10,6 +10,7 @@ import { useLanguage } from "@/lib/i18n/use-language";
 const TEXT = defineText({
   en: { height: "Height", weight: "Weight", total: "BST", exp: "Base EXP" },
   pt: { height: "Altura", weight: "Peso", total: "Total", exp: "EXP base" },
+  ja: { height: "高さ", weight: "重さ", total: "合計", exp: "基礎経験値" },
 });
 
 /** Small tile with a label and one value, for the row below the hero. */

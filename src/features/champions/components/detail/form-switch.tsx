@@ -8,11 +8,12 @@ import { cn } from "@/lib/utils";
 const TEXT = defineText({
   en: { forms: "Forms", regular: "Regular" },
   pt: { forms: "Formas", regular: "Normal" },
+  ja: { forms: "すがた", regular: "通常" },
 });
 
 /** "Mega X" for Mega Charizard X, nothing for Charizard itself. */
 function getFormLabel(form: ChampionsPokemon, baseName: string): string {
-  return form.name.replace(baseName, "").replace(/[\s()]+/g, " ").trim();
+  return form.name.replace(baseName, "").replace(/[\s()（）]+/g, " ").trim();
 }
 
 /** Links to the other forms of a Pokémon, inside its hero. */

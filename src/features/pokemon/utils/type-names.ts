@@ -43,12 +43,32 @@ const TYPE_NAMES_BY_LANGUAGE = defineText<Record<PokemonTypeName, string>>({
     steel: "Aço",
     fairy: "Fada",
   },
+  ja: {
+    normal: "ノーマル",
+    fire: "ほのお",
+    water: "みず",
+    electric: "でんき",
+    grass: "くさ",
+    ice: "こおり",
+    fighting: "かくとう",
+    poison: "どく",
+    ground: "じめん",
+    flying: "ひこう",
+    psychic: "エスパー",
+    bug: "むし",
+    rock: "いわ",
+    ghost: "ゴースト",
+    dragon: "ドラゴン",
+    dark: "あく",
+    steel: "はがね",
+    fairy: "フェアリー",
+  },
 });
 
 /** Names by type slug, which reaches the app as plain text. */
 export const TYPE_NAMES = defineText<Record<string, string>>(TYPE_NAMES_BY_LANGUAGE);
 
-const AND: Record<Language, string> = { en: " and ", pt: " e " };
+const AND: Record<Language, string> = { en: " and ", pt: " e ", ja: "・" };
 
 /** "Fire and Flying". */
 export function joinTypeNames(types: readonly string[], language: Language): string {

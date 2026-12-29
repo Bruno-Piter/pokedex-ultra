@@ -1,5 +1,6 @@
 import type { StatName } from "@/features/pokemon/types";
-import { CATALOG_STAT_ORDER, normalizeSearchText } from "@/lib/data/catalog";
+import { CATALOG_STAT_ORDER, searchText } from "@/lib/data/catalog";
+import type { GameNames } from "@/lib/data/game-text";
 import type { DamageClass } from "@/lib/data/moves";
 import currentVersion from "../../../data/champions/version.json";
 
@@ -299,6 +300,7 @@ export function hydrateChampions(
   dex: DexFile,
   meta: MetaFile,
   source: ChampionsSource,
+  names?: GameNames,
 ): ChampionsData {
   if (dex?.schema !== SCHEMA_VERSION || meta?.schema !== SCHEMA_VERSION) {
     throw new Error("Unsupported Champions data format");
@@ -312,11 +314,12 @@ export function hydrateChampions(
     CATALOG_STAT_ORDER.forEach((stat, index) => {
       stats[stat] = entry.stats[index] ?? 0;
     });
+    const localName = names?.pokemon[entry.name];
     return {
       id,
       pokemonId: entry.id,
       slug: entry.slug,
-      name: entry.name,
+      name: localName ?? entry.name,
       num: entry.num,
       types: entry.types,
       stats,
@@ -334,7 +337,7 @@ export function hydrateChampions(
       species: isForm ? (entry.base ?? id) : id,
       stone: entry.stone ?? null,
       moves: learnset.map((index) => moveIds[index]),
-      search: `${normalizeSearchText(entry.slug)} ${normalizeSearchText(entry.name)}`,
+      search: searchText(entry.slug, entry.name, localName),
     };
   });
 
@@ -347,11 +350,15 @@ export function hydrateChampions(
     megasOf.set(pokemon.species, [...(megasOf.get(pokemon.species) ?? []), pokemon]);
   }
 
-  const named = <T extends { name: string }>(entry: T, id: string) => ({
-    ...entry,
-    id,
-    search: normalizeSearchText(entry.name),
-  });
+  const named =
+    (local?: Record<string, string | undefined>) =>
+    <T extends { name: string }>(entry: T, id: string) => ({
+      ...entry,
+      id,
+      name: local?.[entry.name] ?? entry.name,
+      search: searchText(entry.name, local?.[entry.name]),
+    });
+  const namedItem = named(names?.items);
   const entryUsage = (entry: { count: number; users: CountList }): EntryUsage => ({
     count: entry.count,
     users: toRanked(entry.users, entry.count),
@@ -366,10 +373,10 @@ export function hydrateChampions(
     bySlug: new Map(all.map((pokemon) => [pokemon.slug, pokemon])),
     byPokemonId: new Map(all.map((pokemon) => [pokemon.pokemonId, pokemon])),
     megasOf,
-    moves: toMap(dex.moves, named),
-    abilities: toMap(dex.abilities, named),
+    moves: toMap(dex.moves, named(names?.moves)),
+    abilities: toMap(dex.abilities, named(names?.abilities)),
     items: toMap(dex.items, (item, id) => ({
-      ...named(item, id),
+      ...namedItem(item, id),
       megaStone: item.megaStone ?? null,
     })),
     usage: toMap(meta.pokemon, (entry, id): PokemonUsage => ({
@@ -462,12 +469,16 @@ async function loadFile<T>(file: string, signal?: AbortSignal): Promise<T> {
   return (await response.json()) as T;
 }
 
-export async function fetchChampions(signal?: AbortSignal): Promise<ChampionsData> {
-  const [dex, meta] = await Promise.all([
+export async function fetchChampions(
+  loadingNames: Promise<GameNames | undefined>,
+  signal?: AbortSignal,
+): Promise<ChampionsData> {
+  const [dex, meta, names] = await Promise.all([
     loadFile<DexFile>("dex.json", signal),
     loadFile<MetaFile>("meta.json", signal),
+    loadingNames,
   ]);
-  return hydrateChampions(dex, meta, currentVersion);
+  return hydrateChampions(dex, meta, currentVersion, names);
 }
 
 /** The team indexes in `data` point into this file. */

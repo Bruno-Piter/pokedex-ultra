@@ -1,22 +1,24 @@
 "use client";
 
 import { useQueryClient } from "@tanstack/react-query";
-import { useEffect, ViewTransition } from "react";
+import { Suspense, useEffect } from "react";
 import { EmptyState } from "@/components/feedback/empty-state";
 import { ErrorState } from "@/components/feedback/error-state";
 import { BackButton } from "@/components/layout/back-button";
 import { DetailLayout } from "@/components/layout/detail-layout";
 import { Header } from "@/components/layout/header";
+import { PageTransition } from "@/components/layout/page-transition";
 import { SPECIAL_LABELS } from "@/features/pokemon/components/catalog/pokemon-card";
-import { usePortugueseEntry } from "@/features/pokemon/hooks/use-game-text";
+import { useOwnEntry } from "@/features/pokemon/hooks/use-game-text";
 import { useBackNavigation } from "@/hooks/use-back-navigation";
 import { defineText } from "@/lib/i18n/language";
-import { usePageTitle, useText } from "@/lib/i18n/use-language";
+import { useLanguage, usePageTitle, useText } from "@/lib/i18n/use-language";
 import { isNotFoundError } from "@/lib/pokeapi/errors";
 import { InChampions } from "@/features/champions/components/in-champions";
 import { movesIndexQuery } from "@/features/pokemon/api/queries";
 import { usePokemonDetail } from "@/features/pokemon/hooks/use-pokemon-detail";
 import { FORM_KIND_LABELS } from "@/features/pokemon/components/catalog/pokemon-row";
+import { DetailHeaderFallback } from "@/features/pokemon/components/detail/detail-header-fallback";
 import { DetailSkeleton } from "@/features/pokemon/components/detail/detail-skeleton";
 import { DETAIL_TABS, useDetailTab } from "@/features/pokemon/components/detail/detail-tabs";
 import { useDexNavigation } from "@/features/pokemon/components/detail/dex-neighbors";
@@ -44,20 +46,22 @@ const TEXT = defineText({
     browse: "Navegar pela Pokédex",
     details: "Detalhes do Pokémon",
   },
+  ja: {
+    notFound: "ポケモンが見つかりません",
+    notFoundHint: (name) => `「${name}」というポケモンはいません。`,
+    error: "このポケモンを読み込めませんでした",
+    browse: "図鑑をめくる",
+    details: "ポケモンの詳細",
+  },
 });
 
-const DIRECTIONAL = {
-  "nav-forward": "nav-forward",
-  "nav-back": "nav-back",
-  default: "none",
-};
-
-export function PokemonDetailView({ idParam }: { idParam: string }) {
-  const t = useText(TEXT);
+function PokemonDetail({ idParam }: { idParam: string }) {
+  const [language] = useLanguage();
+  const t = TEXT[language];
   const specialLabels = useText(SPECIAL_LABELS);
   const formLabels = useText(FORM_KIND_LABELS);
   const { catalog, entry, pokemon, species, summary } = usePokemonDetail(idParam);
-  const portuguese = usePortugueseEntry(summary?.speciesId);
+  const own = useOwnEntry(summary?.speciesId);
   const [tab, setTab] = useDetailTab();
   const neighbors = useDexNavigation(catalog.data, summary?.speciesId ?? 0, tab);
   const queryClient = useQueryClient();
@@ -65,9 +69,9 @@ export function PokemonDetailView({ idParam }: { idParam: string }) {
 
   // Moves data is static and small: fetch it in the background.
   useEffect(() => {
-    const timer = setTimeout(() => void queryClient.prefetchQuery(movesIndexQuery()), 1200);
+    const timer = setTimeout(() => void queryClient.prefetchQuery(movesIndexQuery(language)), 1200);
     return () => clearTimeout(timer);
-  }, [queryClient]);
+  }, [queryClient, language]);
 
   usePageTitle(summary?.displayName);
 
@@ -113,7 +117,7 @@ export function PokemonDetailView({ idParam }: { idParam: string }) {
   return (
     <>
       <Header page={{ title: summary.displayName, onBack: goBack }} />
-      <ViewTransition key={summary.id} enter={DIRECTIONAL} exit={DIRECTIONAL} default="none">
+      <PageTransition key={summary.id}>
         <DetailLayout
           colors={getPokemonTypeColors(summary.types)}
           toolbar={
@@ -129,7 +133,7 @@ export function PokemonDetailView({ idParam }: { idParam: string }) {
               species={summary.speciesId}
               types={summary.types}
               sprites={summary.sprites}
-              subtitle={portuguese?.kind ?? species.data?.genus ?? "\u00a0"}
+              subtitle={own?.kind ?? species.data?.genus ?? "\u00a0"}
               navigation={neighbors}
               badges={
                 <>
@@ -174,7 +178,27 @@ export function PokemonDetailView({ idParam }: { idParam: string }) {
             />
           ) : null}
         </DetailLayout>
-      </ViewTransition>
+      </PageTransition>
     </>
+  );
+}
+
+/**
+ * The skeleton is only for pages opened directly. The boundary lives in here, and
+ * the route has no loading.tsx, so that a page opened from a list replaces it when
+ * ready: with a skeleton in between, the screen flashes.
+ */
+export function PokemonDetailView({ idParam }: { idParam: string }) {
+  return (
+    <Suspense
+      fallback={
+        <>
+          <DetailHeaderFallback />
+          <DetailSkeleton />
+        </>
+      }
+    >
+      <PokemonDetail idParam={idParam} />
+    </Suspense>
   );
 }

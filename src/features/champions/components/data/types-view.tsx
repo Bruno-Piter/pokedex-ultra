@@ -68,6 +68,27 @@ const TEXT = defineText({
     chart: "Tabela completa de tipos",
     chartNote: "Tipos de ataque à esquerda, tipos de defesa no topo.",
   },
+  ja: {
+    tabTitle: "チャンピオンズのタイプ相性",
+    heading: "ポケモンチャンピオンズのタイプ相性",
+    types: "タイプ",
+    strong: "効果ばつぐん",
+    noStrong: "ばつぐんになるタイプはありません。",
+    weak: "いまひとつ",
+    noWeak: "いまひとつになるタイプはありません。",
+    none: "効果なし",
+    best: "2つのタイプのうち、相手によく効くほうの倍率です。",
+    nobody: "チャンピオンズには、この2つのタイプを持つポケモンがいません。",
+    pick: "タイプを1つか2つ選んでください",
+    moves: (types) => `${types}の技`,
+    movesNote: "各タイプに与えるダメージ。",
+    pokemon: (types) => `${types}のポケモン`,
+    pokemonNote: "各タイプから受けるダメージ。",
+    mostUsed: (types) => `よく使われる${types}のポケモン`,
+    mostUsedNote: "今シーズンの大会チームでの採用率。",
+    chart: "タイプ相性表",
+    chartNote: "左が攻撃するタイプ、上が受けるタイプです。",
+  },
 });
 
 const MAX_TYPES = 2;

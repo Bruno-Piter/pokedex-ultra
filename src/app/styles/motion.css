@@ -80,28 +80,29 @@
   }
 }
 
+/* The page being left stays until the next one covers it: no empty screen between them. */
 ::view-transition-old(.nav-forward) {
   --slide-offset: -48px;
   animation:
-    150ms ease-in both vt-fade reverse,
+    220ms ease-out both vt-fade reverse,
     360ms var(--ease-out-expo) both vt-slide reverse;
 }
 ::view-transition-new(.nav-forward) {
   --slide-offset: 48px;
   animation:
-    220ms ease-out 100ms both vt-fade,
+    200ms ease-out both vt-fade,
     360ms var(--ease-out-expo) both vt-slide;
 }
 ::view-transition-old(.nav-back) {
   --slide-offset: 48px;
   animation:
-    150ms ease-in both vt-fade reverse,
+    220ms ease-out both vt-fade reverse,
     360ms var(--ease-out-expo) both vt-slide reverse;
 }
 ::view-transition-new(.nav-back) {
   --slide-offset: -48px;
   animation:
-    220ms ease-out 100ms both vt-fade,
+    200ms ease-out both vt-fade,
     360ms var(--ease-out-expo) both vt-slide;
 }
 
@@ -122,16 +123,22 @@
   }
 }
 
-/* The header and the dock stay put while pages change underneath. */
+/* The device (its frame, the header and the dock) stays put while pages change inside it. */
+::view-transition-group(dex-shell) {
+  animation: none;
+  z-index: 90;
+}
 ::view-transition-group(site-header),
 ::view-transition-group(app-dock) {
   animation: none;
   z-index: 100;
 }
+::view-transition-old(dex-shell),
 ::view-transition-old(site-header),
 ::view-transition-old(app-dock) {
   display: none;
 }
+::view-transition-new(dex-shell),
 ::view-transition-new(site-header),
 ::view-transition-new(app-dock) {
   animation: none;

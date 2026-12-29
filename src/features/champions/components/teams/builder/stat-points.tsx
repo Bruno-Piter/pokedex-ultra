@@ -29,6 +29,13 @@ const TEXT = defineText({
     pointsOf: (stat) => `Pontos de ${stat}`,
     left: "a distribuir",
   },
+  ja: {
+    stat: "能力",
+    points: "ポイント",
+    final: "Lv. 50",
+    pointsOf: (stat) => `${stat}のポイント`,
+    left: "残り",
+  },
 });
 
 type StatPointsEditorProps = {

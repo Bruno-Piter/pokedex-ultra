@@ -12,6 +12,7 @@ import { cn } from "@/lib/utils";
 const TEXT = defineText({
   en: { label: "Filter by type" },
   pt: { label: "Filtrar por tipo" },
+  ja: { label: "タイプで絞り込む" },
 });
 
 type QuickTypesProps = {

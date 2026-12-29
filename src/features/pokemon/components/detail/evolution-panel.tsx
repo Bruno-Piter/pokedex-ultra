@@ -22,6 +22,7 @@ import {
   type EvolutionNode,
 } from "@/features/pokemon/utils/evolution-chain";
 import { formatDexNumber, getPokemonTypeColors } from "@/features/pokemon/utils/format";
+import { useEvolutionNames } from "@/features/pokemon/hooks/use-game-text";
 import { defineText } from "@/lib/i18n/language";
 import { useLanguage, useText } from "@/lib/i18n/use-language";
 import { cn } from "@/lib/utils";
@@ -70,6 +71,28 @@ const TEXT = defineText({
     chainHint: "Toque em um Pokémon para abrir.",
     forms: "Formas",
     formsHint: "Megaevoluções, Gigantamax e outras variações.",
+  },
+  ja: {
+    groups: {
+      mega: "メガシンカ",
+      gmax: "キョダイマックス",
+      primal: "ゲンシカイキ",
+      regional: "リージョンフォーム",
+      other: "その他のすがた",
+    },
+    and: "・",
+    or: "または",
+    baby: "ベビィ",
+    viewing: "表示中",
+    evolves: "進化する",
+    from: (form) => `${form}から`,
+    olderGames: "以前の作品",
+    error: "進化の流れを読み込めませんでした",
+    noEvolution: (name) => `${name}は進化しません`,
+    chain: "進化の流れ",
+    chainHint: "ポケモンをタップすると開きます。",
+    forms: "すがた",
+    formsHint: "メガシンカ、キョダイマックスなど。",
   },
 });
 
@@ -294,15 +317,17 @@ export function EvolutionPanel({ currentId, displayName, catalog, species }: Evo
   const chainId = species.data?.evolutionChainId;
   const chain = useEvolutionChain(chainId);
   const movesIndex = useMovesIndex();
+  const names = useEvolutionNames();
 
   const tree = useMemo(() => {
     if (!chain.data || !catalog.data) return null;
     const moves = movesIndex.data?.moves;
     return buildEvolutionTree(chain.data.chain, catalog.data, {
       language,
+      names,
       move: moves ? (slug) => moves.get(slug)?.label ?? slug : undefined,
     });
-  }, [chain.data, catalog.data, movesIndex.data, language]);
+  }, [chain.data, catalog.data, movesIndex.data, names, language]);
 
   const failed = species.isError || chain.isError || catalog.isError;
   if (failed) {

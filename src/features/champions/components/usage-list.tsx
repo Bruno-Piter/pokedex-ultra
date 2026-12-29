@@ -18,6 +18,11 @@ const TEXT = defineText({
     less: "Mostrar menos",
     all: (count) => `Mostrar todos (${count})`,
   },
+  ja: {
+    empty: "データがまだ足りません。",
+    less: "閉じる",
+    all: (count) => `${count}件すべて表示`,
+  },
 });
 
 export type UsageRow = {

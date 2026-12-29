@@ -14,6 +14,7 @@ import { useText } from "@/lib/i18n/use-language";
 const TEXT = defineText({
   en: { sort: "Sort by", reverse: "Reverse order" },
   pt: { sort: "Ordenar por", reverse: "Inverter a ordem" },
+  ja: { sort: "並び順", reverse: "順序を逆にする" },
 });
 
 type SortSelectProps<T extends string> = {

@@ -18,6 +18,11 @@ const TEXT = defineText({
     label: "Buscar Pokémon",
     clear: "Limpar busca",
   },
+  ja: {
+    placeholder: "名前か番号で検索…",
+    label: "ポケモンを検索",
+    clear: "検索を消す",
+  },
 });
 
 type DexSearchProps = {

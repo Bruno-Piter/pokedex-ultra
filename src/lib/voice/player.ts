@@ -1,3 +1,4 @@
+import type { Language } from "@/lib/i18n/language";
 import { createViewStore } from "@/lib/view-store";
 import { connectVoice, playBeeps } from "@/lib/voice/effects";
 
@@ -5,12 +6,19 @@ type VoiceState = {
   status: "idle" | "loading" | "playing" | "failed";
   /** What is being read: the national dex number. */
   species: number | null;
+  language: Language | null;
   /** Seconds until the first word and from there to the end, once it is playing. */
   delay: number;
   duration: number;
 };
 
-const IDLE: VoiceState = { status: "idle", species: null, delay: 0, duration: 0 };
+const IDLE: VoiceState = {
+  status: "idle",
+  species: null,
+  language: null,
+  delay: 0,
+  duration: 0,
+};
 const state = createViewStore<VoiceState>(IDLE);
 
 let current: { stop: () => void } | null = null;
@@ -31,6 +39,7 @@ export function stopVoice() {
  */
 export async function speak(
   species: number,
+  language: Language,
   theme: string | undefined,
   getUrl: () => Promise<string>,
 ) {
@@ -45,7 +54,7 @@ export async function speak(
     },
   };
   current = run;
-  state.set({ status: "loading", species });
+  state.set({ status: "loading", species, language });
 
   try {
     await context.resume();
@@ -73,7 +82,7 @@ export async function speak(
   } catch {
     if (current !== run) return;
     stopVoice();
-    state.set({ status: "failed", species });
+    state.set({ status: "failed", species, language });
   }
 }
 

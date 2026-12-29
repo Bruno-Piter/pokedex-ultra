@@ -7,7 +7,7 @@ import { NAV_ITEMS } from "@/components/layout/navigation";
 import { SlidingMarker } from "@/components/ui/sliding-marker";
 import { useLanguage } from "@/lib/i18n/use-language";
 
-const LABEL = { en: "Main", pt: "Principal" };
+const LABEL = { en: "Main", pt: "Principal", ja: "メイン" };
 
 /** Bottom navigation for phones and tablets; the header links replace it on desktop. */
 export function AppDock() {

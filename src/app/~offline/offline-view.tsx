@@ -20,6 +20,13 @@ const TEXT = defineText({
       "Esta página ainda não foi salva para uso sem internet. Os Pokémon que você já abriu continuam disponíveis; reconecte para carregar o resto.",
     retry: "Tentar de novo",
   },
+  ja: {
+    page: "オフライン",
+    title: "オフラインです",
+    message:
+      "このページは、まだオフライン用に保存されていません。一度開いたポケモンはそのまま見られます。続きは、インターネットにつないでから開いてください。",
+    retry: "もう一度試す",
+  },
 });
 
 export function OfflineView() {

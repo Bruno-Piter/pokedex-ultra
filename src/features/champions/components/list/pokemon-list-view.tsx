@@ -28,6 +28,7 @@ import { CardMetric } from "@/features/pokemon/components/catalog/pokemon-card";
 import { CardGridSkeleton } from "@/features/pokemon/components/catalog/pokemon-list-skeleton";
 import { getCardGrid } from "@/features/pokemon/components/catalog/row-layout";
 import { QuickTypes } from "@/features/pokemon/components/filters/quick-types";
+import { FORMAT_NAMES } from "@/features/champions/utils/stats-labels";
 import { defineText } from "@/lib/i18n/language";
 import { useLanguage } from "@/lib/i18n/use-language";
 
@@ -53,6 +54,17 @@ const TEXT = defineText({
     forms: "Formas",
     all: "Todos",
     regular: "Normais",
+  },
+  ja: {
+    tabTitle: "チャンピオンズのポケモン",
+    heading: "チャンピオンズのポケモン",
+    count: (regulation) => `匹（${regulation}）`,
+    empty: "ポケモンが見つかりません",
+    emptyHint: "この検索と条件に合うポケモンは、チャンピオンズにいません。",
+    clear: "条件を消す",
+    forms: "すがた",
+    all: "すべて",
+    regular: "通常",
   },
 });
 
@@ -120,7 +132,7 @@ export function PokemonListView() {
   const forms: { value: FormFilter; label: string }[] = [
     { value: "all", label: t.all },
     { value: "pokemon", label: t.regular },
-    { value: "megas", label: "Megas" },
+    { value: "megas", label: FORMAT_NAMES[language].megas },
   ];
   return (
     <ChampionsPage

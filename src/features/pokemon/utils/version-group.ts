@@ -1,5 +1,6 @@
 import type { MovesIndex } from "@/lib/data/moves";
 import type { PokemonMove } from "@/features/pokemon/types";
+import type { Language } from "@/lib/i18n/language";
 import { titleCase } from "@/features/pokemon/utils/format";
 
 const VERSION_GROUP_LABELS: Record<string, string> = {
@@ -38,6 +39,42 @@ const VERSION_GROUP_LABELS: Record<string, string> = {
   champions: "Pokémon Champions",
 };
 
+const JAPANESE_LABELS: Record<string, string> = {
+  "red-green-japan": "赤・緑",
+  "blue-japan": "青",
+  "red-blue": "赤・青（海外版）",
+  yellow: "ピカチュウ",
+  "gold-silver": "金・銀",
+  crystal: "クリスタル",
+  "ruby-sapphire": "ルビー・サファイア",
+  emerald: "エメラルド",
+  colosseum: "コロシアム",
+  xd: "XD 闇の旋風ダーク・ルギア",
+  "firered-leafgreen": "ファイアレッド・リーフグリーン",
+  "diamond-pearl": "ダイヤモンド・パール",
+  platinum: "プラチナ",
+  "heartgold-soulsilver": "ハートゴールド・ソウルシルバー",
+  "black-white": "ブラック・ホワイト",
+  "black-2-white-2": "ブラック2・ホワイト2",
+  "x-y": "X・Y",
+  "omega-ruby-alpha-sapphire": "オメガルビー・アルファサファイア",
+  "sun-moon": "サン・ムーン",
+  "ultra-sun-ultra-moon": "ウルトラサン・ウルトラムーン",
+  "lets-go-pikachu-lets-go-eevee": "Let's Go! ピカチュウ・イーブイ",
+  "sword-shield": "ソード・シールド",
+  "the-isle-of-armor": "鎧の孤島",
+  "the-crown-tundra": "冠の雪原",
+  "brilliant-diamond-shining-pearl": "ブリリアントダイヤモンド・シャイニングパール",
+  "brilliant-diamond-and-shining-pearl": "ブリリアントダイヤモンド・シャイニングパール",
+  "legends-arceus": "LEGENDS アルセウス",
+  "scarlet-violet": "スカーレット・バイオレット",
+  "the-teal-mask": "碧の仮面",
+  "the-indigo-disk": "藍の円盤",
+  "legends-za": "LEGENDS Z-A",
+  "mega-dimension": "M次元ラッシュ",
+  champions: "ポケモンチャンピオンズ",
+};
+
 /** DLC version groups are shown together with their base game. */
 const VERSION_GROUP_FAMILY: Record<string, string> = {
   "the-isle-of-armor": "sword-shield",
@@ -47,8 +84,9 @@ const VERSION_GROUP_FAMILY: Record<string, string> = {
   "mega-dimension": "legends-za",
 };
 
-export function getVersionGroupLabel(name: string): string {
-  return VERSION_GROUP_LABELS[name] ?? titleCase(name);
+export function getVersionGroupLabel(name: string, language: Language): string {
+  const local = language === "ja" ? JAPANESE_LABELS[name] : undefined;
+  return local ?? VERSION_GROUP_LABELS[name] ?? titleCase(name);
 }
 
 export function getVersionGroupFamily(name: string): string {
@@ -71,6 +109,7 @@ export type GameOption = {
 export function getGameOptions(
   moves: readonly PokemonMove[],
   index: Pick<MovesIndex, "versionGroupByName">,
+  language: Language,
 ): GameOption[] {
   const families = new Map<
     string,
@@ -101,7 +140,7 @@ export function getGameOptions(
       );
       return {
         id,
-        label: getVersionGroupLabel(id),
+        label: getVersionGroupLabel(id, language),
         order: info?.order ?? Math.max(0, ...memberOrders),
         generation: info?.generation ?? 0,
         members: [...family.members],

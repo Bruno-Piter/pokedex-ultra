@@ -41,9 +41,10 @@ function createFormat(language: Language) {
       return (withYear ? fullDate : shortDate).format(parsed);
     },
 
-    /** "1st", or "1º" in Portuguese. */
+    /** "1st", "1º" in Portuguese or "1位" in Japanese. */
     placing(placing: number) {
       if (language === "pt") return `${placing}º`;
+      if (language === "ja") return `${placing}位`;
       const teens = placing % 100 >= 11 && placing % 100 <= 13;
       const suffix = teens ? "th" : (["th", "st", "nd", "rd"][placing % 10] ?? "th");
       return `${placing}${suffix}`;
@@ -53,7 +54,11 @@ function createFormat(language: Language) {
 
 export type Format = ReturnType<typeof createFormat>;
 
-const FORMATS: Localized<Format> = { en: createFormat("en"), pt: createFormat("pt") };
+const FORMATS: Localized<Format> = {
+  en: createFormat("en"),
+  pt: createFormat("pt"),
+  ja: createFormat("ja"),
+};
 
 export function getFormat(language: Language): Format {
   return FORMATS[language];

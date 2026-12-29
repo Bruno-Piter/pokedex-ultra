@@ -22,6 +22,12 @@ const TEXT = defineText({
     teams: (count) => `${count} times`,
     source: (tournaments, start) => `de ${tournaments} torneios desde ${start}`,
   },
+  ja: {
+    place: (place, name, share) => `${place}位：${name}、${share}のチームが採用`,
+    intro: "使用率上位のポケモン：",
+    teams: (count) => `${count}チーム`,
+    source: (tournaments, start) => `${start}以降の${tournaments}大会のデータ。`,
+  },
 });
 
 /** Left to right: second, first and third place. */

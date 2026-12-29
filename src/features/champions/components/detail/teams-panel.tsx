@@ -45,6 +45,20 @@ const TEXT = defineText({
     notInTop: (name, count) => `${name} não está em nenhum dos ${count} melhores times da temporada.`,
     more: "Mostrar mais times",
   },
+  ja: {
+    popular: "人気順",
+    winRate: "勝率順",
+    partners: "相性のいい仲間",
+    partnersNote: "一緒に使われる割合と、そのときの勝率。",
+    order: "並び順",
+    empty: "チームはまだありません",
+    emptyHint: (name) => `今シーズン、${name}を使った大会チームはありません。`,
+    topTeams: (name) => `${name}の上位チーム`,
+    error: "チームを読み込めませんでした",
+    loading: "チームを読み込み中",
+    notInTop: (name, count) => `今シーズンの上位${count}チームに${name}はいません。`,
+    more: "もっと見る",
+  },
 });
 
 type PartnerSort = "share" | "winRate";

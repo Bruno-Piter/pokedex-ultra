@@ -137,7 +137,7 @@ export function formatHeight(height: number, language: Language): string {
   return `${getFormat(language).decimal(height / 10)} m`;
 }
 
-const GENDERLESS = { en: "Genderless", pt: "Sem gênero" };
+const GENDERLESS = { en: "Genderless", pt: "Sem gênero", ja: "性別不明" };
 
 /** Female share in % (gender_rate is in eighths), or null when genderless. */
 export function getFemaleRatio(genderRate: number): number | null {
@@ -169,10 +169,30 @@ export const GENERATION_RANGES = [
   { gen: 9, short: "IX", region: "Paldea" },
 ] as const;
 
-const GENERATION = { en: "Generation", pt: "Geração" };
+const JAPANESE_REGIONS: Record<string, string> = {
+  Kanto: "カントー",
+  Johto: "ジョウト",
+  Hoenn: "ホウエン",
+  Sinnoh: "シンオウ",
+  Unova: "イッシュ",
+  Kalos: "カロス",
+  Alola: "アローラ",
+  Galar: "ガラル",
+  Hisui: "ヒスイ",
+  Paldea: "パルデア",
+};
 
-/** "Generation IV" */
-export function getGenerationLabel(generation: number, language: Language): string {
+export function getRegionName(region: string, language: Language): string {
+  return (language === "ja" && JAPANESE_REGIONS[region]) || region;
+}
+
+const GENERATION = { en: "Generation", pt: "Geração" };
+const SHORT_GENERATION = { en: "Gen", pt: "Ger." };
+
+/** "Generation IV", "Gen IV" when short, or "第4世代" in Japanese. */
+export function getGenerationLabel(generation: number, language: Language, short = false): string {
+  if (language === "ja") return `第${generation}世代`;
   const range = GENERATION_RANGES.find(({ gen }) => gen === generation);
-  return `${GENERATION[language]} ${range?.short ?? generation}`;
+  const word = (short ? SHORT_GENERATION : GENERATION)[language];
+  return `${word} ${range?.short ?? generation}`;
 }

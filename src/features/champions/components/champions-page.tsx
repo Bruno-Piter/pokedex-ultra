@@ -5,6 +5,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { ErrorState } from "@/components/feedback/error-state";
 import { Header } from "@/components/layout/header";
+import { PageTransition } from "@/components/layout/page-transition";
 import { ScrollToTop } from "@/components/layout/scroll-to-top";
 import { Skeleton } from "@/components/ui/skeleton";
 import { BATTLE_DATA_SITE } from "@/lib/data/battle-data";
@@ -37,6 +38,17 @@ const TEXT = defineText({
       "Projeto de fã, não oficial, sem ligação com Nintendo, Game Freak, Creatures ou The Pokémon Company.",
     error: "Não foi possível carregar os dados do Champions",
     loading: "Carregando",
+  },
+  ja: {
+    results: "大会の結果：",
+    battleData: "対戦データ：",
+    gameData: "ゲームのデータ：",
+    and: "と",
+    updated: (date) => `${date}に更新。`,
+    unofficial:
+      "非公式のファン作品です。任天堂、ゲームフリーク、クリーチャーズ、株式会社ポケモンとは関係ありません。",
+    error: "チャンピオンズのデータを読み込めませんでした",
+    loading: "読み込み中",
   },
 });
 
@@ -114,52 +126,54 @@ export function ChampionsPage({
   return (
     <>
       <Header search={search} page={back} />
-      <main
-        className={cn(
-          "mx-auto w-full max-w-7xl px-safe pt-2 pb-dock lg:pt-6",
-          className,
-        )}
-      >
-        {title ? (
-          <div className="mb-4 flex flex-wrap items-end justify-between gap-x-4 gap-y-3">
-            <div className="min-w-0">
-              <h1 className="font-heading text-[1.75rem] leading-tight font-black tracking-tight font-wide lg:text-4xl">
-                {title}
-              </h1>
-              {description ? (
-                <div className="mt-1 text-sm text-pretty text-muted-foreground">
-                  {data ? description(data) : <Skeleton className="h-4 w-56 max-w-full" />}
-                </div>
-              ) : null}
+      <PageTransition>
+        <main
+          className={cn(
+            "mx-auto w-full max-w-7xl px-safe pt-2 pb-dock lg:pt-6",
+            className,
+          )}
+        >
+          {title ? (
+            <div className="mb-4 flex flex-wrap items-end justify-between gap-x-4 gap-y-3">
+              <div className="min-w-0">
+                <h1 className="font-heading text-[1.75rem] leading-tight font-black tracking-tight font-wide lg:text-4xl">
+                  {title}
+                </h1>
+                {description ? (
+                  <div className="mt-1 text-sm text-pretty text-muted-foreground">
+                    {data ? description(data) : <Skeleton className="h-4 w-56 max-w-full" />}
+                  </div>
+                ) : null}
+              </div>
+              {actions}
             </div>
-            {actions}
-          </div>
-        ) : null}
-        {toolbar}
+          ) : null}
+          {toolbar}
 
-        {data ? (
-          children(data)
-        ) : isError ? (
-          <ErrorState
-            title={t.error}
-            onRetry={() => void refetch()}
-            retrying={isFetching}
-          />
-        ) : (
-          (skeleton ?? (
-            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3" aria-busy aria-label={t.loading}>
-              {Array.from({ length: 9 }).map((_, index) => (
-                <Skeleton
-                  key={index}
-                  className="h-24 rounded-3xl"
-                  style={{ opacity: 1 - index * 0.09 }}
-                />
-              ))}
-            </div>
-          ))
-        )}
-        <ChampionsCredits data={data} />
-      </main>
+          {data ? (
+            children(data)
+          ) : isError ? (
+            <ErrorState
+              title={t.error}
+              onRetry={() => void refetch()}
+              retrying={isFetching}
+            />
+          ) : (
+            (skeleton ?? (
+              <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3" aria-busy aria-label={t.loading}>
+                {Array.from({ length: 9 }).map((_, index) => (
+                  <Skeleton
+                    key={index}
+                    className="h-24 rounded-3xl"
+                    style={{ opacity: 1 - index * 0.09 }}
+                  />
+                ))}
+              </div>
+            ))
+          )}
+          <ChampionsCredits data={data} />
+        </main>
+      </PageTransition>
       {data ? <EntrySheet data={data} /> : null}
       <ScrollToTop />
     </>

@@ -25,6 +25,15 @@ const TEXT = defineText({
     win: "Vit.",
     use: "Uso",
   },
+  ja: {
+    usage: "使用率",
+    winRate: "勝率",
+    bst: "種族値合計",
+    number: "番号",
+    name: "名前",
+    win: "勝率",
+    use: "使用",
+  },
 });
 
 export type ListSort = "usage" | "winRate" | "number" | "name" | StatFilterStat;

@@ -7,14 +7,22 @@ import { TAB_BAR_CLASS, tabClass, TabPill } from "@/components/ui/tab-bar";
 import { useLanguage } from "@/lib/i18n/use-language";
 
 const SECTIONS = [
-  { href: "/champions/moves", label: { en: "Moves", pt: "Golpes" }, icon: Swords },
-  { href: "/champions/items", label: { en: "Items", pt: "Itens" }, icon: Backpack },
-  { href: "/champions/abilities", label: { en: "Abilities", pt: "Habilidades" }, icon: Sparkles },
-  { href: "/champions/effects", label: { en: "Effects", pt: "Efeitos" }, icon: CloudLightning },
-  { href: "/champions/types", label: { en: "Types", pt: "Tipos" }, icon: Shapes },
+  { href: "/champions/moves", label: { en: "Moves", pt: "Golpes", ja: "技" }, icon: Swords },
+  { href: "/champions/items", label: { en: "Items", pt: "Itens", ja: "持ち物" }, icon: Backpack },
+  { href: "/champions/abilities", label: {
+    en: "Abilities",
+    pt: "Habilidades",
+    ja: "特性",
+  }, icon: Sparkles },
+  { href: "/champions/effects", label: {
+    en: "Effects",
+    pt: "Efeitos",
+    ja: "効果",
+  }, icon: CloudLightning },
+  { href: "/champions/types", label: { en: "Types", pt: "Tipos", ja: "タイプ" }, icon: Shapes },
 ];
 
-const NAV_LABEL = { en: "Champions data", pt: "Dados do Champions" };
+const NAV_LABEL = { en: "Champions data", pt: "Dados do Champions", ja: "チャンピオンズのデータ" };
 
 /** Switches between the reference lists; Back leaves them all at once. */
 export function DataNav() {

@@ -27,6 +27,15 @@ const TEXT = defineText({
     retry: "Tentar de novo",
     retrying: "Tentando…",
   },
+  ja: {
+    title: "うまくいきませんでした",
+    message: "データを読み込めませんでした。接続を確かめて、もう一度試してください。",
+    offlineTitle: "オフラインです",
+    offlineMessage:
+      "まだオフライン用に保存されていません。インターネットにつながると読み込みます。",
+    retry: "もう一度試す",
+    retrying: "読み込み中…",
+  },
 });
 
 type ErrorStateProps = {

@@ -22,6 +22,7 @@ const TEXT = defineText({
     all: "All",
     held: "Held",
     berries: "Berries",
+    megaStones: "Mega Stones",
     usage: "% of tournament teams",
   },
   pt: {
@@ -36,7 +37,23 @@ const TEXT = defineText({
     all: "Todos",
     held: "Comuns",
     berries: "Berries",
+    megaStones: "Mega Stones",
     usage: "% dos times de torneio",
+  },
+  ja: {
+    page: {
+      tabTitle: "チャンピオンズの持ち物",
+      heading: "ポケモンチャンピオンズの持ち物",
+      noun: "個の持ち物",
+      search: "持ち物を検索",
+      empty: "持ち物が見つかりません",
+    },
+    kind: "種類",
+    all: "すべて",
+    held: "道具",
+    berries: "きのみ",
+    megaStones: "メガストーン",
+    usage: "大会チームでの使用率",
   },
 });
 
@@ -47,7 +64,7 @@ export function ItemsView() {
     { value: "all", label: t.all },
     { value: "held", label: t.held },
     { value: "berries", label: t.berries },
-    { value: "megaStones", label: "Mega Stones" },
+    { value: "megaStones", label: t.megaStones },
   ];
   return (
     <DataPage

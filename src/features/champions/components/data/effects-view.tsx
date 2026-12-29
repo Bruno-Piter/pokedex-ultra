@@ -28,6 +28,14 @@ const TEXT = defineText({
     before: (rule) => `Em Scarlet e Violet: ${rule}.`,
     immune: "Não afeta",
   },
+  ja: {
+    tabTitle: "チャンピオンズの効果",
+    heading: "ポケモンチャンピオンズの対戦の効果",
+    kinds: "効果の種類",
+    changed: "変更",
+    before: (rule) => `スカーレット・バイオレットでは：${rule}。`,
+    immune: "効かないタイプ",
+  },
 });
 
 function SourceChip({ kind, id, data }: { kind: EntryKind; id: string; data: ChampionsData }) {

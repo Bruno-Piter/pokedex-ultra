@@ -1,7 +1,5 @@
 import type { Metadata } from "next";
-import { Suspense } from "react";
 import { ChampionsDetailView } from "@/features/champions/components/detail/champions-detail-view";
-import Loading from "./loading";
 
 type PageProps = {
   params: Promise<{ slug: string }>;
@@ -26,9 +24,5 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 
 export default async function ChampionsPokemonDetailPage({ params }: PageProps) {
   const { slug } = await params;
-  return (
-    <Suspense fallback={<Loading />}>
-      <ChampionsDetailView slug={slug} />
-    </Suspense>
-  );
+  return <ChampionsDetailView slug={slug} />;
 }

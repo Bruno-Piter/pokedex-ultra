@@ -1,4 +1,5 @@
 import type { StatName } from "@/features/pokemon/types";
+import type { GameNames } from "@/lib/data/game-text";
 import { fetchDataFile } from "@/lib/data/version";
 
 /** Order of the `stats` array in catalog.json. */
@@ -63,7 +64,7 @@ export type CatalogPokemon = {
   name: string;
   /** National dex number. */
   speciesId: number;
-  /** Official English name, e.g. "Mega Charizard X". */
+  /** Official name in the current language, e.g. "Mega Charizard X". */
   displayName: string;
   isDefault: boolean;
   form: { kind: FormKind; battleOnly: boolean } | null;
@@ -101,19 +102,29 @@ export type Catalog = {
   moveNames: string[];
 };
 
+/** Lowercase words without accents. Hiragana becomes katakana, the way names are written. */
 export function normalizeSearchText(text: string): string {
   return text
     .toLowerCase()
-    .normalize("NFD")
+    .normalize("NFKD")
     .replace(/[̀-ͯ]/g, "")
-    .replace(/[^a-z0-9]+/g, " ")
+    .normalize("NFC")
+    .replace(/[ぁ-ゖ]/g, (kana) => String.fromCharCode(kana.charCodeAt(0) + 0x60))
+    .replace(/[^a-z0-9ァ-ヺー々一-鿿]+/g, " ")
     .trim();
+}
+
+/** Finds an entry by its English name too, whatever the language. */
+export function searchText(...names: (string | undefined)[]): string {
+  return [...new Set(names.filter((name) => name !== undefined).map(normalizeSearchText))].join(" ");
 }
 
 export function hydrateCatalogPokemon(
   entry: CatalogPayloadPokemon,
   moveNames: string[],
+  names?: GameNames,
 ): CatalogPokemon {
+  const localName = names?.pokemon[entry.displayName];
   const stats = {} as Record<StatName, number>;
   CATALOG_STAT_ORDER.forEach((stat, index) => {
     stats[stat] = entry.stats[index] ?? 0;
@@ -123,7 +134,7 @@ export function hydrateCatalogPokemon(
     id: entry.id,
     name: entry.name,
     speciesId: entry.speciesId,
-    displayName: entry.displayName,
+    displayName: localName ?? entry.displayName,
     isDefault: entry.isDefault,
     form: entry.form ?? null,
     generation: entry.generation,
@@ -139,17 +150,17 @@ export function hydrateCatalogPokemon(
     baseExperience: entry.baseExperience,
     sprites: entry.sprites,
     moves: new Set(entry.moves.map((index) => moveNames[index])),
-    search: `${normalizeSearchText(entry.name)} ${normalizeSearchText(entry.displayName)}`,
+    search: searchText(entry.name, entry.displayName, localName),
   };
 }
 
-export function hydrateCatalog(payload: CatalogPayload): Catalog {
+export function hydrateCatalog(payload: CatalogPayload, names?: GameNames): Catalog {
   if (payload?.version !== 2 || !Array.isArray(payload.pokemon)) {
     throw new Error("Unsupported catalog format");
   }
 
   const list = payload.pokemon
-    .map((entry) => hydrateCatalogPokemon(entry, payload.moveNames))
+    .map((entry) => hydrateCatalogPokemon(entry, payload.moveNames, names))
     .sort((a, b) => a.id - b.id);
 
   const byId = new Map<number, CatalogPokemon>();
@@ -172,7 +183,7 @@ export function hydrateCatalog(payload: CatalogPayload): Catalog {
   const abilities = new Map<string, AbilityInfo>(
     Object.entries(payload.abilities ?? {}).map(([slug, ability]) => [
       slug,
-      { name: ability.name, effect: ability.effect ?? null },
+      { name: names?.abilities[ability.name] ?? ability.name, effect: ability.effect ?? null },
     ]),
   );
 
@@ -189,8 +200,12 @@ export function hydrateCatalog(payload: CatalogPayload): Catalog {
   };
 }
 
-export async function fetchCatalog(signal?: AbortSignal): Promise<Catalog> {
-  return hydrateCatalog(await fetchDataFile<CatalogPayload>("catalog.json", signal));
+export async function fetchCatalog(
+  names: Promise<GameNames | undefined>,
+  signal?: AbortSignal,
+): Promise<Catalog> {
+  const payload = fetchDataFile<CatalogPayload>("catalog.json", signal);
+  return hydrateCatalog(...(await Promise.all([payload, names])));
 }
 
 /** Finds a Pokémon by numeric id or slug (route params accept both). */

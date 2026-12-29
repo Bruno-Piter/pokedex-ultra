@@ -29,6 +29,13 @@ const TEXT = defineText({
     sortByNumber: "Ordenar por número",
     sortBy: (stat) => `Ordenar por ${stat}`,
   },
+  ja: {
+    name: "名前",
+    type: "タイプ",
+    abilities: "特性",
+    sortByNumber: "番号順に並べる",
+    sortBy: (stat) => `${stat}順に並べる`,
+  },
 });
 
 function SortArrow({ direction }: { direction: "asc" | "desc" }) {

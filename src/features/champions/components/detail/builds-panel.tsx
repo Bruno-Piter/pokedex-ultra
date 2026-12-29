@@ -30,6 +30,16 @@ const TEXT = defineText({
     source: "de torneios",
     order: "Ordem",
   },
+  ja: {
+    popular: "人気順",
+    bestWinRate: "勝率順",
+    empty: "型はまだありません",
+    emptyHint: (name) =>
+      `今シーズンは${name}を使った大会チームが少なく、どの型が強いかまだ分かりません。`,
+    sets: () => "個の型",
+    source: "大会のデータ",
+    order: "並び順",
+  },
 });
 
 type BuildSort = "count" | "winRate";

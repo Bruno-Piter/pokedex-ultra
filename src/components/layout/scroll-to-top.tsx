@@ -5,7 +5,7 @@ import { ArrowUp } from "lucide-react";
 import { useScrolledPast } from "@/hooks/use-window-scroll";
 import { useLanguage } from "@/lib/i18n/use-language";
 
-const LABEL = { en: "Back to top", pt: "Voltar ao topo" };
+const LABEL = { en: "Back to top", pt: "Voltar ao topo", ja: "一番上へ戻る" };
 
 export function ScrollToTop({ threshold = 900 }: { threshold?: number }) {
   const [language] = useLanguage();

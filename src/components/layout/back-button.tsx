@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { defineText } from "@/lib/i18n/language";
 import { useText } from "@/lib/i18n/use-language";
 
-const TEXT = defineText({ en: { back: "Back" }, pt: { back: "Voltar" } });
+const TEXT = defineText({ en: { back: "Back" }, pt: { back: "Voltar" }, ja: { back: "戻る" } });
 
 /** "Back" above the content; on phones the header has its own. */
 export function BackButton({ onClick }: { onClick: () => void }) {

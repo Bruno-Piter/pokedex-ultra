@@ -4,7 +4,7 @@ import { AnimatePresence, motion, type PanInfo } from "framer-motion";
 import { ChevronLeft, ChevronRight, Sparkles } from "lucide-react";
 import { useState, ViewTransition, type ReactNode } from "react";
 import { FavoriteButton } from "@/features/pokemon/components/favorite";
-import { ListenButton, VoiceCaption } from "@/features/pokemon/components/listen";
+import { VoiceButtons, VoiceCaption } from "@/features/pokemon/components/listen";
 import { PokemonArtwork } from "@/features/pokemon/components/pokemon-artwork";
 import { TypeBadge } from "@/features/pokemon/components/type-badge";
 import { formatDexNumber } from "@/features/pokemon/utils/format";
@@ -16,6 +16,7 @@ const TEXT = defineText({
   en: {
     showRegular: "Show regular colors",
     showShiny: "Show shiny colors",
+    shinyColors: "Shiny",
     shiny: (name: string) => `Shiny ${name}`,
     previous: (name: string) => `Previous: ${name}`,
     next: (name: string) => `Next: ${name}`,
@@ -23,9 +24,18 @@ const TEXT = defineText({
   pt: {
     showRegular: "Mostrar cores normais",
     showShiny: "Mostrar cores shiny",
+    shinyColors: "Shiny",
     shiny: (name) => `${name} shiny`,
     previous: (name) => `Anterior: ${name}`,
     next: (name) => `Próximo: ${name}`,
+  },
+  ja: {
+    showRegular: "通常の色を表示",
+    showShiny: "色違いを表示",
+    shinyColors: "色違い",
+    shiny: (name) => `色違いの${name}`,
+    previous: (name) => `前：${name}`,
+    next: (name) => `次：${name}`,
   },
 });
 
@@ -84,7 +94,7 @@ function ShinyToggle({ shiny, onToggle }: { shiny: boolean; onToggle: () => void
       >
         <Sparkles className="size-4" />
       </motion.span>
-      Shiny
+      {t.shinyColors}
     </motion.button>
   );
 }
@@ -232,11 +242,6 @@ export function PokemonHero({
             name={name}
             className="absolute bottom-0 -left-[13%] z-10 lg:-left-1"
           />
-          <ListenButton
-            species={species}
-            name={name}
-            className="absolute -right-[13%] bottom-0 z-10 lg:-right-1"
-          />
         </div>
       </div>
 
@@ -250,6 +255,7 @@ export function PokemonHero({
             <TypeBadge key={type} type={type} size="lg" className="ring-white/35" />
           ))}
         </div>
+        <VoiceButtons species={species} name={name} className="mt-4" />
         <VoiceCaption species={species} />
         {children}
       </div>

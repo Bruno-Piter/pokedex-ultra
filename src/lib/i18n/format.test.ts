@@ -3,6 +3,7 @@ import { getFormat } from "./format";
 
 const en = getFormat("en");
 const pt = getFormat("pt");
+const ja = getFormat("ja");
 
 describe("getFormat", () => {
   it("shows one decimal only where it matters", () => {
@@ -19,6 +20,7 @@ describe("getFormat", () => {
       "1st", "2nd", "3rd", "4th", "11th", "12th", "13th", "21st", "112th",
     ]);
     expect(pt.placing(21)).toBe("21º");
+    expect(ja.placing(21)).toBe("21位");
   });
 
   it("writes numbers and dates the Brazilian way in Portuguese", () => {
@@ -28,5 +30,6 @@ describe("getFormat", () => {
     expect(pt.number(12345)).toBe("12.345");
     expect(pt.date("2026-12-02")).toBe("2 de dez.");
     expect(en.date("2026-12-02", true)).toBe("Dec 2, 2026");
+    expect(ja.date("2026-12-02", true)).toBe("2026年12月2日");
   });
 });

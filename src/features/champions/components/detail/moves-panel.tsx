@@ -28,6 +28,14 @@ const TEXT = defineText({
     emptyHint: "Tente outra busca ou categoria.",
     note: "As porcentagens mostram a parte dos times de torneio dele que usa o golpe.",
   },
+  ja: {
+    placeholder: (count) => `${count}個の技やタイプを検索…`,
+    search: "技を検索",
+    category: "分類",
+    empty: "合う技がありません",
+    emptyHint: "別の言葉か分類で試してください。",
+    note: "割合は、このポケモンの大会チームのうち、その技を使ったチームの比率です。",
+  },
 });
 
 /** Everything the Pokémon can learn in Champions, most used first. */

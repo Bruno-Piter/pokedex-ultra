@@ -1,3 +1,5 @@
+import { searchText } from "@/lib/data/catalog";
+import type { GameNames } from "@/lib/data/game-text";
 import { fetchDataFile } from "@/lib/data/version";
 
 export type DamageClass = "physical" | "special" | "status";
@@ -42,8 +44,10 @@ export type MovesPayload = {
 export type MoveInfo = {
   name: string;
   id: number;
-  /** Official English name, e.g. "U-turn". */
+  /** Official name in the current language, e.g. "U-turn". */
   label: string;
+  /** Normalized names, for the search. */
+  search: string;
   type: string;
   damageClass: DamageClass;
   power: number | null;
@@ -79,17 +83,19 @@ function toDamageClass(value: string): DamageClass {
   return value === "physical" || value === "special" ? value : "status";
 }
 
-export function hydrateMovesIndex(payload: MovesPayload): MovesIndex {
+export function hydrateMovesIndex(payload: MovesPayload, names?: GameNames): MovesIndex {
   if (payload?.version !== 2 || !payload.moves) {
     throw new Error("Unsupported moves format");
   }
 
   const moves = new Map<string, MoveInfo>();
   for (const [name, move] of Object.entries(payload.moves)) {
+    const localName = names?.moves[move.label];
     moves.set(name, {
       name,
       id: move.id,
-      label: move.label,
+      label: localName ?? move.label,
+      search: searchText(move.label, localName),
       type: move.type,
       damageClass: toDamageClass(move.class),
       power: move.power,
@@ -111,8 +117,12 @@ export function hydrateMovesIndex(payload: MovesPayload): MovesIndex {
   };
 }
 
-export async function fetchMovesIndex(signal?: AbortSignal): Promise<MovesIndex> {
-  return hydrateMovesIndex(await fetchDataFile<MovesPayload>("moves.json", signal));
+export async function fetchMovesIndex(
+  names: Promise<GameNames | undefined>,
+  signal?: AbortSignal,
+): Promise<MovesIndex> {
+  const payload = fetchDataFile<MovesPayload>("moves.json", signal);
+  return hydrateMovesIndex(...(await Promise.all([payload, names])));
 }
 
 /**

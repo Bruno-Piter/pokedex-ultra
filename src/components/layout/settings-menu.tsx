@@ -44,6 +44,20 @@ const TEXT = defineText({
     soundOn: "Som de abertura ligado",
     soundOff: "Som de abertura desligado",
   },
+  ja: {
+    title: "設定",
+    theme: "テーマ",
+    themeNote: "タップで開きます",
+    language: "言語",
+    sprites: "画像",
+    spriteStyle: "画像の種類",
+    artwork: "イラスト",
+    pixelArt: "ドット絵",
+    sound: "音",
+    openingSound: "起動音",
+    soundOn: "起動音オン",
+    soundOff: "起動音オフ",
+  },
 });
 
 /** Each language is written in itself, so it can be found from any other. */

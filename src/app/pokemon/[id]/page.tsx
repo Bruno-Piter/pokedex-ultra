@@ -1,7 +1,4 @@
 import type { Metadata } from "next";
-import { Suspense } from "react";
-import { DetailHeaderFallback } from "@/features/pokemon/components/detail/detail-header-fallback";
-import { DetailSkeleton } from "@/features/pokemon/components/detail/detail-skeleton";
 import { PokemonDetailView } from "@/features/pokemon/components/detail/pokemon-detail-view";
 
 type PageProps = {
@@ -28,16 +25,5 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 export default async function PokemonPage({ params }: PageProps) {
   const { id } = await params;
 
-  return (
-    <Suspense
-      fallback={
-        <>
-          <DetailHeaderFallback />
-          <DetailSkeleton />
-        </>
-      }
-    >
-      <PokemonDetailView idParam={id} />
-    </Suspense>
-  );
+  return <PokemonDetailView idParam={id} />;
 }

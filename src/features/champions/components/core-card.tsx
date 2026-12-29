@@ -7,6 +7,7 @@ import { useFormat, useText } from "@/lib/i18n/use-language";
 const TEXT = defineText({
   en: { usage: (share: string) => `On ${share} of teams`, winRate: "win rate" },
   pt: { usage: (share) => `Em ${share} dos times`, winRate: "de vitórias" },
+  ja: { usage: (share) => `${share}のチームが採用`, winRate: "勝率" },
 });
 
 /** Two or three Pokémon that win together. */

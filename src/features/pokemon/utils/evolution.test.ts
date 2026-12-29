@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { makeCatalog } from "@/test/catalog-fixtures";
+import { JAPANESE_NAMES, makeCatalog } from "@/test/catalog-fixtures";
 import type { ChainLink, EvolutionDetail } from "@/features/pokemon/types";
 import { buildEvolutionTree, getStageCount } from "./evolution-chain";
 import { formatEvolutionDetail, getEvolutionLabel } from "./evolution-format";
@@ -44,6 +44,19 @@ describe("formatEvolutionDetail", () => {
     ).toBe("Level up · High Friendship · Night");
     expect(formatEvolutionDetail(detail({ trigger: "trade", held_item: named("kings-rock") }))).toBe(
       "Trade · Holding King's Rock",
+    );
+  });
+
+  it("uses the names of items and places in Japanese", () => {
+    const labels = { language: "ja", names: JAPANESE_NAMES.evolution } as const;
+    expect(formatEvolutionDetail(detail({ trigger: "trade", held_item: named("kings-rock") }), labels)).toBe(
+      "通信交換 · おうじゃのしるしを持たせる",
+    );
+    expect(formatEvolutionDetail(detail({ trigger: "level-up", location: named("mt-coronet") }), labels)).toBe(
+      "レベルアップ · 場所：テンガン山",
+    );
+    expect(formatEvolutionDetail(detail({ trigger: "level-up", region: named("alola") }), labels)).toBe(
+      "レベルアップ · 地方：アローラ",
     );
   });
 

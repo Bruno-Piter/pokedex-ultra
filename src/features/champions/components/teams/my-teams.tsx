@@ -31,6 +31,13 @@ const TEXT = defineText({
     unnamed: "Time sem nome",
     size: (count, max) => `${count} de ${max} Pokémon`,
   },
+  ja: {
+    create: "新しいチーム",
+    empty: "チームはまだありません",
+    emptyHint: "持ち物、技、特性、能力ポイントを決めて作れます。この端末に保存されます。",
+    unnamed: "名前のないチーム",
+    size: (count, max) => `ポケモン ${count}/${max}`,
+  },
 });
 
 const BUILDER = "/champions/teams/builder";

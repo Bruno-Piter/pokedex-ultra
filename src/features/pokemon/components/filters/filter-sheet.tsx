@@ -22,6 +22,12 @@ const TEXT = defineText({
     show: "Mostrar",
     results: (count) => (count === 1 ? "resultado" : "resultados"),
   },
+  ja: {
+    title: "絞り込み",
+    reset: "リセット",
+    show: "表示する",
+    results: () => "件",
+  },
 });
 
 type FilterSheetProps = {

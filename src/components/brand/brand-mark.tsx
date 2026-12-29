@@ -7,6 +7,7 @@ import { stopVoice } from "@/lib/voice/player";
 const TEXT = defineText({
   en: { close: "Close the Pokédex" },
   pt: { close: "Fechar a Pokédex" },
+  ja: { close: "図鑑を閉じる" },
 });
 
 /** Eyes and mouth of the Rotom Dex, which blinks from time to time. */

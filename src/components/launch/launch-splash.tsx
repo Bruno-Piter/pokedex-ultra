@@ -22,6 +22,7 @@ export function LaunchSplash() {
         <span className="dex-hint">
           <span lang="en">Tap to open</span>
           <span lang="pt-BR">Toque para abrir</span>
+          <span lang="ja">タップして開く</span>
         </span>
       </button>
     </div>

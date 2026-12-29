@@ -24,6 +24,9 @@ const INTRO_ITEMS = 18;
 const INTRO_STEP_MS = 26;
 const INTRO_DURATION_MS = 1000;
 
+/** Lists already seen, by their scroll memory: on the way back they show up at once. */
+const introduced = new WeakSet<ScrollMemory>();
+
 /**
  * Window-scrolled virtual grid: only the rows on screen are in the DOM, so
  * scrolling through all ~1,350 Pokémon stays smooth. One column makes it a
@@ -112,7 +115,7 @@ export function VirtualGrid<T>({
   }, [scroll, virtualizer]);
 
   // New filters: jump back to the top of the results and replay the intro.
-  const [intro, setIntro] = useState({ signature, active: true });
+  const [intro, setIntro] = useState(() => ({ signature, active: !introduced.has(scroll) }));
   if (intro.signature !== signature) {
     setIntro({ signature, active: true });
   }
@@ -126,6 +129,10 @@ export function VirtualGrid<T>({
     const listTop = Math.max(0, box.top - headerHeight - 120);
     if (window.scrollY > listTop) window.scrollTo({ top: listTop });
   }, [signature, box.top]);
+
+  useEffect(() => {
+    introduced.add(scroll);
+  }, [scroll]);
 
   useEffect(() => {
     if (!intro.active) return;

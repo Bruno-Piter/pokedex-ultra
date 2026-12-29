@@ -2,7 +2,7 @@
 
 import { useQueryClient } from "@tanstack/react-query";
 import { useEffect } from "react";
-import { gameTextQuery } from "@/features/pokemon/api/queries";
+import { gameTextQuery, voiceQuery } from "@/features/pokemon/api/queries";
 import { DEFAULT_LANGUAGE, LANGUAGES } from "@/lib/i18n/language";
 import { useLanguage } from "@/lib/i18n/use-language";
 
@@ -21,10 +21,12 @@ export function LanguageSync() {
     delete root.dataset.translating;
   }, [language]);
 
-  // Before any description shows up in English, and in time for offline use.
+  // Before any description or entry shows up in English, and in time for offline use.
   const queryClient = useQueryClient();
   useEffect(() => {
-    if (language === "pt") void queryClient.prefetchQuery(gameTextQuery());
+    if (language === "en") return;
+    void queryClient.prefetchQuery(gameTextQuery(language));
+    void queryClient.prefetchQuery(voiceQuery(language));
   }, [language, queryClient]);
 
   return null;

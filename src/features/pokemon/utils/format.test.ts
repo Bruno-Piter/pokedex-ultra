@@ -6,6 +6,7 @@ import {
   formatWeight,
   getCatchChance,
   getFemaleRatio,
+  getGenerationLabel,
   getTypeLabelColors,
   titleCase,
 } from "./format";
@@ -15,6 +16,14 @@ describe("formatDexNumber", () => {
     expect(formatDexNumber(6)).toBe("#006");
     expect(formatDexNumber(25)).toBe("#025");
     expect(formatDexNumber(1000)).toBe("#1000");
+  });
+});
+
+describe("getGenerationLabel", () => {
+  it("numbers generations the way each language does", () => {
+    expect(getGenerationLabel(4, "en")).toBe("Generation IV");
+    expect(getGenerationLabel(4, "pt", true)).toBe("Ger. IV");
+    expect(getGenerationLabel(4, "ja")).toBe("第4世代");
   });
 });
 

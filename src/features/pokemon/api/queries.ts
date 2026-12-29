@@ -1,8 +1,9 @@
-import { queryOptions } from "@tanstack/react-query";
+import { keepPreviousData, queryOptions, type QueryClient } from "@tanstack/react-query";
 import { fetchCatalog } from "@/lib/data/catalog";
-import { fetchGameText } from "@/lib/data/game-text";
+import { fetchGameText, type GameNames, type TranslatedLanguage } from "@/lib/data/game-text";
 import { fetchMovesIndex } from "@/lib/data/moves";
 import { fetchVoiceEntries } from "@/lib/data/voice";
+import type { Language } from "@/lib/i18n/language";
 import {
   getEvolutionChain,
   getPokemon,
@@ -15,20 +16,42 @@ import {
  * effectively immutable too, so nothing refetches in the background.
  */
 export const queryKeys = {
-  catalog: ["data", "catalog"] as const,
-  movesIndex: ["data", "moves"] as const,
-  voice: ["data", "voice"] as const,
-  gameText: ["data", "pt"] as const,
+  catalog: (names: Language) => ["data", "catalog", names] as const,
+  movesIndex: (names: Language) => ["data", "moves", names] as const,
+  voice: (language: Language) => ["data", "voice", language] as const,
+  gameText: (language: TranslatedLanguage) => ["data", "text", language] as const,
   pokemon: (idOrName: string | number) =>
     ["pokeapi", "pokemon", String(idOrName).toLowerCase()] as const,
   species: (id: number) => ["pokeapi", "species", id] as const,
   evolutionChain: (id: number) => ["pokeapi", "evolution-chain", id] as const,
 };
 
-export function catalogQuery() {
+/** Portuguese shares the data in English: Brazil uses the English names. */
+export function namesLanguage(language: Language): "en" | "ja" {
+  return language === "ja" ? "ja" : "en";
+}
+
+/** Names go into the data as it loads, so lists, searches and sorting use them. */
+export async function loadNames(
+  client: QueryClient,
+  language: Language,
+): Promise<GameNames | undefined> {
+  if (language !== "ja") return undefined;
+  try {
+    return (await client.ensureQueryData(gameTextQuery(language))).names;
+  } catch {
+    // English names are better than no Pokédex.
+    return undefined;
+  }
+}
+
+export function catalogQuery(language: Language) {
+  const names = namesLanguage(language);
   return queryOptions({
-    queryKey: queryKeys.catalog,
-    queryFn: ({ signal }) => fetchCatalog(signal),
+    queryKey: queryKeys.catalog(names),
+    queryFn: ({ client, signal }) => fetchCatalog(loadNames(client, names), signal),
+    // Changing the language keeps the page as it is until the new names arrive.
+    placeholderData: keepPreviousData,
     staleTime: Infinity,
     gcTime: Infinity,
     // Maps/Sets inside: skip deep structural comparison.
@@ -36,30 +59,32 @@ export function catalogQuery() {
   });
 }
 
-export function movesIndexQuery() {
+export function movesIndexQuery(language: Language) {
+  const names = namesLanguage(language);
   return queryOptions({
-    queryKey: queryKeys.movesIndex,
-    queryFn: ({ signal }) => fetchMovesIndex(signal),
+    queryKey: queryKeys.movesIndex(names),
+    queryFn: ({ client, signal }) => fetchMovesIndex(loadNames(client, names), signal),
+    placeholderData: keepPreviousData,
     staleTime: Infinity,
     gcTime: Infinity,
     structuralSharing: false,
   });
 }
 
-export function voiceQuery() {
+export function voiceQuery(language: Language) {
   return queryOptions({
-    queryKey: queryKeys.voice,
-    queryFn: ({ signal }) => fetchVoiceEntries(signal),
+    queryKey: queryKeys.voice(language),
+    queryFn: ({ signal }) => fetchVoiceEntries(language, signal),
     staleTime: Infinity,
     gcTime: Infinity,
     structuralSharing: false,
   });
 }
 
-export function gameTextQuery() {
+export function gameTextQuery(language: TranslatedLanguage) {
   return queryOptions({
-    queryKey: queryKeys.gameText,
-    queryFn: ({ signal }) => fetchGameText(signal),
+    queryKey: queryKeys.gameText(language),
+    queryFn: ({ signal }) => fetchGameText(language, signal),
     staleTime: Infinity,
     gcTime: Infinity,
     structuralSharing: false,

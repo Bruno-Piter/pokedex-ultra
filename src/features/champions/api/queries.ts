@@ -1,11 +1,16 @@
-import { queryOptions } from "@tanstack/react-query";
+import { keepPreviousData, queryOptions } from "@tanstack/react-query";
+import { loadNames, namesLanguage } from "@/features/pokemon/api/queries";
 import { fetchLadder, fetchRankedUsage, type BattleFormat } from "@/lib/data/battle-data";
 import { fetchChampions, fetchChampionsTeams, type ChampionsData } from "@/lib/data/champions";
+import type { Language } from "@/lib/i18n/language";
 
-export function championsQuery() {
+export function championsQuery(language: Language) {
+  const names = namesLanguage(language);
   return queryOptions({
-    queryKey: ["champions", "data"],
-    queryFn: ({ signal }) => fetchChampions(signal),
+    queryKey: ["champions", "data", names],
+    queryFn: ({ client, signal }) => fetchChampions(loadNames(client, names), signal),
+    // Changing the language keeps the page as it is until the new names arrive.
+    placeholderData: keepPreviousData,
     gcTime: Infinity,
     // Maps inside: skip deep structural comparison.
     structuralSharing: false,

@@ -27,6 +27,7 @@ const TEXT = defineText({
     stat: "Stat",
     nature: "Nature",
     neutral: "Neutral",
+    total: "Total",
     note: "Min: 0 IVs, 0 EVs · Max: 31 IVs, 252 EVs. HP isn't affected by nature.",
     base: "Base stats",
     ranges: "Stat ranges",
@@ -38,10 +39,23 @@ const TEXT = defineText({
     stat: "Atributo",
     nature: "Natureza",
     neutral: "Neutra",
+    total: "Total",
     note: "Mín.: 0 IVs, 0 EVs · Máx.: 31 IVs, 252 EVs. A natureza não afeta o HP.",
     base: "Atributos base",
     ranges: "Faixa dos atributos",
     rangesHint: "Valores possíveis em cada nível, por natureza.",
+  },
+  ja: {
+    level: "レベル",
+    lv: "Lv.",
+    stat: "能力",
+    nature: "性格",
+    neutral: "補正なし",
+    total: "合計",
+    note: "最小：個体値0、努力値0 · 最大：個体値31、努力値252。HPは性格の影響を受けません。",
+    base: "種族値",
+    ranges: "実数値の範囲",
+    rangesHint: "レベルと性格ごとの、能力値の範囲。",
   },
 });
 
@@ -114,7 +128,7 @@ function RangeCalculator({ stats }: { stats: Record<StatName, number> }) {
               );
             })}
             <tr className="border-t border-border/60 bg-muted/30 font-semibold">
-              <td className="sticky left-0 bg-muted px-3 py-2 font-sans">Total</td>
+              <td className="sticky left-0 bg-muted px-3 py-2 font-sans">{t.total}</td>
               <td className="px-3 py-2 text-center">{formatStatRange(total.hindering)}</td>
               <td className="px-3 py-2 text-center">{formatStatRange(total.neutral)}</td>
               <td className="px-3 py-2 text-center">{formatStatRange(total.beneficial)}</td>

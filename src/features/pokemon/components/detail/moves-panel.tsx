@@ -29,7 +29,6 @@ import {
 import { TypeBadge } from "@/features/pokemon/components/type-badge";
 import {
   collectLearnedMoves,
-  formatLearnLevel,
   formatMoveValue,
   groupLearnedMoves,
   MOVE_SECTIONS,
@@ -37,8 +36,8 @@ import {
   type MoveSection,
 } from "@/features/pokemon/utils/move-groups";
 import { getGameOptions, pickDefaultGame } from "@/features/pokemon/utils/version-group";
-import { defineText } from "@/lib/i18n/language";
-import { useText } from "@/lib/i18n/use-language";
+import { defineText, type Language } from "@/lib/i18n/language";
+import { useLanguage, useText } from "@/lib/i18n/use-language";
 import { cn } from "@/lib/utils";
 
 const TEXT = defineText({
@@ -46,6 +45,8 @@ const TEXT = defineText({
     noDescription: "No description available.",
     priority: "Priority",
     level: "Lv.",
+    machine: "TM",
+    evolution: "Evo.",
     move: "Move",
     type: "Type",
     category: "Category",
@@ -70,6 +71,8 @@ const TEXT = defineText({
     noDescription: "Sem descrição disponível.",
     priority: "Prioridade",
     level: "Nv.",
+    machine: "TM",
+    evolution: "Evo.",
     move: "Golpe",
     type: "Tipo",
     category: "Categoria",
@@ -90,14 +93,48 @@ const TEXT = defineText({
     note: (game) =>
       `Poder, precisão e PP como em ${game}. Toque em um golpe para ver o que ele faz.`,
   },
+  ja: {
+    noDescription: "説明はありません。",
+    priority: "優先度",
+    level: "Lv.",
+    machine: "番号",
+    evolution: "進化",
+    move: "技",
+    type: "タイプ",
+    category: "分類",
+    power: "威力",
+    accuracy: "命中",
+    loading: "技を読み込み中",
+    error: "技を読み込めませんでした",
+    dataError: "技のデータを読み込めませんでした",
+    noData: "技のデータはまだありません",
+    noDataHint: (name) => `PokéAPIに${name}の技が登録されていません。`,
+    game: "ゲーム",
+    count: (count) => `${count}個`,
+    placeholder: "技かタイプで検索…",
+    search: "技を検索",
+    shared: (name) => `このすがたの技は${name}と同じです。`,
+    noMatch: "合う技がありません",
+    noMatchHint: "検索、分類、ゲームのどれかを変えてみてください。",
+    note: (game) => `威力、命中、PPは${game}のものです。技をタップすると効果が見られます。`,
+  },
 });
 
 const ROW_GRID =
   "grid grid-cols-[2.75rem_minmax(0,1fr)_auto] items-center gap-x-3 md:grid-cols-[3.25rem_minmax(0,1.6fr)_5rem_6.25rem_2.75rem_2.75rem_2.25rem_1rem]";
 
-function learnLabel(move: LearnedMove): string {
-  if (move.method === "level-up") return formatLearnLevel(move.level);
-  if (move.method === "machine") return move.machine ?? "TM";
+const JAPANESE_MACHINES: Record<string, string> = { TM: "マ", HM: "ひ", TR: "レ" };
+
+/** "TM126", or "マ126" in Japanese (わざマシン, ひでんマシン and わざレコード). */
+function machineLabel(machine: string, language: Language): string {
+  return language === "ja"
+    ? machine.replace(/^(TM|HM|TR)/, (prefix) => JAPANESE_MACHINES[prefix])
+    : machine;
+}
+
+function learnLabel(move: LearnedMove, language: Language): string {
+  if (move.method === "level-up") return move.level > 0 ? String(move.level) : TEXT[language].evolution;
+  if (move.method === "machine") return move.machine ? machineLabel(move.machine, language) : "TM";
   return "—";
 }
 
@@ -112,7 +149,8 @@ function MoveRow({
   onToggle: () => void;
   animationDelay: number | null;
 }) {
-  const t = useText(TEXT);
+  const [language] = useLanguage();
+  const t = TEXT[language];
   const type = move.stats?.type ?? move.info?.type ?? "normal";
   const panelId = useId();
 
@@ -133,7 +171,7 @@ function MoveRow({
         )}
       >
         <span className="font-heading text-xs font-semibold text-muted-foreground tabular-nums">
-          {learnLabel(move)}
+          {learnLabel(move, language)}
         </span>
 
         <span className="min-w-0">
@@ -220,7 +258,7 @@ function SectionBlock({
   const t = useText(TEXT);
   const { title, description } = useText(MOVE_SECTIONS)[section.id];
   const [open, setOpen] = useState(true);
-  const lastColumn = section.id === "level-up" ? t.level : section.id === "machine" ? "TM" : "";
+  const lastColumn = section.id === "level-up" ? t.level : section.id === "machine" ? t.machine : "";
 
   return (
     <section className="overflow-hidden rounded-2xl ring-1 ring-border/60">
@@ -310,6 +348,7 @@ type MovesPanelProps = {
 
 export function MovesPanel({ pokemon, displayName, base }: MovesPanelProps) {
   const t = useText(TEXT);
+  const [language] = useLanguage();
   const categoryOptions = useCategoryOptions();
   const translate = useGameText();
   const movesIndex = useMovesIndex();
@@ -321,8 +360,8 @@ export function MovesPanel({ pokemon, displayName, base }: MovesPanelProps) {
 
   const games = useMemo(
     () =>
-      learnset.moves && movesIndex.data ? getGameOptions(learnset.moves, movesIndex.data) : [],
-    [learnset.moves, movesIndex.data],
+      learnset.moves && movesIndex.data ? getGameOptions(learnset.moves, movesIndex.data, language) : [],
+    [learnset.moves, movesIndex.data, language],
   );
   const game = games.find((option) => option.id === gameId) ?? pickDefaultGame(games);
 
@@ -340,7 +379,7 @@ export function MovesPanel({ pokemon, displayName, base }: MovesPanelProps) {
       (move) =>
         (category === "all" || move.damageClass === category) &&
         (!search ||
-          normalizeSearchText(move.label).includes(search) ||
+          (move.info?.search ?? normalizeSearchText(move.label)).includes(search) ||
           matchesTypeName(move.stats?.type ?? "", search)),
     );
     return groupLearnedMoves(filtered);

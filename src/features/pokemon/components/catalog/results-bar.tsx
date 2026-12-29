@@ -18,6 +18,7 @@ import {
 import {
   GENERATION_RANGES,
   getGenerationLabel,
+  getRegionName,
   getTypeColor,
   titleCase,
 } from "@/features/pokemon/utils/format";
@@ -32,13 +33,13 @@ const TEXT = defineText({
     average: (stats: string) => `Avg ${stats}`,
     remove: (filter: string) => `Remove filter: ${filter}`,
     of: "of",
+    pokemon: "Pokémon",
     clearAll: "Clear all",
     view: "View",
     cards: "Cards",
     table: "Stats table",
     favorites: "Favorites",
     search: "search",
-    gen: "Gen",
     knows: (move: string) => `Knows ${move}`,
     formsHidden: "Forms hidden",
     sort: "sort",
@@ -48,16 +49,32 @@ const TEXT = defineText({
     average: (stats) => `Média ${stats}`,
     remove: (filter) => `Remover filtro: ${filter}`,
     of: "de",
+    pokemon: "Pokémon",
     clearAll: "Limpar tudo",
     view: "Exibição",
     cards: "Cards",
     table: "Tabela de atributos",
     favorites: "Favoritos",
     search: "busca",
-    gen: "Ger.",
     knows: (move) => `Aprende ${move}`,
     formsHidden: "Formas ocultas",
     sort: "ordem",
+  },
+  ja: {
+    sorts: { id: "番号", name: "名前", height: "高さ", weight: "重さ" },
+    average: (stats) => `平均 ${stats}`,
+    remove: (filter) => `条件を外す：${filter}`,
+    of: "/",
+    pokemon: "匹",
+    clearAll: "すべて消す",
+    view: "表示",
+    cards: "カード",
+    table: "能力の表",
+    favorites: "お気に入り",
+    search: "検索",
+    knows: (move) => `${move}を覚える`,
+    formsHidden: "別のすがたは非表示",
+    sort: "並び順",
   },
 });
 
@@ -143,10 +160,10 @@ export function ResultsBar({
           {active ? (
             <>
               {t.of} <span className="tabular-nums">{number(total)}</span>
-              <span className="max-[379px]:sr-only"> Pokémon</span>
+              <span className="max-[379px]:sr-only"> {t.pokemon}</span>
             </>
           ) : (
-            "Pokémon"
+            t.pokemon
           )}
         </p>
         <AnimatePresence>
@@ -217,7 +234,8 @@ export function ResultsBar({
                     label={getGenerationLabel(generation.gen, language)}
                     onRemove={() => setCatalogFilters({ generation: null })}
                   >
-                    {t.gen} {generation.short} · {generation.region}
+                    {getGenerationLabel(generation.gen, language, true)} ·{" "}
+                    {getRegionName(generation.region, language)}
                   </Chip>
                 ) : null}
                 {filters.moves.map((move) => (

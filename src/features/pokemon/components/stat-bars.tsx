@@ -13,8 +13,9 @@ import { defineText } from "@/lib/i18n/language";
 import { useText } from "@/lib/i18n/use-language";
 
 const TEXT = defineText({
-  en: { elite: "Elite", strong: "Strong", average: "Average", developing: "Developing" },
-  pt: { elite: "Elite", strong: "Forte", average: "Mediano", developing: "Em formação" },
+  en: { total: "Total", elite: "Elite", strong: "Strong", average: "Average", developing: "Developing" },
+  pt: { total: "Total", elite: "Elite", strong: "Forte", average: "Mediano", developing: "Em formação" },
+  ja: { total: "合計", elite: "最高クラス", strong: "強い", average: "平均的", developing: "成長中" },
 });
 
 const GRID = "grid grid-cols-[4.75rem_2.5rem_minmax(0,1fr)] items-center gap-3";
@@ -52,7 +53,7 @@ export function StatBars({ stats, bst }: { stats: Record<StatName, number>; bst:
         );
       })}
       <div className={`${GRID} border-t border-border pt-2.5`}>
-        <span className="text-sm font-bold">Total</span>
+        <span className="text-sm font-bold">{t.total}</span>
         <AnimatedNumber
           value={bst}
           from={0}

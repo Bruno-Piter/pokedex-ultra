@@ -11,6 +11,7 @@ import { cn } from "@/lib/utils";
 const TEXT = defineText({
   en: { power: "Pwr", accuracy: "Acc" },
   pt: { power: "Poder", accuracy: "Prec." },
+  ja: { power: "威力", accuracy: "命中" },
 });
 
 function Value({ label, children }: { label: string; children: React.ReactNode }) {

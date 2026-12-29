@@ -3,9 +3,9 @@
 import { Skeleton } from "@/components/ui/skeleton";
 import { useText } from "@/lib/i18n/use-language";
 
-const LABEL = { en: "Loading Pokémon", pt: "Carregando Pokémon" };
+const LABEL = { en: "Loading Pokémon", pt: "Carregando Pokémon", ja: "ポケモンを読み込み中" };
 
-/** Placeholder with the shape of DetailLayout (route loading state and Suspense fallback). */
+/** Placeholder with the shape of DetailLayout (shown when a page is opened directly). */
 export function DetailSkeleton({ tabs = 4 }: { tabs?: number }) {
   const label = useText(LABEL);
   return (

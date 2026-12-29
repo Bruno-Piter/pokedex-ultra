@@ -51,6 +51,7 @@ public/swe-worker*
 
 # voice generation workspace (scripts/voice), rebuilt on demand
 /.voice/
+__pycache__/
 
 # Android app: build output and the key that signs it
 /android/.gradle/

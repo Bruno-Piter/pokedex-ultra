@@ -2,7 +2,7 @@
 
 import { Pencil, Plus, Trash2 } from "lucide-react";
 import { useSearchParams } from "next/navigation";
-import { useMemo, useState } from "react";
+import { Suspense, useMemo, useState } from "react";
 import { EmptyState } from "@/components/feedback/empty-state";
 import { BackButton } from "@/components/layout/back-button";
 import { Button } from "@/components/ui/button";
@@ -58,6 +58,23 @@ const TEXT = defineText({
     nobody: "Nenhum Pokémon encontrado.",
     missing: "Time não encontrado",
     missingHint: "Ele pode ter sido apagado ou montado em outro aparelho.",
+  },
+  ja: {
+    title: "チーム作り",
+    name: "チーム名",
+    unnamed: "名前のないチーム",
+    saved: "変更はすべて、この端末に自動で保存されます。",
+    delete: "チームを削除",
+    deleteTitle: "このチームを削除しますか？",
+    deleteHint: "元に戻すことはできません。",
+    cancel: "キャンセル",
+    empty: "まずポケモンを選びましょう",
+    emptyHint: "6匹まで選んで、それぞれの持ち物、技、特性、性格を決めます。",
+    add: "ポケモンを追加",
+    addHint: "大会でよく使われる順です。",
+    nobody: "ポケモンが見つかりません。",
+    missing: "チームが見つかりません",
+    missingHint: "削除されたか、別の端末で作ったチームかもしれません。",
   },
 });
 
@@ -192,7 +209,7 @@ function TeamEditor({ data, team: saved, onChange, onDelete }: TeamEditorProps) 
 }
 
 /** Builds or edits a team. Without `?team=`, starts a new one, saved on the first change. */
-export function TeamBuilderView() {
+function TeamBuilder() {
   const t = useText(TEXT);
   const id = useSearchParams().get("team");
   const teams = useMyTeams();
@@ -243,5 +260,14 @@ export function TeamBuilderView() {
         )
       }
     </ChampionsPage>
+  );
+}
+
+/** The boundary is in here, not in the page, so that the previous screen stays until this one has loaded. */
+export function TeamBuilderView() {
+  return (
+    <Suspense>
+      <TeamBuilder />
+    </Suspense>
   );
 }

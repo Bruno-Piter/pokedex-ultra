@@ -13,12 +13,12 @@ import { ItemSprite } from "@/features/champions/components/item-sprite";
 import { PokemonTile } from "@/features/champions/components/pokemon-tile";
 import { UsageList, type UsageRow } from "@/features/champions/components/usage-list";
 import { openEntry } from "@/features/champions/state/entry-sheet";
-import { getNature, MAX_STAT_POINTS } from "@/features/champions/utils/stats";
-import { describeNature } from "@/features/champions/utils/stats-labels";
+import { MAX_STAT_POINTS } from "@/features/champions/utils/stats";
 import { PanelSection } from "@/features/pokemon/components/detail/panel-section";
 import { TypeIcon } from "@/features/pokemon/components/type-icon";
 import { getTypeColor } from "@/features/pokemon/utils/format";
 import { STAT_ORDER, STAT_SHORT_LABELS } from "@/features/pokemon/utils/stats-calculator";
+import { describeNature, FORMAT_NAMES, getNatureName } from "@/features/champions/utils/stats-labels";
 import { defineText } from "@/lib/i18n/language";
 import { useFormat, useLanguage, useText } from "@/lib/i18n/use-language";
 
@@ -69,6 +69,29 @@ const TEXT = defineText({
     notSeen: "Não apareceu em torneios",
     notSeenHint: (name) =>
       `Nenhum time de torneio usou ${name} nesta temporada. As abas das ranqueadas podem ter números.`,
+  },
+  ja: {
+    neutral: "補正なし",
+    moves: "技",
+    abilities: "特性",
+    items: "持ち物",
+    points: "能力ポイント",
+    natures: "性格",
+    mates: "よく組む仲間",
+    loading: "使用率を読み込み中",
+    error: "ランクバトルのデータを読み込めませんでした",
+    errorHint:
+      "このデータはPokémon Champions Battle Dataから直接届きます。接続を確かめて、もう一度試してください。",
+    notRanked: (format) => `${format}では順位なし`,
+    notRankedHint: (name, format) =>
+      `ランクバトルの${format}では${name}が少なすぎて、ゲームに数字が出ません。`,
+    tournaments: "大会",
+    source: "数字の出どころ",
+    tournamentNote: (count, name) => `${name}がいる大会チーム${count}組での割合。`,
+    rankedNote: (format) => `ゲーム内のランクバトル（${format}）。毎日更新。`,
+    notSeen: "大会では使われていません",
+    notSeenHint: (name) =>
+      `今シーズン、${name}を使った大会チームはありません。ランクバトルのタブには数字があるかもしれません。`,
   },
 });
 
@@ -161,7 +184,7 @@ function UsageGrid({ usage, data }: { usage: UsageData; data: ChampionsData }) {
     ({ id, share }): UsageRow => ({
       key: id,
       share,
-      label: getNature(id).name,
+      label: getNatureName(id, language),
       detail: describeNature(id, language) ?? t.neutral,
     }),
   );
@@ -223,6 +246,7 @@ function RankedUsage({
   format: BattleFormat;
 }) {
   const t = useText(TEXT);
+  const formatName = useText(FORMAT_NAMES)[format];
   const query = useQuery(rankedUsageQuery(pokemon.species, format));
   if (query.isPending) return <UsageSkeleton />;
   if (query.isError) {
@@ -238,8 +262,8 @@ function RankedUsage({
   if (!query.data) {
     return (
       <EmptyState
-        title={t.notRanked(format)}
-        description={t.notRankedHint(pokemon.name, format)}
+        title={t.notRanked(formatName)}
+        description={t.notRankedHint(pokemon.name, formatName)}
       />
     );
   }
@@ -250,11 +274,12 @@ function RankedUsage({
 export function UsagePanel({ data, pokemon }: { data: ChampionsData; pokemon: ChampionsPokemon }) {
   const t = useText(TEXT);
   const format = useFormat();
+  const formats = useText(FORMAT_NAMES);
   const [source, setSource] = useState<Source>("tournaments");
   const sources: { value: Source; label: string }[] = [
     { value: "tournaments", label: t.tournaments },
-    { value: "Doubles", label: "Doubles" },
-    { value: "Singles", label: "Singles" },
+    { value: "Doubles", label: formats.Doubles },
+    { value: "Singles", label: formats.Singles },
   ];
   const usage = data.usage.get(pokemon.species);
 
@@ -273,7 +298,7 @@ export function UsagePanel({ data, pokemon }: { data: ChampionsData; pokemon: Ch
                 format.number(usage?.count ?? 0),
                 data.byId.get(pokemon.species)?.name ?? pokemon.name,
               )
-            : t.rankedNote(source)}
+            : t.rankedNote(formats[source])}
         </p>
       </div>
       {source !== "tournaments" ? (

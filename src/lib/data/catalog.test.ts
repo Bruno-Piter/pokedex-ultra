@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { makeCatalog } from "@/test/catalog-fixtures";
+import { JAPANESE_NAMES, makeCatalog } from "@/test/catalog-fixtures";
+import { matchesSearch } from "@/features/pokemon/utils/catalog-filters";
 import { findCatalogPokemon, getDexNeighbors, normalizeSearchText } from "./catalog";
 
 const catalog = makeCatalog([
@@ -27,6 +28,24 @@ describe("hydrateCatalog", () => {
   });
 });
 
+describe("names in another language", () => {
+  const japanese = makeCatalog([{ id: 2, name: "ivysaur" }, { id: 3, name: "venusaur" }], JAPANESE_NAMES);
+  const venusaur = japanese.byId.get(3)!;
+
+  it("replace the English ones, which stay where there is no other", () => {
+    expect(venusaur.displayName).toBe("フシギバナ");
+    expect(japanese.byId.get(2)!.displayName).toBe("Ivysaur");
+    expect(japanese.abilities.get("overgrow")?.name).toBe("しんりょく");
+  });
+
+  it("are found in katakana, in hiragana and in English", () => {
+    for (const search of ["フシギ", "ふしぎばな", "venus", "3"]) {
+      expect(matchesSearch(venusaur, search)).toBe(true);
+    }
+    expect(matchesSearch(venusaur, "リザードン")).toBe(false);
+  });
+});
+
 describe("helpers", () => {
   it("finds by id or slug", () => {
     expect(findCatalogPokemon(catalog, "2")?.name).toBe("ivysaur");
@@ -46,5 +65,7 @@ describe("helpers", () => {
     expect(normalizeSearchText("Flabébé")).toBe("flabebe");
     expect(normalizeSearchText("Mr. Mime")).toBe("mr mime");
     expect(normalizeSearchText("Farfetch’d")).toBe("farfetch d");
+    expect(normalizeSearchText("ニドラン♀")).toBe("ニドラン");
+    expect(normalizeSearchText("ﾋﾟｶﾁｭｳ Ｚ")).toBe("ピカチュウ z");
   });
 });

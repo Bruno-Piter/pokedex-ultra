@@ -13,6 +13,7 @@ import { cn } from "@/lib/utils";
 const TEXT = defineText({
   en: { prev: "Previous", next: "Next" },
   pt: { prev: "Anterior", next: "Próximo" },
+  ja: { prev: "前", next: "次" },
 });
 
 export type Neighbor = {

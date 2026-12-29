@@ -4,7 +4,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { ROW_GAP } from "@/features/pokemon/components/catalog/row-layout";
 import { useText } from "@/lib/i18n/use-language";
 
-const LABEL = { en: "Loading Pokémon", pt: "Carregando Pokémon" };
+const LABEL = { en: "Loading Pokémon", pt: "Carregando Pokémon", ja: "ポケモンを読み込み中" };
 
 /** Same breakpoints as getCardGrid, so nothing jumps when the data arrives. */
 export function CardGridSkeleton({ cards = 15 }: { cards?: number }) {

@@ -6,6 +6,9 @@ import { getSpriteAttempts, type SpriteStyle } from "@/features/pokemon/utils/sp
 import { useArtworkMode } from "@/providers/artwork-provider";
 import { cn } from "@/lib/utils";
 
+/** Image already on screen for each sprite, shown while another size of it loads. */
+const shown = new Map<string, string>();
+
 type PokemonArtworkProps = {
   id: number;
   alt: string;
@@ -22,7 +25,8 @@ type PokemonArtworkProps = {
 
 /**
  * Pokémon sprite that fills its (relatively positioned) parent. Tries each
- * image in turn and ends in a Poké Ball placeholder, fading in once loaded.
+ * image in turn and ends in a Poké Ball placeholder. Fades in once loaded, unless
+ * another page has already shown it.
  */
 export function PokemonArtwork({
   id,
@@ -44,11 +48,15 @@ export function PokemonArtwork({
   );
 
   const sourceKey = `${id}:${spriteStyle}:${shiny}`;
-  const [state, setState] = useState({ key: sourceKey, attempt: 0, loaded: false });
+  const start = () => ({
+    key: sourceKey,
+    attempt: 0,
+    loaded: false,
+    preview: shown.get(sourceKey),
+  });
+  const [state, setState] = useState(start);
   // Reset when the Pokémon or sprite style changes (derived state, no effect).
-  if (state.key !== sourceKey) {
-    setState({ key: sourceKey, attempt: 0, loaded: false });
-  }
+  if (state.key !== sourceKey) setState(start());
 
   const current = attempts[state.attempt];
   if (!current) {
@@ -66,10 +74,22 @@ export function PokemonArtwork({
       fetchPriority={urgent ? "high" : undefined}
       unoptimized={current.unoptimized}
       draggable={false}
-      data-loaded={state.loaded}
-      onLoad={() => setState((prev) => ({ ...prev, loaded: true }))}
+      data-loaded={state.loaded || state.preview !== undefined}
+      style={
+        state.preview && !state.loaded
+          ? { background: `center / contain no-repeat url("${state.preview}")` }
+          : undefined
+      }
+      onLoad={({ currentTarget }) => {
+        shown.set(sourceKey, currentTarget.currentSrc);
+        setState((prev) => ({ ...prev, loaded: true }));
+      }}
       onError={() =>
-        setState((prev) => ({ ...prev, attempt: prev.attempt + 1, loaded: false }))
+        setState((prev) => ({
+          ...prev,
+          attempt: prev.attempt + 1,
+          loaded: false,
+        }))
       }
       className={cn(
         "object-contain opacity-0 transition-opacity duration-300 select-none data-[loaded=true]:opacity-100",
@@ -89,7 +109,14 @@ export function PokeballPlaceholder({ className }: { className?: string }) {
     >
       <circle cx="50" cy="50" r="44" fill="none" stroke="currentColor" strokeWidth="8" />
       <path d="M6 50h88" stroke="currentColor" strokeWidth="8" />
-      <circle cx="50" cy="50" r="13" fill="var(--background)" stroke="currentColor" strokeWidth="8" />
+      <circle
+        cx="50"
+        cy="50"
+        r="13"
+        fill="var(--background)"
+        stroke="currentColor"
+        strokeWidth="8"
+      />
     </svg>
   );
 }

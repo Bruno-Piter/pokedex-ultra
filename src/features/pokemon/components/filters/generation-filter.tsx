@@ -1,11 +1,9 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { GENERATION_RANGES, getGenerationLabel } from "@/features/pokemon/utils/format";
+import { GENERATION_RANGES, getGenerationLabel, getRegionName } from "@/features/pokemon/utils/format";
 import { useLanguage } from "@/lib/i18n/use-language";
 import { cn } from "@/lib/utils";
-
-const SHORT = { en: "Gen", pt: "Ger." };
 
 type GenerationFilterProps = {
   value: number | null;
@@ -33,14 +31,14 @@ export function GenerationFilter({ value, onChange }: GenerationFilterProps) {
                 : "border-border/70 bg-background/40 hover:border-border hover:bg-muted/60",
             )}
           >
-            <span className="font-bold">{SHORT[language]} {range.short}</span>
+            <span className="font-bold">{getGenerationLabel(range.gen, language, true)}</span>
             <span
               className={cn(
                 "text-[10px]",
                 active ? "text-primary-foreground/80" : "text-muted-foreground",
               )}
             >
-              {range.region}
+              {getRegionName(range.region, language)}
             </span>
           </motion.button>
         );

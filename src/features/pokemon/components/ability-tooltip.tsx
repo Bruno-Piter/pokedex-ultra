@@ -11,6 +11,7 @@ import { cn } from "@/lib/utils";
 const TEXT = defineText({
   en: { hidden: "Hidden ability", noDescription: "No description available." },
   pt: { hidden: "Habilidade oculta", noDescription: "Sem descrição disponível." },
+  ja: { hidden: "隠れ特性", noDescription: "説明はありません。" },
 });
 
 type AbilityTooltipProps = {

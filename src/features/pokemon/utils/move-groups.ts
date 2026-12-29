@@ -79,6 +79,22 @@ export const MOVE_SECTIONS = defineText<
     "form-change": { title: "Mudança de forma" },
     other: { title: "Outros" },
   },
+  ja: {
+    "level-up": { title: "レベルアップ" },
+    reminder: {
+      title: "技を思い出す",
+      description: "技を思い出すときだけ覚えられます。",
+    },
+    machine: { title: "わざマシン / ひでん / レコード" },
+    egg: { title: "タマゴ技" },
+    tutor: { title: "教え技" },
+    train: {
+      title: "トレーニングで覚える技",
+      description: "ポケモンチャンピオンズで、このポケモンに覚えさせられる技。",
+    },
+    "form-change": { title: "フォルムチェンジ" },
+    other: { title: "その他" },
+  },
 });
 
 export type LearnedMove = {
@@ -184,13 +200,10 @@ export function groupLearnedMoves(moves: readonly LearnedMove[]): MoveSection[] 
   })).filter((section) => section.moves.length > 0);
 }
 
-export function formatLearnLevel(level: number): string {
-  return level <= 0 ? "Evo." : String(level);
-}
-
 export const DAMAGE_CLASS_LABELS = defineText<Record<DamageClass, string>>({
   en: { physical: "Physical", special: "Special", status: "Status" },
   pt: { physical: "Físico", special: "Especial", status: "Status" },
+  ja: { physical: "物理", special: "特殊", status: "変化" },
 });
 
 export function formatMoveValue(value: number | null, suffix = ""): string {

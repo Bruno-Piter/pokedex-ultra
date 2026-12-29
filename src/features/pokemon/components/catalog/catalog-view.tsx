@@ -7,6 +7,7 @@ import { EmptyState } from "@/components/feedback/empty-state";
 import { ErrorState } from "@/components/feedback/error-state";
 import { DexSearch } from "@/components/layout/dex-search";
 import { Header } from "@/components/layout/header";
+import { PageTransition } from "@/components/layout/page-transition";
 import { ScrollToTop } from "@/components/layout/scroll-to-top";
 import { Button } from "@/components/ui/button";
 import { useFavorites } from "@/features/pokemon/state/favorites";
@@ -69,6 +70,22 @@ const TEXT = defineText({
     noMoves: "Nenhum Pokémon aprende todos os golpes escolhidos juntos.",
     removeFilters: "Tente remover um ou dois filtros.",
     clear: "Limpar filtros",
+  },
+  ja: {
+    filters: "絞り込み",
+    filtersActive: (count) => `絞り込み（${count}件）`,
+    showFavorites: "お気に入りを表示",
+    showAll: "すべてのポケモンを表示",
+    list: "ポケモン一覧",
+    errorTitle: "図鑑を読み込めませんでした",
+    errorMessage: "ポケモンの一覧を取得できませんでした。接続を確かめて、もう一度試してください。",
+    noFavorites: "お気に入りはまだありません",
+    noFavoritesHint: "ポケモンを開いて、画像の横のハートをタップするとここに残ります。",
+    notFound: "ポケモンが見つかりません",
+    noMatch: (search) => `今の条件では「${search}」に合うものがありません。`,
+    noMoves: "選んだ技をすべて覚えるポケモンはいません。",
+    removeFilters: "条件を一つか二つ外してみてください。",
+    clear: "条件を消す",
   },
 });
 
@@ -157,91 +174,93 @@ export function CatalogView() {
         }
       />
 
-      <main className="mx-auto w-full max-w-[96rem] px-safe pt-1.5 pb-dock lg:pt-6">
-        <h1 className="sr-only">Pokédex</h1>
-        <QuickTypes
-          value={filters.types}
-          onChange={(types) => setCatalogFilters({ types })}
-          className="mb-3 lg:hidden"
-        />
-        <div className="lg:grid lg:grid-cols-[20rem_minmax(0,1fr)] lg:items-start lg:gap-6">
-          {isLarge ? (
-            <div className="hidden lg:block">
-              <FilterSidebar filters={filters} moveNames={moveNames} />
-            </div>
-          ) : null}
+      <PageTransition>
+        <main className="mx-auto w-full max-w-[96rem] px-safe pt-1.5 pb-dock lg:pt-6">
+          <h1 className="sr-only">Pokédex</h1>
+          <QuickTypes
+            value={filters.types}
+            onChange={(types) => setCatalogFilters({ types })}
+            className="mb-3 lg:hidden"
+          />
+          <div className="lg:grid lg:grid-cols-[20rem_minmax(0,1fr)] lg:items-start lg:gap-6">
+            {isLarge ? (
+              <div className="hidden lg:block">
+                <FilterSidebar filters={filters} moveNames={moveNames} />
+              </div>
+            ) : null}
 
-          <section className="min-w-0" aria-label={t.list}>
-            {catalog.isPending ? (
-              <>
-                <div className="mb-3 h-10 w-44 skeleton-shimmer rounded-xl" />
-                {layout === "cards" ? <CardGridSkeleton /> : <RowListSkeleton />}
-              </>
-            ) : catalog.isError ? (
-              <ErrorState
-                title={t.errorTitle}
-                message={t.errorMessage}
-                onRetry={() => void catalog.refetch()}
-                retrying={catalog.isFetching}
-              />
-            ) : (
-              <>
-                <ResultsBar
-                  count={results.length}
-                  total={catalog.data.list.length}
-                  filters={filters}
-                  moveLabel={moveLabel}
-                  layout={layout}
-                  onLayoutChange={setLayout}
+            <section className="min-w-0" aria-label={t.list}>
+              {catalog.isPending ? (
+                <>
+                  <div className="mb-3 h-10 w-44 skeleton-shimmer rounded-xl" />
+                  {layout === "cards" ? <CardGridSkeleton /> : <RowListSkeleton />}
+                </>
+              ) : catalog.isError ? (
+                <ErrorState
+                  title={t.errorTitle}
+                  message={t.errorMessage}
+                  onRetry={() => void catalog.refetch()}
+                  retrying={catalog.isFetching}
                 />
-                {noFavorites ? (
-                  <EmptyState
-                    title={t.noFavorites}
-                    description={t.noFavoritesHint}
-                    action={
-                      <Button
-                        onClick={() => setCatalogFilters({ favorites: false })}
-                        className="mt-1 h-10 rounded-xl px-4"
-                      >
-                        {t.showAll}
-                      </Button>
-                    }
+              ) : (
+                <>
+                  <ResultsBar
+                    count={results.length}
+                    total={catalog.data.list.length}
+                    filters={filters}
+                    moveLabel={moveLabel}
+                    layout={layout}
+                    onLayoutChange={setLayout}
                   />
-                ) : results.length === 0 ? (
-                  <EmptyState
-                    title={t.notFound}
-                    description={
-                      filters.search.trim()
-                        ? t.noMatch(filters.search.trim())
-                        : filters.moves.length > 1
-                          ? t.noMoves
-                          : t.removeFilters
-                    }
-                    action={
-                      <Button
-                        onClick={() => resetCatalogFilters({ everything: true })}
-                        className="mt-1 h-10 rounded-xl px-4"
-                      >
-                        {t.clear}
-                      </Button>
-                    }
-                  />
-                ) : (
-                  <>
-                    {layout === "table" ? <ListColumnsHeader filters={filters} /> : null}
-                    <PokemonList
-                      items={results}
-                      abilities={catalog.data.abilities}
-                      filters={filters}
-                      layout={layout}
+                  {noFavorites ? (
+                    <EmptyState
+                      title={t.noFavorites}
+                      description={t.noFavoritesHint}
+                      action={
+                        <Button
+                          onClick={() => setCatalogFilters({ favorites: false })}
+                          className="mt-1 h-10 rounded-xl px-4"
+                        >
+                          {t.showAll}
+                        </Button>
+                      }
                     />
-                  </>
-                )}
-              </>
-            )}
-          </section>
-        </div>
-      </main>
+                  ) : results.length === 0 ? (
+                    <EmptyState
+                      title={t.notFound}
+                      description={
+                        filters.search.trim()
+                          ? t.noMatch(filters.search.trim())
+                          : filters.moves.length > 1
+                            ? t.noMoves
+                            : t.removeFilters
+                      }
+                      action={
+                        <Button
+                          onClick={() => resetCatalogFilters({ everything: true })}
+                          className="mt-1 h-10 rounded-xl px-4"
+                        >
+                          {t.clear}
+                        </Button>
+                      }
+                    />
+                  ) : (
+                    <>
+                      {layout === "table" ? <ListColumnsHeader filters={filters} /> : null}
+                      <PokemonList
+                        items={results}
+                        abilities={catalog.data.abilities}
+                        filters={filters}
+                        layout={layout}
+                      />
+                    </>
+                  )}
+                </>
+              )}
+            </section>
+          </div>
+        </main>
+      </PageTransition>
 
       {!isLarge ? (
         <FilterSheet

@@ -19,16 +19,15 @@ import { ItemPicker } from "@/features/champions/components/teams/builder/item-p
 import { MovePicker } from "@/features/champions/components/teams/builder/move-picker";
 import { StatPointsEditor } from "@/features/champions/components/teams/builder/stat-points";
 import {
-  getNature,
   MAX_STAT_POINTS,
   NATURE_IDS,
   TOTAL_STAT_POINTS,
 } from "@/features/champions/utils/stats";
-import { describeNature } from "@/features/champions/utils/stats-labels";
 import { MAX_MOVES, toTeamSet, type MySet } from "@/features/champions/utils/team-builder";
 import { PanelSection } from "@/features/pokemon/components/detail/panel-section";
 import { TypeBadge } from "@/features/pokemon/components/type-badge";
 import { useGameText } from "@/features/pokemon/hooks/use-game-text";
+import { describeNature, getNatureName } from "@/features/champions/utils/stats-labels";
 import { defineText } from "@/lib/i18n/language";
 import { useLanguage, useText } from "@/lib/i18n/use-language";
 import { cn } from "@/lib/utils";
@@ -65,6 +64,22 @@ const TEXT = defineText({
     nature: "Natureza",
     chooseNature: "Escolher uma natureza",
     neutral: "Não muda atributos",
+  },
+  ja: {
+    remove: (name) => `${name}をチームから外す`,
+    item: "持ち物",
+    chooseItem: "持ち物を選ぶ",
+    repeated: "チームの別のポケモンが同じ持ち物を持っています。大会では重複できません。",
+    ability: "特性",
+    afterMega: (name) => `${name}のとき`,
+    moves: "技",
+    addMove: "技を追加",
+    changeMove: (name) => `${name}：技を変更`,
+    stats: "性格と能力ポイント",
+    statsNote: (each, total) => `1つの能力に${each}まで、合計${total}まで。`,
+    nature: "性格",
+    chooseNature: "性格を選ぶ",
+    neutral: "補正なし",
   },
 });
 
@@ -133,7 +148,7 @@ function NatureSelect({
   const t = TEXT[language];
   const options = [...new Set([...popular, ...NATURE_IDS])].map((id) => ({
     value: id,
-    label: getNature(id).name,
+    label: getNatureName(id, language),
     effect: describeNature(id, language) ?? t.neutral,
   }));
   const chosen = options.find((option) => option.value === value);
