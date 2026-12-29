@@ -8,14 +8,6 @@
   </a>
 </p>
 
-# Lembra de mim?
-
-Eu era aquele aparelho vermelho que abria, apitava e contava tudo sobre o Pokémon que aparecesse na frente. Muita gente cresceu querendo ter um no bolso.
-
-Agora dá. Eu sou a **Pokédex Ultra**: moro no seu celular, abro com um toque, **falo de verdade** e conheço **1.351 Pokémon**, contando todas as formas. E se você joga Pokémon Champions, também sei quem anda ganhando os torneios e como vencer cada um.
-
-Sou um projeto de fã, e o código está todo aqui.
-
 <p align="center">
   <a href="https://github.com/Bruno-Piter/pokedex-ultra/releases/latest/download/pokedex-ultra.apk">
     <picture>
@@ -56,10 +48,10 @@ https://github.com/user-attachments/assets/08b273ac-bf06-4d6b-a289-9584806118e8
 
 São quatro, e cada um abre do seu jeito:
 
-- **Kanto** é a clássica: vermelha, lente azul, tampa que abre para o lado.
-- **Sinnoh** tem um diamante na tampa e abre em duas telas.
-- **Rotom** está dormindo. Encoste nele e veja o pulo.
-- **Ultra** é de vidro preto, com um anel de luz, e abre como a lente de uma câmera.
+- **Kanto**
+- **Sinnoh**
+- **Rotom**
+- **Ultra**
 
 Cores, moldura, animação e som são próprios de cada tema, e você troca quando quiser, nas Configurações. Os sons foram criados do zero, sem usar nada do anime nem dos jogos. Cansou de mim? Toque na lente e eu fecho.
 
@@ -75,13 +67,7 @@ Cores, moldura, animação e som são próprios de cada tema, e você troca quan
   </a>
 </p>
 
-Na página de qualquer Pokémon, toque em **PT**, **EN** ou **JP** e eu leio a descrição em voz alta, com a legenda acompanhando a fala. São 1.025 espécies nos três idiomas, com textos originais, escritos para este projeto. Três que eu gosto de contar:
-
-> **Trubbish.** Quem joga papel no chão ganha um seguidor, e ele não vai embora enquanto houver sujeira.
->
-> **Garchomp.** Primeiro passa a sombra, e só depois chega o barulho. No céu ele alcança um avião a jato, com a diferença de que avião não tem dentes nem fome.
->
-> **Drifloon.** Nos dias úmidos ele aparece boiando e oferece os fios às crianças, que pensam ter achado um brinquedo. O plano é levar uma embora, mas um quilo de fantasma não puxa ninguém.
+Na página de qualquer Pokémon, toque em **PT**, **EN** ou **JP** e eu leio a descrição em voz alta, com a legenda acompanhando a fala. São 1.025 espécies nos três idiomas, com textos originais, escritos para este projeto.
 
 O resto do app também está nos três, incluindo a explicação de cada golpe, item e habilidade.
 
