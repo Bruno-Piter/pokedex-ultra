@@ -51,6 +51,9 @@ public/swe-worker*
 
 # voice generation workspace (scripts/voice), rebuilt on demand
 /.voice/
+
+# videos and sources of the pictures in docs/readme
+/.readme/
 __pycache__/
 
 # Android app: build output and the key that signs it
